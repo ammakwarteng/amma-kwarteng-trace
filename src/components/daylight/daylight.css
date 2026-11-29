@@ -235,6 +235,7 @@
 :root .certs-wrap .cert { background: var(--black); border: 1px solid var(--line); border-radius: 0; }
 :root .certs-wrap .cert:hover { background: var(--black); border-color: var(--white); }
 
-/* An opened project card fits its own content: it no longer stretches to a taller neighbour in the
-   row, so "show less" follows the details instead of leaving a big gap above it. */
-:root .projects > .project.is-open { align-self: start; }
+/* An opened project card keeps the same height as its neighbours, but its content flows from the top:
+   "show less" and the tools follow the details, and any extra room sits at the bottom of the card
+   instead of as a gap in the middle (Amma's choice). */
+:root .projects > .project.is-open > .project__more { margin-top: 0; }

@@ -147,6 +147,15 @@ export default function Trail({ sections, start = 1 }) {
     };
     if (!reduceMotion() && !introDone.current) requestAnimationFrame(tickIntro);
 
+    // The reading line sits 60% down a STEADY screen height: the small viewport (100svh), which
+    // doesn't change when Safari's address bar shrinks or grows while scrolling. Using the live
+    // window height made the marker jump each time the bar moved.
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+    document.body.appendChild(probe);
+    let steadyH = probe.offsetHeight || window.innerHeight, lastW = window.innerWidth;
+    const remeasure = () => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; steadyH = probe.offsetHeight || window.innerHeight; } };
+
     // Once the line has reached its end under Contact, it stays there (ball included) until the
     // visitor deliberately scrolls back up; small bounces and Safari's toolbar don't pull it back.
     let endY = null;
@@ -160,7 +169,7 @@ export default function Trail({ sections, start = 1 }) {
       if (nearEnd) endY = Math.max(endY ?? 0, window.scrollY);
       else if (endY !== null && window.scrollY < endY - 140) endY = null;   // scrolled back up on purpose
       const atEnd = endY !== null;
-      const lineY = reduceMotion() || atEnd ? Infinity : window.innerHeight * 0.6 - box.top;
+      const lineY = reduceMotion() || atEnd ? Infinity : steadyH * 0.6 - box.top;
       const L = lineY === Infinity ? total : Math.max(introL, lengthAtY(lineY));
       path.style.strokeDashoffset = `${total - L}`;
       const p = path.getPointAtLength(L);
@@ -173,14 +182,16 @@ export default function Trail({ sections, start = 1 }) {
       setReached(last);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    const onResize = () => { remeasure(); onScroll(); };   // only a real width change (rotation) moves the line
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     return () => {
       stopped = true;
+      probe.remove();
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, [geo]);
 

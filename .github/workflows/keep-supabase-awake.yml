@@ -1,11 +1,12 @@
-# Supabase's free plan pauses a project after about a week without activity. This reads the
-# public roadmap every few days so the career pages never go to sleep. It uses only the
-# publishable (public, read-only) key; no secrets.
+# Supabase's free plan pauses a project after about a week without enough activity. This reads the
+# public roadmap every day (the same reads a visitor's roadmap page makes: stages and milestones) so
+# the career pages never go to sleep. It uses only the publishable (public, read-only) key; no secrets.
 name: Keep roadmap database awake
 
 on:
   schedule:
-    - cron: "17 9 */3 * *"
+    - cron: "17 9 * * *"
+    - cron: "43 21 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -15,5 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -fsS "https://oglarrovddxvyqxeodqv.supabase.co/rest/v1/stages?select=slug&limit=1" \
-            -H "apikey: sb_publishable_Nu0lfr1aKaE_h0FAcRggEw__kVbatep" > /dev/null
+          for table in "stages?select=slug,title,position,locked" "milestones?select=*"; do
+            curl -fsS "https://oglarrovddxvyqxeodqv.supabase.co/rest/v1/$table" \
+              -H "apikey: sb_publishable_Nu0lfr1aKaE_h0FAcRggEw__kVbatep" > /dev/null
+          done

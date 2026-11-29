@@ -39,11 +39,23 @@ export default function Certifications() {
     }
     let x = 0, speed = -38, target = -38, raf = 0, last = 0, visible = false;
     let dragging = false, dragX = 0, hovering = false;
-    const half = () => track.scrollWidth / 2;
+    // the loop's width, measured once and again only when the strip's size changes; reading it on
+    // every frame forced the page to recalculate its layout constantly, which made scrolling stutter
+    let halfW = track.scrollWidth / 2;
+    const sizeWatch = new ResizeObserver(() => { halfW = track.scrollWidth / 2; });
+    sizeWatch.observe(track);
+    const half = () => halfW;
+
+    // while the page is being scrolled, the strip holds still (one moving thing at a time keeps the
+    // scroll and the trail's marker smooth on phones), then glides back up to speed
+    let scrollPause = 0;
+    const onPageScroll = () => { scrollPause = performance.now() + 220; speed = 0; };
+    window.addEventListener("scroll", onPageScroll, { passive: true });
 
     const frame = (t) => {
       const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016);
       last = t;
+      if (t < scrollPause) { raf = visible ? requestAnimationFrame(frame) : 0; return; }
       if (!dragging) {
         speed += (target - speed) * Math.min(1, dt * 4);
         x += speed * dt;
@@ -82,7 +94,8 @@ export default function Certifications() {
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
     return () => {
-      cancelAnimationFrame(raf); io.disconnect();
+      cancelAnimationFrame(raf); io.disconnect(); sizeWatch.disconnect();
+      window.removeEventListener("scroll", onPageScroll);
       wrap.removeEventListener("pointermove", onMove);
       wrap.removeEventListener("pointerleave", onLeave);
       wrap.removeEventListener("pointerdown", onDown);

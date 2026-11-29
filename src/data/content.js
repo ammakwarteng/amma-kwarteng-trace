@@ -116,8 +116,6 @@ export const certifications = [
 // readable copy lives in private/coursework/ (never committed). See scripts/lock-coursework.mjs.
 // Only Amma's own work and descriptions: no full assignment answers, classmates' names or instructor comments.
 export const school = [
-  { name: "Crime Fiction Narratives", code: "LITT19601G" },
-  { name: "Essential Communication Skills", code: "COMM19999" },
   { name: "Operating Systems Technologies (A+ Certification Prep)", code: "SYST19866" },
   { name: "Introduction to Data Communications and Networking", code: "TELE13167" },
 ];

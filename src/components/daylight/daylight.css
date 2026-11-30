@@ -239,3 +239,5 @@
    "show less" and the tools follow the details, and any extra room sits at the bottom of the card
    instead of as a gap in the middle (Amma's choice). */
 :root .projects > .project.is-open > .project__more { margin-top: 0; }
+/* the code box sits centred between "private access" above and "no code? request one" below */
+:root .resume__form { margin-top: 34px; }

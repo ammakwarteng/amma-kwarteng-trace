@@ -33,15 +33,14 @@ export default function Trail({ sections, start = 1 }) {
   // which stays closed until its own title is tapped.
   useEffect(() => {
     const autoOpens = (id) => id !== "about" && sections.some((s) => s.id === id);
-    const sectionFor = (id) => (id.startsWith("project-") ? "projects" : id);   // a project's card lives in Projects
     const openFromHash = () => {
-      const id = sectionFor(decodeURIComponent(window.location.hash.slice(1)));
+      const id = decodeURIComponent(window.location.hash.slice(1));
       if (autoOpens(id)) { leaveTrace("access.read", id, "allow", "section"); setOpen((prev) => new Set(prev).add(id)); }
     };
     const onClick = (e) => {
       const a = e.target.closest?.('a[href^="#"]');
       if (!a) return;
-      const id = sectionFor(a.getAttribute("href").slice(1));
+      const id = a.getAttribute("href").slice(1);
       if (autoOpens(id)) { leaveTrace("access.read", id, "allow", "section"); setOpen((prev) => new Set(prev).add(id)); }
     };
     openFromHash();

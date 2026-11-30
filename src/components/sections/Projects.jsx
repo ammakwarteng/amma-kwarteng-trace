@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { projects } from "../../data/content.js";
 import "./sections.css";
 import { usePointerVerb } from "../../pointer.js";
-import { projectId } from "../../projectLink.js";
 
 const url = (src) => `${import.meta.env.BASE_URL}${src}`;
 
@@ -37,33 +36,6 @@ export default function Projects() {
     return () => window.removeEventListener("keydown", onKey);
   }, [shot]);
 
-  // A link to a project (from Skills, "seen in"): bring its card into view, sliding the row to it
-  useEffect(() => {
-    const go = (id) => {
-      if (!id.startsWith("project-")) return;
-      setTimeout(() => {
-        const card = document.getElementById(id);
-        if (!card) return;
-        const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const row = card.parentElement;
-        row.scrollTo({ left: card.offsetLeft - row.offsetLeft, behavior: smooth ? "smooth" : "auto" });
-        card.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
-      }, 450);   // after the Projects section has opened
-    };
-    const onClick = (e) => {
-      const a = e.target.closest?.('a[href^="#project-"]');
-      if (!a) return;
-      e.preventDefault();
-      history.replaceState(null, "", a.getAttribute("href"));
-      go(a.getAttribute("href").slice(1));
-    };
-    const onHash = () => go(decodeURIComponent(location.hash.slice(1)));
-    document.addEventListener("click", onClick);
-    window.addEventListener("hashchange", onHash);
-    onHash();
-    return () => { document.removeEventListener("click", onClick); window.removeEventListener("hashchange", onHash); };
-  }, []);
-
   const current = shot && shot.list[shot.index];
 
   return (
@@ -73,7 +45,7 @@ export default function Projects() {
         const isOpen = openCards.has(p.name);
         const detailsId = `project-details-${p.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
         return (
-        <article key={p.name} id={projectId(p.name)} className={`project tf tf-hover ${isOpen ? "is-open" : ""}`}>
+        <article key={p.name} className={`project tf tf-hover ${isOpen ? "is-open" : ""}`}>
           <p className="project__meta mono">
             <span className="project__status idl">
               {p.type && <span>{p.type} ·</span>}

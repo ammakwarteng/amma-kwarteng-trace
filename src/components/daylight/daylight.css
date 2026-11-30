@@ -240,5 +240,6 @@
    instead of as a gap in the middle (Amma's choice). */
 :root .projects > .project.is-open > .project__more { margin-top: 0; }
 /* the code box sits centred between "private access" above and "no code? request one" below */
-:root .resume__form { margin-top: 10px; }
-:root .resume__msg { margin: -6px 0 -8px; }
+:root .resume__form { margin-top: 16px; }
+:root .resume__msg { margin: -6px 0 -16px; }
+:root .resume__msg.is-denied { margin-bottom: 0; }   /* a little room under the error, only when it shows */

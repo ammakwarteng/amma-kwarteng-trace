@@ -104,7 +104,9 @@ function LockForm({ onOpen, onDenied }) {
     <form className="sch-lock" onSubmit={submit}>
       <div className="rm-add">
         <label className="visually-hidden" htmlFor="sch-code">Access code</label>
-        <input id="sch-code" ref={inputRef} type="password" autoComplete="off" value={code} onChange={(e) => { setCode(e.target.value); if (state === "denied") { setState("locked"); onDenied?.(0); } }} />
+        <span className={`resume__box sch-box tf tf-scan ${state === "checking" ? "is-scanning" : ""} ${state === "denied" ? "tf--threat" : ""}`}>
+          <input id="sch-code" ref={inputRef} type="password" autoComplete="off" value={code} onChange={(e) => { setCode(e.target.value); if (state === "denied") { setState("locked"); onDenied?.(0); } }} />
+        </span>
         <button type="submit" className="rm-btn sch-unlock" disabled={!code.trim() || state === "checking"}>{state === "checking" ? "opening…" : "open"}</button>
       </div>
       <p className={`sch-lock__msg sch-lock__status ${state === "denied" ? "is-denied" : ""}`} role="status" aria-live="polite">{msg}</p>

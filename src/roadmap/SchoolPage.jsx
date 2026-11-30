@@ -92,8 +92,7 @@ function LockForm({ onOpen, onDenied }) {
     }
   }
 
-  // the invitation stays above the box; what happened (checking, wrong code) shows below it
-  const intro = "This coursework is private for now. Enter the access code to open it.";
+  // what happened (checking, wrong code) shows below the box; "locked" in the path bar says the rest
   const msg = {
     locked: "",
     checking: "Verifying…",
@@ -103,7 +102,6 @@ function LockForm({ onOpen, onDenied }) {
 
   return (
     <form className="sch-lock" onSubmit={submit}>
-      <p className="sch-lock__msg">{intro}</p>
       <div className="rm-add">
         <label className="visually-hidden" htmlFor="sch-code">Access code</label>
         <input id="sch-code" ref={inputRef} type="password" autoComplete="off" value={code} onChange={(e) => { setCode(e.target.value); if (state === "denied") { setState("locked"); onDenied?.(0); } }} />

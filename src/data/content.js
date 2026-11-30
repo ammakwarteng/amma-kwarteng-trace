@@ -266,8 +266,14 @@ export const projects = [
 // Skills: 4 groups, 5 skills each (Amma's choice, to keep it short). Only skills she has used
 // (a project, lab, certification or job); things still being learned stay in the roadmap.
 export const skills = [
-  { group: "Identity & Access", items: ["Active Directory", "Okta", "Keycloak", "MFA and SSO", "RBAC and least privilege"] },
-  { group: "Audit & Governance", items: ["ISO/IEC 27001", "control testing", "access reviews", "risk assessment", "audit reporting"] },
-  { group: "Systems & Cloud", items: ["Windows Server", "Linux", "PowerShell", "Microsoft Azure", "Docker"] },
-  { group: "Web & Design", items: ["HTML and CSS", "React", "GSAP", "DNS and HTTPS", "UX/UI"] },
+  // seen: where each group is proven. project = a project's name (links to its card in Projects),
+  // href = another part of the site, neither = plain text.
+  { group: "Identity & Access", items: ["Active Directory", "Okta", "Keycloak", "MFA and SSO", "RBAC and least privilege"],
+    seen: [{ label: "Okta MFA Lab", project: "Okta MFA & Sign-On Policy Lab" }, { label: "Keycloak Lab", project: "Keycloak SSO & MFA Lab" }, { label: "Active Directory Lab", project: "Active Directory Home Lab" }] },
+  { group: "Audit & Governance", items: ["ISO/IEC 27001", "control testing", "access reviews", "risk assessment", "audit reporting"],
+    seen: [{ label: "ISO/IEC 27001 Lead Auditor", href: "#certifications" }] },
+  { group: "Systems & Cloud", items: ["Windows Server", "Linux", "PowerShell", "Microsoft Azure", "Docker"],
+    seen: [{ label: "Active Directory Lab", project: "Active Directory Home Lab" }, { label: "Keycloak Lab", project: "Keycloak SSO & MFA Lab" }] },
+  { group: "Web & Design", items: ["HTML and CSS", "React", "GSAP", "DNS and HTTPS", "UX/UI"],
+    seen: [{ label: "this website" }] },
 ];

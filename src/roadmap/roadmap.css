@@ -190,7 +190,7 @@
 .sch-view__bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .sch-view__bar button { border: 0; background: none; color: var(--white); font-size: 22px; line-height: 1; cursor: pointer; }
 .sch-view__card img { display: block; width: 100%; }
-.sch-view__card .rm-goal { padding: 16px; }
+.sch-view__card .rm-goal { padding: 16px; white-space: pre-line; }   /* notes keep their line breaks, so steps show as a list */
 @media (max-width: 760px) { .sch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .sch-item { padding: 14px 10px 16px; } .sch-name { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .sch-flap, .sch-item, .sch-item::before, .sch-item::after { transition: none; } .sch-grid, .sch-open { animation: none; } .sch-item:hover .sch-flap { transform: none; } }
 @media (min-width: 900px) { .sch-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

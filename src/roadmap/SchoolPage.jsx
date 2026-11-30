@@ -71,7 +71,7 @@ function File() {
   );
 }
 
-function LockForm({ onOpen }) {
+function LockForm({ onOpen, onDenied }) {
   const [code, setCode] = useState("");
   const [state, setState] = useState("locked"); // locked | checking | denied | unavailable
   const inputRef = useRef(null);
@@ -86,6 +86,7 @@ function LockForm({ onOpen }) {
       track("coursework-unlocked", "Coursework unlocked with the access code");
     } catch (err) {
       setState(err.message === "unavailable" ? "unavailable" : "denied");
+      if (err.message !== "unavailable") onDenied?.();
       if (err.message !== "unavailable") track("coursework-wrong-code", "Coursework: wrong code entered");   // a count only
       inputRef.current?.select();
     }
@@ -105,7 +106,7 @@ function LockForm({ onOpen }) {
       <p className="sch-lock__msg">{intro}</p>
       <div className="rm-add">
         <label className="visually-hidden" htmlFor="sch-code">Access code</label>
-        <input id="sch-code" ref={inputRef} type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
+        <input id="sch-code" ref={inputRef} type="password" autoComplete="off" value={code} onChange={(e) => { setCode(e.target.value); if (state === "denied") { setState("locked"); onDenied?.(0); } }} />
         <button type="submit" className="rm-btn sch-unlock" disabled={!code.trim() || state === "checking"}>{state === "checking" ? "opening…" : "open"}</button>
       </div>
       <p className={`sch-lock__msg sch-lock__status ${state === "denied" ? "is-denied" : ""}`} role="status" aria-live="polite">{msg}</p>
@@ -118,6 +119,7 @@ export default function SchoolPage() {
   const [key, setKey] = useState("");           // the access code, kept in memory only, for downloads
   const [course, setCourse] = useState(null);   // index of the open folder
   const [file, setFile] = useState(null);       // index of the open file
+  const [denied, setDenied] = useState(0);      // wrong-code attempts (0 = none showing); a new key per attempt replays the flash
   useEffect(() => { document.title = "Coursework · TRACE"; }, []);
   useEffect(() => {
     if (file === null) return;
@@ -139,9 +141,14 @@ export default function SchoolPage() {
       </header>
 
       <nav className="sch-path mono" aria-label="Location">
-        <button type="button" onClick={() => { setCourse(null); setFile(null); }} disabled={!c}>Coursework</button>
+        <button type="button" onClick={() => { setCourse(null); setFile(null); setDenied(0); }} disabled={!c}>Coursework</button>
         {c && <><span aria-hidden="true">/</span><span aria-current="page">{c.code}</span></>}
-        <span className="sch-count">{c ? (files ? `${items.length} ${items.length === 1 ? "item" : "items"}` : "locked") : `${school.length} folders`}</span>
+        <span className="sch-count">{c ? (files ? `${items.length} ${items.length === 1 ? "item" : "items"}` : (
+          <span className="sch-lockstate">
+            <i key={`q${denied}`} className={`resume__dot ${denied ? "is-threat" : ""}`} aria-hidden="true" />
+            <span key={`t${denied}`} className={denied ? "sch-denied" : undefined}>{denied ? "access denied" : "locked"}</span>
+          </span>
+        )) : `${school.length} folders`}</span>
       </nav>
 
       {!c && (
@@ -161,7 +168,7 @@ export default function SchoolPage() {
         <section className="sch-open" key={c.code} aria-label={c.name}>
           <h2 className="sch-title">{c.name}</h2>
           {!files ? (
-            <LockForm onOpen={open} />
+            <LockForm onOpen={open} onDenied={(n) => setDenied((d) => (n === 0 ? 0 : d + 1))} />
           ) : items.length === 0 ? (
             <p className="rm-empty mono">This folder is empty for now. Coursework will be added here.</p>
           ) : (

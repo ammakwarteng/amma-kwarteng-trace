@@ -222,3 +222,11 @@
 .sch-lock .sch-unlock::before { content: ""; position: absolute; inset: -12px -8px; }
 /* a downloadable document inside a coursework file */
 .sch-dl-row { margin: 0; padding: 0 16px 16px; }
+
+/* the access square in the path bar: empty while locked; fills red and flashes on a wrong code (as on the resume) */
+.sch-lockstate { display: inline-flex; align-items: center; gap: 8px; }
+.sch-lockstate .resume__dot { width: 7px; height: 7px; border: 1.2px solid var(--white); display: inline-block; }
+.sch-lockstate .resume__dot.is-threat { border-color: var(--threat); background: var(--threat); animation: sch-flash 0.9s steps(1, end) both; }
+.sch-denied { color: var(--threat); animation: sch-flash 0.9s steps(1, end) both; }
+@keyframes sch-flash { 0%, 36%, 72% { opacity: 1; } 18%, 54% { opacity: 0.15; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sch-lockstate .resume__dot.is-threat, .sch-denied { animation: none; } }

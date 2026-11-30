@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { school } from "../data/content.js";
 import LockWord from "../components/daylight/LockWord.jsx";
+import { track } from "../track.js";
 
 /*
   Coursework, set out like a computer's file browser: a folder per course; open a folder to see
@@ -82,8 +83,10 @@ function LockForm({ onOpen }) {
     setState("checking");
     try {
       onOpen(await unlock(code.trim()), code.trim());
+      track("coursework-unlocked", "Coursework unlocked with the access code");
     } catch (err) {
       setState(err.message === "unavailable" ? "unavailable" : "denied");
+      if (err.message !== "unavailable") track("coursework-wrong-code", "Coursework: wrong code entered");   // a count only
       inputRef.current?.select();
     }
   }

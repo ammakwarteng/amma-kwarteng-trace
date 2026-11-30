@@ -56,7 +56,10 @@ export default function Resume() {
     } catch (err) {
       setState(err.message === "unavailable" ? "unavailable" : "denied");
       setTries((n) => n + 1);
-      if (err.message !== "unavailable") leaveTrace("authn.code_attempt", "resume access code rejected", "denied");
+      if (err.message !== "unavailable") {
+        leaveTrace("authn.code_attempt", "resume access code rejected", "denied");
+        track("resume-wrong-code", "Resume: wrong code entered");   // a count only; what was typed is never sent
+      }
       inputRef.current?.select();
     }
   }

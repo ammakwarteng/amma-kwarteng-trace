@@ -243,3 +243,7 @@
 :root .resume__form { margin-top: 16px; }
 :root .resume__msg { margin: -6px 0 -16px; }
 :root .resume__msg.is-denied { margin-bottom: 0; }   /* a little room under the error, only when it shows */
+
+/* the access square flashes red with "access denied" (red = denied, as everywhere on the site) */
+:root .resume__dot.is-threat { border-color: var(--threat); animation: access-flash 0.9s steps(1, end) both; }
+@media (prefers-reduced-motion: reduce) { :root .resume__dot.is-threat { animation: none; } }

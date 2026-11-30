@@ -86,7 +86,7 @@ export default function Resume() {
   return (
     <div className="resume">
       <p className="resume__label idl">
-        <i className="resume__dot" aria-hidden="true" />private access ·{" "}
+        <i key={state === "denied" ? `q${tries}` : "q"} className={`resume__dot ${state === "denied" ? "is-threat" : ""}`} aria-hidden="true" />private access ·{" "}
         <span key={state === "denied" ? `d${tries}` : "s"} className={`st ${state === "denied" ? "is-threat" : ""}`}>
           {{ checking: "verifying…", denied: "access denied", unavailable: "unavailable" }[state] || "restricted"}
         </span>

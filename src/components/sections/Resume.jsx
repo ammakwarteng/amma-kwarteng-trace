@@ -88,7 +88,6 @@ export default function Resume() {
           {{ checking: "verifying…", denied: "access denied", unavailable: "unavailable" }[state] || "restricted"}
         </span>
       </p>
-      <p className="resume__lead">My resume is encrypted. Available on request.</p>
       <form className="resume__form" onSubmit={submit}>
         <label className="resume__field">
           <span className="visually-hidden">access code</span>{/* the label stays for screen readers only */}

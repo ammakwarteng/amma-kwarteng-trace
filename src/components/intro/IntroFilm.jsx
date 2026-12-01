@@ -40,14 +40,14 @@ const PANO_W = 3200, PANO_H = 1373, PANO_SCALE = 1100 / PANO_H, HORIZON = 0.716;
 // "top" lines sit above the horizon, where the crossroads leaves room; the rest sit on the empty ground below it.
 const STORY = [
   // she stands in silence first (Amma's choice): the first words come as the umbrella falls toward her
-  { from: 8.5, to: 16, text: "i found cybersecurity." },
-  { from: 18.3, to: 29.5, text: ["it isn't one thing. it's an umbrella,", "with a whole world underneath."] },
-  { from: 32, to: 37, text: "so i explored it." },
-  { from: 37.5, to: 43.5, text: "how networks connect. how the cloud is built." },
-  { from: 44, to: 50.5, text: "what evidence leaves behind. how risk is governed." },
-  { from: 52, to: 67, text: "and who gets through which door." },
-  { from: 71, to: 76.5, text: "every path was worth knowing.", top: true },
-  { from: 77.5, to: 85.5, text: ["but one kept pulling me back:", "identity and access."], top: true },
+  { from: 8.5, to: 16, text: "every breach starts with a door left open." },
+  { from: 18.3, to: 29.5, text: ["cybersecurity isn't one thing. it's an umbrella,", "with a whole world underneath."] },
+  { from: 32, to: 37, text: "so i went looking." },
+  { from: 37.5, to: 43.5, text: "how networks talk. how the cloud is built." },
+  { from: 44, to: 50.5, text: "what evidence leaves behind. how risk is judged." },
+  { from: 52, to: 67, text: "and who holds the keys." },
+  { from: 71, to: 76.5, text: "every path taught me something.", top: true },
+  { from: 77.5, to: 85.5, text: ["but one i kept coming back to:", "identity and access."], top: true },
   // as she turns to the visitor, the line that names the site; it is gone before TRACE appears (94)
   { from: 86.5, to: 92.5, text: "so i trace who gets in, and why.", low: true },
 ];

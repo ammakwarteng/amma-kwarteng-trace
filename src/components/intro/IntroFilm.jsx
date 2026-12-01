@@ -48,8 +48,6 @@ const STORY = [
   { from: 52, to: 67, text: "and who gets through which door." },
   { from: 71, to: 76.5, text: "every path taught me something.", top: true },
   { from: 77.5, to: 85.5, text: ["but one i kept coming back to:", "identity and access."], top: true },
-  // as she turns to the visitor, the line that names the site; it is gone before TRACE appears (94)
-  { from: 86.5, to: 92.5, text: "so i trace who gets in, and why.", low: true },
 ];
 const FADE = 1.2;
 

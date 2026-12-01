@@ -346,13 +346,13 @@ export default function IntroFilm({ onDone }) {
                     : <Pending x={IAM_W / 2} feetY={636} w={IAM_W - 80} h={380} label="identity and access world" />}
               </g>
             </g>
-            {WALK.map((n, i) => <Figure key={n} name={n} x={560} feetY={646} scale={1.06} hidden={i > 0} />)}
+            {WALK.map((n, i) => <Figure key={n} name={n} x={560} feetY={646} hidden={i > 0} />)}
           </g>
 
           {/* 4 finding a direction */}
           <g className="s4" style={{ opacity: 0 }}>
             {CROSS.map((d, i) => <path key={i} className={`ink draw path ${i === IAM_PATH ? "is-iam" : ""}`} d={d} pathLength="1" />)}
-            <g className="walker">{AWAY.map((n, i) => <Figure key={n} name={n} x={800} feetY={880} scale={0.62} hidden={i > 0} />)}</g>
+            <g className="walker">{AWAY.map((n, i) => <Figure key={n} name={n} x={800} feetY={880} hidden={i > 0} />)}</g>
           </g>
 
           {/* 5 the reveal: the sheet she pulls down, drawn in code */}
@@ -366,10 +366,10 @@ export default function IntroFilm({ onDone }) {
               </g>
             </g>
             {[ART.front, ART.pull].map((n, i) => (
-              <Figure key={n} name={n} x={800} feetY={880} scale={0.8} className="who" hidden={i > 0}
+              <Figure key={n} name={n} x={800} feetY={880} className="who" hidden={i > 0}
                 label={{ [ART.front]: "facing the visitor, arms raised", [ART.pull]: "pulling the sheet down" }[n]} />
             ))}
-            <g className="exit" style={{ opacity: 0 }}>{WALK.map((n, i) => <Figure key={n} name={n} x={800} feetY={880} scale={0.8} hidden={i > 0} />)}</g>
+            <g className="exit" style={{ opacity: 0 }}>{WALK.map((n, i) => <Figure key={n} name={n} x={800} feetY={880} hidden={i > 0} />)}</g>
           </g>
         </svg>
 

@@ -51,14 +51,16 @@ const STORY = [
 ];
 const FADE = 1.2;
 
+// her height is the ruler (Amma's choice): each world is scaled about the horizon so its tallest drawing
+// stands about one and a half times her height (they were drawn from 1.5x to 2.5x)
 const WORLDS = [
-  { name: "network", from: 0, to: 1024 },
-  { name: "cloud", from: 1024, to: 1840 },
-  { name: "forensics", from: 1840, to: 2310 },
-  { name: "governance", from: 2310, to: 3200 },
+  { name: "network", from: 0, to: 1024, k: 0.85 },
+  { name: "cloud", from: 1024, to: 1840, k: 0.85 },
+  { name: "forensics", from: 1840, to: 2310, k: 1 },
+  { name: "governance", from: 2310, to: 3200, k: 0.6 },
 ];
 const IAM_W = 2200;                               // the identity and access world (doors): a typical door a little taller than her
-const STRIP_W = PANO_W * PANO_SCALE + 160 + IAM_W;
+const STRIP_W = WORLDS.reduce((t, w) => t + (w.to - w.from) * PANO_SCALE * w.k, 0) + 160 + IAM_W;
 
 // where her raised hand is in the reaching pose: the umbrella's crook comes to rest there
 // where her hand is once she has lowered her arm (holding the umbrella over her head)
@@ -112,11 +114,11 @@ const RIBS = [-160, -120, -80, -40, 0, 40, 80, 120].map((deg) => {
 const PATHWAY = (i) => `M ${-200 + i * 120} ${-60 + (i % 2) * 40} C ${300 + i * 60} ${200 + i * 30} ${700 + i * 40} ${640 - i * 4} 1700 640`;
 
 const CROSS = [
-  "M 800 880 C 760 760 520 640 300 520",
-  "M 800 880 C 790 760 650 600 590 470",
-  "M 800 880 C 812 760 930 600 1010 470",   // identity and access
-  "M 800 880 C 840 760 1080 640 1300 520",
-  "M 800 880 C 800 760 800 600 800 450",
+  "M 800 880 C 756 700 492 520 250 340",
+  "M 800 880 C 789 700 635 460 569 265",
+  "M 800 880 C 813 700 943 460 1031 265",   // identity and access
+  "M 800 880 C 844 700 1108 520 1350 340",
+  "M 800 880 C 800 700 800 460 800 235",
 ];
 const IAM_PATH = 2;
 
@@ -182,7 +184,7 @@ export default function IntroFilm({ onDone }) {
         .to(q(".s4 .path"), { strokeDashoffset: 0, duration: 4, stagger: 0.35 }, 70)
         .to(q(".s4 .path:not(.is-iam)"), { opacity: 0.35, duration: 3 }, 76)
         .to(q(".s4 .path.is-iam"), { stroke: "#dfe8df", strokeWidth: 2.4, duration: 3 }, 76)
-        .fromTo(q(".s4 .walker"), { x: 0, y: 0, scale: 1 }, { x: 150, y: -330, scale: 0.42, transformOrigin: "800px 880px", duration: 8, ease: "power1.in" }, 78)
+        .fromTo(q(".s4 .walker"), { x: 0, y: 0, scale: 1 }, { x: 175, y: -494, scale: 0.42, transformOrigin: "800px 880px", duration: 8, ease: "power1.in" }, 78)
         .to(q(".s4 .walker"), { opacity: 0, duration: 2 }, 85)
         .to(q(".s4"), { opacity: 0, duration: 2 }, 86)
       // 5 the reveal: she turns to the visitor and pulls down a sheet; TRACE appears on it for the first time
@@ -330,11 +332,11 @@ export default function IntroFilm({ onDone }) {
             <line className="ink draw horizon" x1="0" y1="640" x2="1600" y2="640" pathLength="1" />
             <g className="strip">
               {WORLDS.map((w) => {
-                const width = (w.to - w.from) * PANO_SCALE, x = offset;
+                const width = (w.to - w.from) * PANO_SCALE * w.k, x = offset;
                 offset += width;
                 return (
                   <g key={w.name} className="world" transform={`translate(${x} 0)`}>
-                      <svg x="0" y={640 - HORIZON * 1100} width={width} height="1100" viewBox={`${w.from} 0 ${w.to - w.from} ${PANO_H}`} preserveAspectRatio="none">
+                      <svg x="0" y={640 - HORIZON * 1100 * w.k} width={width} height={1100 * w.k} viewBox={`${w.from} 0 ${w.to - w.from} ${PANO_H}`} preserveAspectRatio="none">
                         <image href={src("worlds")} x="0" y="0" width={PANO_W} height={PANO_H} />
                       </svg>
                   </g>

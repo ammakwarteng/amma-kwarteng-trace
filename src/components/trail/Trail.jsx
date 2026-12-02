@@ -72,10 +72,10 @@ export default function Trail({ sections, start = 1 }) {
       // svg had grown (sections open) it kept the page tall after they closed, leaving a blank
       // stretch below the footer
       const w = wrap.clientWidth, h = wrap.offsetHeight;
-      // the line starts just under "replay intro" in the hero (centred), so it fills the space
-      // between the hero and the first section; without that link, at the top of the trail
-      const replay = document.querySelector(".dhero__replay");
-      const startY = replay ? replay.getBoundingClientRect().bottom - box.top + 22 : 0;
+      // the line starts just under the hero's links (centred), so it fills the space
+      // between the hero and the first section; without them, at the top of the trail
+      const heroEnd = document.querySelector(".dhero__links");
+      const startY = heroEnd ? heroEnd.getBoundingClientRect().bottom - box.top + 22 : 0;
       let x = w / 2, y = Math.min(startY, (pts[0]?.y ?? 0) - 40);
       let d = `M ${x} ${y}`;
       pts.forEach((p) => {
@@ -130,7 +130,7 @@ export default function Trail({ sections, start = 1 }) {
       return lo;
     };
 
-    // As the page loads, the line draws itself from under "replay intro" down to About's marker
+    // As the page loads, the line draws itself from under the hero's links down to About's marker
     // (once the intro film, if any, has finished). After that, scrolling takes over.
     const firstLen = lengthAtY(geo.first);
     let introT = null, introL = reduceMotion() || introDone.current ? firstLen : 0, stopped = false;

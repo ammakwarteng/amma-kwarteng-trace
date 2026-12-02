@@ -1,6 +1,4 @@
 import Header from "./components/Header.jsx";
-import { useCallback, useEffect, useState } from "react";
-import IntroFilm from "./components/intro/IntroFilm.jsx";
 import Loader from "./components/loader/Loader.jsx";
 import HeroDaylight from "./components/daylight/HeroDaylight.jsx";
 import { AboutText, Roadmap } from "./components/sections/About.jsx";
@@ -45,39 +43,22 @@ const sections = navItems.map((item) => ({
     ) : null,
 }));
 
-// The intro film plays once, on the first visit in a browser session; every load after that (a
-// reload included, even mid-film) opens with the logo screen instead. The film is skipped for visitors who prefer
-// reduced motion and for links straight to a section (like #projects); "replay intro" brings it back.
-const SEEN = "trace-intro-seen";
-const seen = () => { try { return sessionStorage.getItem(SEEN) === "1"; } catch { return false; } };
-const markSeen = (v) => { try { v ? sessionStorage.setItem(SEEN, "1") : sessionStorage.removeItem(SEEN); } catch { /* storage blocked */ } };
-
+// The intro film was removed (Amma's choice); every visit opens with the logo screen.
+// The film is kept in the git history (src/components/intro) should it come back.
 export default function App() {
-  const [intro, setIntro] = useState(() =>
-    !seen() && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const done = useCallback(() => markSeen(true), []);
-  // remember the film as soon as it starts, so a reload shows the logo instead of the film again
-  useEffect(() => { if (intro) markSeen(true); }, [intro]);
-  const replay = () => {
-    setIntro(true);   // replaying doesn't forget the film was seen: a reload still opens with the logo
-    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  };
-  const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   return (
     <>
-      {!intro && <Loader />}
+      <Loader />
       <a className="skip-link" href="#about">Skip to content</a>
       <main>
-        {intro && <IntroFilm onDone={done} />}
-        <div className={intro ? "after-intro" : undefined} style={{ position: "relative" }}>
+        <div style={{ position: "relative" }}>
           <Header />
-          <HeroDaylight onReplay={reduce ? undefined : replay} />
+          <HeroDaylight />
         </div>
         <Trail sections={sections} />
       </main>
       <footer className="site-footer mono">
-        {/* back to the hero (not the page top: while the intro is on the page, that is the film's start) */}
+        {/* back to the hero */}
         <a className="site-footer__top" href="#top" onClick={(e) => { e.preventDefault(); document.getElementById("top")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>back to top</a>
         <span>© {new Date().getFullYear()} Amma Kwarteng. All rights reserved.</span>
         <span className="site-footer__updated">last updated {__UPDATED__.toLowerCase()}</span>

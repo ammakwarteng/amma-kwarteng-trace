@@ -15,7 +15,7 @@ const PIN_KEY = "trace-pinned-doodle";
 // Leave your trace is off for now (Amma's call); set to true to bring it back as it was.
 const LEAVE_TRACE = false;
 
-export default function HeroDaylight({ onReplay }) {
+export default function HeroDaylight() {
   // Leave your trace: a visitor's pinned doodle floats on the page and is remembered on their device.
   const [pinned, setPinned] = useState(null);
   // The pad stays folded into a small button; "closing" plays the slide back up before the sheet unmounts.
@@ -82,7 +82,6 @@ export default function HeroDaylight({ onReplay }) {
         {links.map((l) => <li key={l.label}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}
         <li><EmailLink /></li>
       </ul>
-      {onReplay && <button type="button" className="dhero__replay mono" onClick={onReplay}>replay intro</button>}
       <a className="hero__scroll" href="#about" aria-label="Scroll to the portfolio"><span aria-hidden="true" /></a>
     </section>
   );

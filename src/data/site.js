@@ -55,14 +55,7 @@ export const communities = [
 // Volunteer roles, shown in the volunteer section.
 // Add one only once you've actually done it. Example:
 //   { org: "CyberX", role: "Volunteer", status: "", url: "https://...", what: "Helped run the student CTF." },
-export const volunteering = [
-  {
-    org: "Cyber-Seniors",
-    role: "Tech Mentor",
-    url: "https://cyberseniors.org",
-    what: "A Canadian nonprofit connecting generations through technology. Trained to support older adults one-on-one with their devices, apps and accounts.",
-  },
-];
+export const volunteering = [];
 
 // Sections in the menu and on the page. Set ready: true once a section has
 // real content; sections that are not ready stay hidden everywhere.
@@ -73,7 +66,7 @@ export const navItems = [
   { id: "skills", label: "Skills", kicker: "the craft", ready: true },
   { id: "certifications", label: "Certifications", kicker: "the credentials", ready: true },
   { id: "community", label: "Community", kicker: "the network", ready: true },
-  { id: "volunteer", label: "Volunteer", kicker: "giving back", ready: true },
+  { id: "volunteer", label: "Volunteer", kicker: "giving back", ready: false },
   { id: "resume", label: "Resume", kicker: "the record", ready: true },
   { id: "contact", label: "Contact", kicker: "get in touch", ready: true },
 ].filter((item) => item.ready);

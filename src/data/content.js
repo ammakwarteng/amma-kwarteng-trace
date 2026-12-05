@@ -54,6 +54,10 @@ export const roadmap = [
       { name: "IAM Essentials", provider: "All Things Identity", status: "complete",
         done: ["Identity basics & user lifecycle management", "Authentication and MFA", "Authorization models (RBAC, ABAC, PBAC, MAC, DAC)", "Federation and single sign-on (SAML, OIDC, SCIM)", "IAM and compliance (NIST 800-63)"],
         certificate: "2026-11-19" },
+      // Amma's SailPoint Identity Security Leader path (free). Add each finished lesson to `done`;
+      // switch to "complete" and add the Credly badge to certifications only once she has it.
+      { name: "Identity Security Leader", provider: "SailPoint Identity University", status: "in progress",
+        done: [] },
     ],
     items: [
       "authentication and MFA",

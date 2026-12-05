@@ -57,7 +57,9 @@ export const roadmap = [
       // Amma's SailPoint Identity Security Leader path (free). Add each finished lesson to `done`;
       // switch to "complete" and add the Credly badge to certifications only once she has it.
       { name: "Identity Security Leader", provider: "SailPoint Identity University", status: "in progress",
-        done: [] },
+        done: ["Launch Your Identity Security Career: what identity security is and why organizations invest in it",
+          "Career paths, mentorship and networking from identity security leaders",
+          "Bridging business and technology, and keeping up with AI and emerging trends"] },
     ],
     items: [
       "authentication and MFA",

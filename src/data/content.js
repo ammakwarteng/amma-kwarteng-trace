@@ -54,12 +54,17 @@ export const roadmap = [
       { name: "IAM Essentials", provider: "All Things Identity", status: "complete",
         done: ["Identity basics & user lifecycle management", "Authentication and MFA", "Authorization models (RBAC, ABAC, PBAC, MAC, DAC)", "Federation and single sign-on (SAML, OIDC, SCIM)", "IAM and compliance (NIST 800-63)"],
         certificate: "2026-11-19" },
-      // Amma's SailPoint Identity Security Leader path (free). Add each finished lesson to `done`;
-      // switch to "complete" and add the Credly badge to certifications only once she has it.
-      { name: "Identity Security Leader", provider: "SailPoint Identity University", status: "in progress",
-        done: ["Launch Your Identity Security Career: what identity security is and why organizations invest in it",
+      // Amma's SailPoint Identity Security Leader path (free), one entry per course. Add finished topics to
+      // `done`; add the path's Credly badge to certifications only once she has it.
+      { name: "Launch Your Identity Security Career", provider: "SailPoint", status: "complete",
+        done: ["What identity security is and why organizations invest in it",
           "Career paths, mentorship and networking from identity security leaders",
-          "Bridging business and technology, and keeping up with AI and emerging trends"] },
+          "Bridging business and technology, and keeping up with AI and emerging trends"],
+        certificate: "2026-12-05" },
+      { name: "Explore the Evolution of Identity Security", provider: "SailPoint", status: "in progress",
+        done: ["What a digital identity is", "IAM vs. IGA (who, what and how: source of truth, entitlements, connectors)",
+          "The four waves: access, administration, governance and identity security",
+          "Non-human identities and least privilege"] },
     ],
     items: [
       "authentication and MFA",

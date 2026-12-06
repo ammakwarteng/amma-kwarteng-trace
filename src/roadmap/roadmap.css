@@ -53,7 +53,8 @@
   padding: 18px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; position: relative;
 }
 .ms__row:disabled { cursor: default; }
-.ms__mark { width: 9px; height: 9px; border: 1px solid var(--white-dim); align-self: center; transition: background 0.3s, border-color 0.3s; }
+/* the marker lines up with the first line of the title, so it never floats between stacked lines */
+.ms__mark { width: 9px; height: 9px; border: 1px solid var(--white-dim); align-self: start; margin-top: calc((clamp(18px, 1.9vw, 24px) * 1.2 - 9px) / 2); transition: background 0.3s, border-color 0.3s; }
 .ms.is-learning .ms__mark { background: linear-gradient(to top, var(--white) 50%, transparent 50%); border-color: var(--white); }
 .ms.is-completed .ms__mark { background: var(--white); border-color: var(--white); }
 .ms__no { font-size: 11px; color: var(--white); }

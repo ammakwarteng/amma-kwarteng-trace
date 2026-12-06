@@ -182,7 +182,7 @@ function Course({ c, n, fresh, onDone }) {
             {c.certificate && (
               <div className="ar__block ar__cert">
                 <p className="ar__label mono">certificate</p>
-                <p className="ar__certname">Certificate of completion</p>
+                <p className="ar__certname">Certificate of Completion</p>
               </div>
             )}
           </div>

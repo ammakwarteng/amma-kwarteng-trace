@@ -56,17 +56,19 @@ export const roadmap = [
         certificate: "2026-11-19" },
       // Amma's SailPoint Identity Security Leader path (free), one entry per course. Add finished topics to
       // `done`; add the path's Credly badge to certifications only once she has it.
-      { name: "Launch Your Identity Security Career", provider: "SailPoint", status: "complete",
+      { name: "Identity Security Leader", provider: "SailPoint training path", status: "in progress",
+        done: ["Launch Your Identity Security Career", "Explore the Evolution of Identity Security"] },
+      { name: "Launch Your Identity Security Career", provider: "Part of SailPoint Identity Security Leader", status: "complete",
         done: ["What identity security is and why organizations invest in it",
           "Career paths, mentorship and networking from identity security leaders",
           "Bridging business and technology, and keeping up with AI and emerging trends"],
         certificate: "2026-12-05" },
-      { name: "Explore the Evolution of Identity Security", provider: "SailPoint", status: "complete",
+      { name: "Explore the Evolution of Identity Security", provider: "Part of SailPoint Identity Security Leader", status: "complete",
         done: ["What a digital identity is", "IAM vs. IGA (who, what and how: source of truth, entitlements, connectors)",
           "The four waves: access, administration, governance and identity security",
           "Non-human identities and least privilege"],
         certificate: "2026-12-05" },
-      { name: "Build Your Identity Security Team", provider: "SailPoint", status: "in progress", done: [] },
+      { name: "Build Your Identity Security Team", provider: "Part of SailPoint Identity Security Leader", status: "in progress", done: [] },
     ],
     items: [
       "authentication and MFA",

@@ -268,7 +268,6 @@
 .ar__segs { display: flex; gap: 6px; }
 .ar__seg { flex: 1; height: 2px; background: var(--line); position: relative; overflow: hidden; }
 .ar__seg i { position: absolute; inset: 0; background: var(--white); transform-origin: left center; }
-.ar__seg:not(.is-complete) i { display: none; }
 .ar__count { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
 
 .ar__courses { list-style: none; margin: 0; padding: 0; counter-reset: ar; }
@@ -297,9 +296,9 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 .ar__block { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 12px; }
 .ar__label { margin: 0; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); padding-top: 1px; }
 .ar__topics { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
-.ar__topic { position: relative; font-size: 12px; line-height: 1.55; letter-spacing: 0.04em; text-transform: uppercase; color: var(--white); padding-left: 18px; }
-.ar__topic::before { content: ""; position: absolute; left: 0; top: 0.78em; width: 8px; height: 1px; background: var(--white); }
-.ar__certname { margin: 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--white); }
+.ar__topic { position: relative; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.45; letter-spacing: -0.01em; color: var(--white); padding-left: 18px; max-width: 52ch; }
+.ar__topic::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 1px; background: var(--white); }
+.ar__certname { margin: 0; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.45; letter-spacing: -0.01em; color: var(--white); }
 
 /* phone: the block stacks; name and progress sit above the courses, the status drops under each course name */
 @media (max-width: 760px) {
@@ -314,3 +313,15 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
   .ar__block { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .ar__name, .ar__toggle::before, .ar__toggle::after { transition: none; } }
+
+/* course status marks. Completed: solid square, static. In progress: outlined square breathing over ~3s.
+   Not started: faint outline, static. Only the mark moves, never the title or the word. */
+.ar__mark { position: relative; display: inline-block; width: 7px; height: 7px; margin-right: 9px; vertical-align: 1px; border: 1.2px solid var(--white); box-sizing: border-box; }
+.ar__mark b { position: absolute; inset: -1.2px; background: var(--white); transform: scale(0); }
+.ar__mark.is-complete b { transform: scale(1); }
+.ar__mark.is-in-progress { animation: ar-breathe 3s ease-in-out infinite; }
+.ar__mark.is-stilled { animation: none; }
+.ar__mark.is-not-started { border-color: var(--white-faint); }
+.ar__word span { display: inline; }
+@keyframes ar-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .ar__mark { animation: none !important; } }

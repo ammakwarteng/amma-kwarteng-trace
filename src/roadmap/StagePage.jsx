@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { STAGES, stageBySlug, loadRoadmap, checkOwner, setLocked, saveAndLock, supabase, fmtDate, PROJECTS, projectName, cap } from "./data.js";
 import Progress from "./Progress.jsx";
+import CourseArchive from "./CourseArchive.jsx";
 import Milestone from "./Milestone.jsx";
 
 /*
@@ -99,29 +100,7 @@ export default function StagePage({ slug }) {
           <Group label="milestones" items={skills} editing={editing} edit={edit} remove={remove} add={(t) => add(t, "skill")} dates={meta.dates} />
           <Group label="certification goals" items={certs} editing={editing} edit={edit} remove={remove} add={(t) => add(t, "certification")} dates={meta.dates} />
 
-          {meta.courses.length > 0 && (
-            <section className="rm-sec" aria-labelledby="rm-courses">
-              <h2 className="rm-sec__label mono" id="rm-courses">courses</h2>
-              <ol className="rm-list">
-                {meta.courses.map((c) => (
-                  <li key={c.name} className={`ms is-open ${c.status === "complete" ? "is-completed" : "is-learning"}`}>
-                    <div className="ms__row" style={{ cursor: "default" }}>
-                      <span className="ms__mark rm-course__nomark" aria-hidden="true" />
-                      <span className="ms__no mono" aria-hidden="true" />
-                      <span className="ms__title">{c.name}<span className="rm-course__by mono">{c.provider}</span></span>
-                      {/* the status square sits beside the word and pulses, like the project statuses on the homepage */}
-                      <span className="ms__status mono"><i className={`rm-dot ${c.status === "complete" ? "is-complete" : "is-in-progress"}`} aria-hidden="true" />{c.status === "complete" ? "completed" : c.status}</span>
-                    </div>
-                    {c.done?.length > 0 && (
-                      <div className="ms__detail"><div className="ms__inner">
-                        <dl className="ms__facts mono"><div><dt>{c.doneLabel || "topics"}</dt><dd className="rm-course__done">{c.done.map((d) => <span key={d}>{d}</span>)}</dd></div>{c.certificate && <div><dt>certificate</dt><dd>certificate of completion</dd></div>}</dl>
-                      </div></div>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
+          {meta.courses.length > 0 && <CourseArchive courses={meta.courses} />}
 
           {meta.dates && <section className="rm-sec" aria-labelledby="rm-history">
             <h2 className="rm-sec__label mono" id="rm-history">history</h2>

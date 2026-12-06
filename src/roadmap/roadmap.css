@@ -198,9 +198,6 @@
 /* folders show only the course code; the full name appears once the folder is opened */
 .sch-item--folder { justify-items: center; text-align: center; }
 .sch-item--folder .sch-code { font-size: 12px; }
-.rm-course__by { display: block; margin-top: 6px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
-/* one topic per line, so no separator dots end up at the start or end of a wrapped line */
-.ms__facts dd.rm-course__done { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
 /* a file with several screenshots: each with a numbered caption, divided by fine lines */
 .sch-shot { margin: 0; border-top: 1px solid var(--line); }
 .sch-shot figcaption { padding: 10px 14px 14px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--white); }
@@ -246,12 +243,74 @@
 @keyframes sch-box-deny { 0%, 36%, 72% { box-shadow: 0 0 0 1px var(--threat); } 18%, 54%, 100% { box-shadow: 0 0 0 1px rgba(255, 43, 43, 0); } }
 @media (prefers-reduced-motion: reduce) { .sch-lock .sch-box.tf--threat { animation: none; } }
 
-/* course rows: no square on the left; a pulsing status square beside COMPLETED / IN PROGRESS instead
+/* course status: a pulsing square beside COMPLETED / IN PROGRESS
    (same idea as the project statuses on the homepage; opacity only, no glow) */
-.rm-course__nomark { visibility: hidden; }
 .rm-dot { display: inline-block; width: 7px; height: 7px; margin-right: 8px; vertical-align: 1px; background: var(--white); }
 .rm-dot.is-complete { animation: rm-dot-pulse 2.4s ease-in-out infinite; }
 .rm-dot.is-in-progress { background: transparent; border: 1.2px solid var(--white); animation: rm-dot-blink 1.4s steps(2) infinite; }
 @keyframes rm-dot-pulse { 50% { opacity: 0.45; } }
 @keyframes rm-dot-blink { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .rm-dot { animation: none; } }
+
+/* courses: a learning archive. Each learning path (or single course) is a block: index, name and a progress
+   line on the left; its courses on the right. Fine lines only between rows; no cards, no pills. */
+.ar__groups { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ar__group {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 64px);
+  padding: clamp(36px, 6vh, 56px) 0; border-bottom: 1px solid var(--line);
+}
+.ar__head { position: sticky; top: 24px; align-self: start; display: grid; gap: 10px; }
+.ar__index { font-size: 11px; letter-spacing: 0.14em; color: var(--white); }
+.ar__kicker { margin: 18px 0 0; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--white); }
+.ar__title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(26px, 3vw, 38px); line-height: 1.02; letter-spacing: -0.045em; color: var(--white); text-wrap: balance; }
+/* progress: one fine segment per course; completed segments are drawn in white */
+.ar__progress { display: grid; gap: 10px; margin-top: 18px; max-width: 260px; }
+.ar__segs { display: flex; gap: 6px; }
+.ar__seg { flex: 1; height: 2px; background: var(--line); position: relative; overflow: hidden; }
+.ar__seg i { position: absolute; inset: 0; background: var(--white); transform-origin: left center; }
+.ar__seg:not(.is-complete) i { display: none; }
+.ar__count { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
+
+.ar__courses { list-style: none; margin: 0; padding: 0; counter-reset: ar; }
+.ar__course + .ar__course { border-top: 1px solid var(--line); }
+.ar__row {
+  width: 100%; display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto 14px; align-items: baseline; gap: 14px;
+  padding: 20px 0; border: 0; background: none; color: var(--white); font: inherit; text-align: left; position: relative;
+}
+.ar__course:first-child .ar__row { padding-top: 4px; }
+button.ar__row { cursor: pointer; }
+.ar__no { font-size: 11px; letter-spacing: 0.08em; color: var(--white); }
+.ar__name { font-size: clamp(18px, 1.8vw, 22px); line-height: 1.22; letter-spacing: -0.03em; text-wrap: pretty; transition: transform 0.35s var(--ease); }
+.ar__status { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: var(--white); }
+/* open/close mark: a fine plus whose vertical stroke folds away when open */
+.ar__toggle { position: relative; width: 11px; height: 11px; align-self: start; margin-top: calc((clamp(18px, 1.8vw, 22px) * 1.22 - 11px) / 2); }
+.ar__toggle::before, .ar__toggle::after { content: ""; position: absolute; background: var(--white); transition: transform 0.4s var(--ease), opacity 0.3s; }
+.ar__toggle::before { left: 0; right: 0; top: 5px; height: 1px; }
+.ar__toggle::after { top: 0; bottom: 0; left: 5px; width: 1px; }
+.ar__course.is-open .ar__toggle::after { transform: scaleY(0); opacity: 0; }
+.ar__toggle.is-none { visibility: hidden; }
+@media (hover: hover) { button.ar__row:hover .ar__name { transform: translateX(6px); } }
+button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
+
+.ar__panel { overflow: hidden; }
+.ar__detail { display: grid; gap: 22px; padding: 0 0 26px calc(2.6em + 14px); }
+.ar__block { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 12px; }
+.ar__label { margin: 0; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); padding-top: 1px; }
+.ar__topics { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.ar__topic { position: relative; font-size: 12px; line-height: 1.55; letter-spacing: 0.04em; text-transform: uppercase; color: var(--white); padding-left: 18px; }
+.ar__topic::before { content: ""; position: absolute; left: 0; top: 0.78em; width: 8px; height: 1px; background: var(--white); }
+.ar__certname { margin: 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--white); }
+
+/* phone: the block stacks; name and progress sit above the courses, the status drops under each course name */
+@media (max-width: 760px) {
+  .ar__group { grid-template-columns: minmax(0, 1fr); gap: 26px; padding: 32px 0 20px; }
+  .ar__head { position: static; gap: 8px; }
+  .ar__kicker { margin-top: 10px; }
+  .ar__progress { margin-top: 10px; max-width: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+  .ar__row { grid-template-columns: 2em minmax(0, 1fr) 14px; gap: 6px 10px; padding: 18px 0; }
+  .ar__status { grid-column: 2; grid-row: 2; }
+  .ar__toggle { grid-column: 3; grid-row: 1; }
+  .ar__detail { padding: 2px 0 22px calc(2em + 10px); gap: 18px; }
+  .ar__block { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .ar__name, .ar__toggle::before, .ar__toggle::after { transition: none; } }

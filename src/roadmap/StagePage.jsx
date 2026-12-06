@@ -3,6 +3,7 @@ import { STAGES, stageBySlug, loadRoadmap, checkOwner, setLocked, saveAndLock, s
 import Progress from "./Progress.jsx";
 import CourseArchive from "./CourseArchive.jsx";
 import Milestone from "./Milestone.jsx";
+import LockWord from "../components/daylight/LockWord.jsx";
 
 /*
   One career stage: its learning roadmap (milestones), progress, certification goals, linked
@@ -87,7 +88,7 @@ export default function StagePage({ slug }) {
 
       <header className="rm-head">
         <p className="rm-kicker mono">roadmap · {String(i + 1).padStart(2, "0")} / {String(STAGES.length).padStart(2, "0")} · {meta.when}</p>
-        <h1 className="rm-title" style={{ "--long": Math.max(...meta.title.split(" ").map((w) => w.length)) }}>{meta.title}</h1>
+        <h1 className="rm-title" style={{ "--long": Math.max(...meta.title.split(" ").map((w) => w.length)) }}><StageTitle text={meta.title} /></h1>
         <p className="rm-goal">{meta.goal}</p>
         {data && <Progress items={list} />}
       </header>
@@ -147,4 +148,12 @@ function Group({ label, items, editing, edit, remove, add, dates }) {
       )}
     </section>
   );
+}
+
+/* the stage title, with the trace crosshair locked onto one letter of its longest word, as on the
+   homepage section titles and the coursework page. Each word stays whole so the title wraps by word. */
+function StageTitle({ text }) {
+  const words = text.split(" ");
+  const longest = words.reduce((k, w, i) => (w.length > words[k].length ? i : k), 0);
+  return <>{words.map((w, i) => <span key={i}>{i > 0 && " "}{i === longest ? <LockWord text={w} /> : w}</span>)}</>;
 }

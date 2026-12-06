@@ -54,9 +54,7 @@
 }
 .ms__row:disabled { cursor: default; }
 /* the marker lines up with the first line of the title, so it never floats between stacked lines */
-.ms__mark { width: 9px; height: 9px; border: 1px solid var(--white-dim); align-self: start; margin-top: calc((clamp(18px, 1.9vw, 24px) * 1.2 - 9px) / 2); transition: background 0.3s, border-color 0.3s; }
-.ms.is-learning .ms__mark { background: linear-gradient(to top, var(--white) 50%, transparent 50%); border-color: var(--white); }
-.ms.is-completed .ms__mark { background: var(--white); border-color: var(--white); }
+.ms__mark { width: 9px; height: 9px; align-self: start; margin-top: calc((clamp(18px, 1.9vw, 24px) * 1.2 - 9px) / 2); }
 .ms__no { font-size: 11px; color: var(--white); }
 .ms__title { font-size: clamp(18px, 1.9vw, 24px); letter-spacing: -0.03em; line-height: 1.2; transition: transform 0.35s var(--ease); }
 .ms.is-planned .ms__title { color: var(--white); }
@@ -162,7 +160,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ms__detail, .ms__title, .rm-progress__ticks i::after, .ms__mark, .rm-btn { transition: none; }
+  .ms__detail, .ms__title, .rm-progress__ticks i::after, .rm-btn { transition: none; }
 }
 
 /* schoolwork page: a file browser (folders per course, files inside) */
@@ -243,14 +241,6 @@
 @keyframes sch-box-deny { 0%, 36%, 72% { box-shadow: 0 0 0 1px var(--threat); } 18%, 54%, 100% { box-shadow: 0 0 0 1px rgba(255, 43, 43, 0); } }
 @media (prefers-reduced-motion: reduce) { .sch-lock .sch-box.tf--threat { animation: none; } }
 
-/* course status: a pulsing square beside COMPLETED / IN PROGRESS
-   (same idea as the project statuses on the homepage; opacity only, no glow) */
-.rm-dot { display: inline-block; width: 7px; height: 7px; margin-right: 8px; vertical-align: 1px; background: var(--white); }
-.rm-dot.is-complete { animation: rm-dot-pulse 2.4s ease-in-out infinite; }
-.rm-dot.is-in-progress { background: transparent; border: 1.2px solid var(--white); animation: rm-dot-blink 1.4s steps(2) infinite; }
-@keyframes rm-dot-pulse { 50% { opacity: 0.45; } }
-@keyframes rm-dot-blink { 50% { opacity: 0.25; } }
-@media (prefers-reduced-motion: reduce) { .rm-dot { animation: none; } }
 
 /* courses: a learning archive. Each learning path (or single course) is a block: index, name and a progress
    line on the left; its courses on the right. Fine lines only between rows; no cards, no pills. */
@@ -314,14 +304,15 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 }
 @media (prefers-reduced-motion: reduce) { .ar__name, .ar__toggle::before, .ar__toggle::after { transition: none; } }
 
-/* course status marks. Completed: solid square, static. In progress: outlined square breathing over ~3s.
-   Not started: faint outline, static. Only the mark moves, never the title or the word. */
-.ar__mark { position: relative; display: inline-block; width: 7px; height: 7px; margin-right: 9px; vertical-align: 1px; border: 1.2px solid var(--white); box-sizing: border-box; }
-.ar__mark b { position: absolute; inset: -1.2px; background: var(--white); transform: scale(0); }
-.ar__mark.is-complete b { transform: scale(1); }
-.ar__mark.is-in-progress { animation: ar-breathe 3s ease-in-out infinite; }
-.ar__mark.is-stilled { animation: none; }
-.ar__mark.is-not-started { border-color: var(--white-faint); }
-.ar__word span { display: inline; }
-@keyframes ar-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-@media (prefers-reduced-motion: reduce) { .ar__mark { animation: none !important; } }
+/* the roadmap's status square (StatusMark.jsx), shared by milestones, certifications and courses.
+   planned: outline; learning: outline with a white band scanning inside (GSAP); completed: solid white.
+   All motion stays inside the square; no glow. */
+.mk { position: relative; display: inline-block; flex: none; box-sizing: border-box; border: 1px solid var(--white); }
+.mk__clip { position: absolute; inset: 0; overflow: hidden; }
+.mk__fill { position: absolute; inset: 0; background: var(--white); transform: scaleY(0); transform-origin: 50% 100%; }
+.mk.is-completed .mk__fill { transform: scaleY(1); }
+.mk__band { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: var(--white); display: none; }
+.mk.is-learning .mk__band { display: block; }
+.mk__ring { position: absolute; inset: -1px; border: 1px solid var(--white); opacity: 0; pointer-events: none; }
+.mk--sm { width: 7px; height: 7px; }
+.ar__mark { margin-right: 9px; vertical-align: 0; }

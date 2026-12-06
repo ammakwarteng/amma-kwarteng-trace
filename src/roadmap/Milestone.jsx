@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { fmtDate, projectName, cap } from "./data.js";
+import StatusMark from "./StatusMark.jsx";
+import { isNewlyCompleted, markSeen } from "./seen.js";
 
 const STATUSES = ["planned", "learning", "completed"];
 const today = () => new Date().toLocaleDateString("en-CA");   // YYYY-MM-DD, local
@@ -14,6 +16,9 @@ export default function Milestone({ m, n, editing, edit, remove, projects, dates
   const [confirming, setConfirming] = useState(false);
   const isCert = m.kind === "certification";
   const id = `ms-${m.id || m.tmp}`;
+  const seenKey = m.id ? `ms:${m.id}` : null;
+  // completed since this browser last looked: the square fills once (decided once per page view)
+  const [fresh] = useState(() => m.status === "completed" && !!seenKey && isNewlyCompleted(seenKey));
 
   const status = (s) => {
     if (s === m.status) return;
@@ -33,7 +38,7 @@ export default function Milestone({ m, n, editing, edit, remove, projects, dates
   return (
     <li className={`ms is-${m.status} ${isCert ? "is-cert" : ""} ${open || editing ? "is-open" : ""}`}>
       <button type="button" className="ms__row" aria-expanded={open || editing} aria-controls={id} onClick={() => setOpen((v) => !v)} disabled={editing}>
-        <span className="ms__mark" aria-hidden="true" />
+        <StatusMark state={m.status} celebrate={fresh} className="ms__mark" onCelebrated={() => seenKey && markSeen(seenKey)} />
         <span className="ms__no mono" aria-hidden="true">{String(n).padStart(2, "0")}</span>
         <span className="ms__title">{cap(m.title)}</span>
         <span className="ms__status mono">{label}</span>

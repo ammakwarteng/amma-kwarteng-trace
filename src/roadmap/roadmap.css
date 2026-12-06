@@ -245,3 +245,13 @@
 .sch-lock .sch-box.tf--threat { animation: sch-box-deny 0.9s steps(1, end) both; }
 @keyframes sch-box-deny { 0%, 36%, 72% { box-shadow: 0 0 0 1px var(--threat); } 18%, 54%, 100% { box-shadow: 0 0 0 1px rgba(255, 43, 43, 0); } }
 @media (prefers-reduced-motion: reduce) { .sch-lock .sch-box.tf--threat { animation: none; } }
+
+/* course rows: no square on the left; a pulsing status square beside COMPLETED / IN PROGRESS instead
+   (same idea as the project statuses on the homepage; opacity only, no glow) */
+.rm-course__nomark { visibility: hidden; }
+.rm-dot { display: inline-block; width: 7px; height: 7px; margin-right: 8px; vertical-align: 1px; background: var(--white); }
+.rm-dot.is-complete { animation: rm-dot-pulse 2.4s ease-in-out infinite; }
+.rm-dot.is-in-progress { background: transparent; border: 1.2px solid var(--white); animation: rm-dot-blink 1.4s steps(2) infinite; }
+@keyframes rm-dot-pulse { 50% { opacity: 0.45; } }
+@keyframes rm-dot-blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .rm-dot { animation: none; } }

@@ -106,10 +106,11 @@ export default function StagePage({ slug }) {
                 {meta.courses.map((c) => (
                   <li key={c.name} className={`ms is-open ${c.status === "complete" ? "is-completed" : "is-learning"}`}>
                     <div className="ms__row" style={{ cursor: "default" }}>
-                      <span className="ms__mark" aria-hidden="true" />
+                      <span className="ms__mark rm-course__nomark" aria-hidden="true" />
                       <span className="ms__no mono" aria-hidden="true" />
                       <span className="ms__title">{c.name}<span className="rm-course__by mono">{c.provider}</span></span>
-                      <span className="ms__status mono">{c.status === "complete" ? "completed" : c.status}</span>
+                      {/* the status square sits beside the word and pulses, like the project statuses on the homepage */}
+                      <span className="ms__status mono"><i className={`rm-dot ${c.status === "complete" ? "is-complete" : "is-in-progress"}`} aria-hidden="true" />{c.status === "complete" ? "completed" : c.status}</span>
                     </div>
                     {c.done?.length > 0 && (
                       <div className="ms__detail"><div className="ms__inner">

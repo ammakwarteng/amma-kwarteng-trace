@@ -255,3 +255,19 @@
 @keyframes rm-dot-pulse { 50% { opacity: 0.45; } }
 @keyframes rm-dot-blink { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .rm-dot { animation: none; } }
+
+/* topics as plain sentences in the regular font, so long lists are easy to read */
+.ms__facts dd.rm-topics { font-family: var(--font-ui); font-size: 15px; line-height: 1.4; letter-spacing: 0; text-transform: none; gap: 8px; }
+/* a training path: its courses sit underneath as numbered rows divided by fine lines */
+.rm-parts { list-style: none; margin: 4px 0 0; padding: 0; }
+.rm-part { padding: 16px 0; border-top: 1px solid var(--line); }
+.rm-part:first-child { border-top: 0; padding-top: 4px; }
+.rm-part__head { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.rm-part__no { font-size: 11px; letter-spacing: 0.08em; color: var(--white); }
+.rm-part__name { font-size: 17px; letter-spacing: -0.02em; line-height: 1.25; color: var(--white); }
+.rm-part .ms__facts { padding-left: calc(2.6em + 12px); }
+@media (max-width: 760px) {
+  .rm-part__head { grid-template-columns: 2.2em minmax(0, 1fr); }
+  .rm-part__head .ms__status { grid-column: 2; }
+  .rm-part .ms__facts { padding-left: 0; }
+}

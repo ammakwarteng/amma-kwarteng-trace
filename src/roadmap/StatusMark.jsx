@@ -63,7 +63,7 @@ export default function StatusMark({ state, celebrate = false, onCelebrated, cla
   useLayoutEffect(() => {
     gsap.set([fill.current, band.current, ring.current], { clearProps: "all" });
     if (shown !== "learning" || reduced()) return;
-    const tw = gsap.fromTo(band.current, { yPercent: 0 }, { yPercent: -150, duration: CYCLE / 2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    const tw = gsap.fromTo(band.current, { yPercent: 0 }, { yPercent: -186, duration: CYCLE / 2, ease: "sine.inOut", yoyo: true, repeat: -1 });
     tw.totalTime(((phase++ * 0.618) % 1) * CYCLE);
     return () => tw.kill();
   }, [shown]);

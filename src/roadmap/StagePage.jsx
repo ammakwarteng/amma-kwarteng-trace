@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { isNewlyCompleted, markSeen } from "./seen.js";
 import { STAGES, stageBySlug, loadRoadmap, checkOwner, setLocked, saveAndLock, supabase, fmtDate, PROJECTS, projectName, cap } from "./data.js";
 import Progress from "./Progress.jsx";
 import CourseArchive from "./CourseArchive.jsx";
@@ -132,20 +134,62 @@ export default function StagePage({ slug }) {
 
 function Group({ label, items, editing, edit, remove, add, dates }) {
   const [title, setTitle] = useState("");
+  const keyOf = (m) => (m.id ? `ms:${m.id}` : null);
+  // completed since this browser last looked: these fill their square once, then advance the progress line
+  const [pending, setPending] = useState(() => new Set(items.filter((m) => m.status === "completed" && keyOf(m) && isNewlyCompleted(keyOf(m))).map(keyOf)));
+  const segs = useRef({});
   if (!items.length && !editing) return null;
+
+  const done = items.filter((m) => m.status === "completed").length;
+  const shownDone = done - items.filter((m) => pending.has(keyOf(m))).length;
+  const pad = (v) => String(v).padStart(2, "0");
+  const heading = label === "milestones" ? "Milestones" : "Certification Goals";
+  const word = label === "milestones" ? "completed" : "earned";
+
+  const celebrated = (m) => {
+    const k = keyOf(m);
+    if (k) markSeen(k);
+    if (!k || !pending.has(k)) return;
+    const fill = segs.current[k];
+    const settle = () => setPending((p) => { const n = new Set(p); n.delete(k); return n; });
+    if (!fill || matchMedia("(prefers-reduced-motion: reduce)").matches) { settle(); return; }
+    gsap.to(fill, { scaleX: 1, duration: 0.8, ease: "power3.inOut", onComplete: settle });
+  };
+
   return (
-    <section className="rm-sec">
-      <h2 className="rm-sec__label mono">{label}</h2>
-      <ol className="rm-list">
-        {items.map((m, n) => <Milestone key={m.id || m.tmp} m={m} n={n + 1} editing={editing} edit={edit} remove={remove} projects={PROJECTS} dates={dates} />)}
-      </ol>
-      {editing && (
-        <form className="rm-add" onSubmit={(e) => { e.preventDefault(); if (title.trim()) { add(title.trim()); setTitle(""); } }}>
-          <label className="visually-hidden" htmlFor={`add-${label}`}>New {label === "milestones" ? "milestone" : "certification"}</label>
-          <input id={`add-${label}`} value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} placeholder={label === "milestones" ? "add a milestone" : "add a certification goal"} />
-          <button type="submit" className="rm-btn" disabled={!title.trim()}>add</button>
-        </form>
-      )}
+    <section className="rm-sec ar ar--list" aria-labelledby={`rm-${label.replace(/ /g, "-")}`}>
+      <div className="ar__groups">
+        <div className="ar__group">
+          <header className="ar__head">
+            <h2 className="ar__title" id={`rm-${label.replace(/ /g, "-")}`}>{heading}</h2>
+            <div className="ar__progress" role="img" aria-label={`${done} of ${items.length} ${word}`}>
+              <span className="ar__segs" aria-hidden="true">
+                {items.map((m) => {
+                  const k = keyOf(m) || m.tmp;
+                  const full = m.status === "completed" && !pending.has(keyOf(m));
+                  return <span key={k} className="ar__seg">{m.status === "completed" && <i ref={(el) => { segs.current[k] = el; }} style={{ transform: `scaleX(${full ? 1 : 0})` }} />}</span>;
+                })}
+              </span>
+              <span className="ar__count mono" aria-hidden="true">{pad(shownDone)} / {pad(items.length)} {word}</span>
+            </div>
+          </header>
+          <div>
+            <ol className="ar__courses">
+              {items.map((m, n) => (
+                <Milestone key={m.id || m.tmp} m={m} n={n + 1} editing={editing} edit={edit} remove={remove} projects={PROJECTS} dates={dates}
+                  fresh={pending.has(keyOf(m))} onCelebrated={() => celebrated(m)} />
+              ))}
+            </ol>
+            {editing && (
+              <form className="rm-add" onSubmit={(e) => { e.preventDefault(); if (title.trim()) { add(title.trim()); setTitle(""); } }}>
+                <label className="visually-hidden" htmlFor={`add-${label}`}>New {label === "milestones" ? "milestone" : "certification"}</label>
+                <input id={`add-${label}`} value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} placeholder={label === "milestones" ? "add a milestone" : "add a certification goal"} />
+                <button type="submit" className="rm-btn" disabled={!title.trim()}>add</button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

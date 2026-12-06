@@ -311,8 +311,18 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 .mk__clip { position: absolute; inset: 0; overflow: hidden; }
 .mk__fill { position: absolute; inset: 0; background: var(--white); transform: scaleY(0); transform-origin: 50% 100%; }
 .mk.is-completed .mk__fill { transform: scaleY(1); }
-.mk__band { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: var(--white); display: none; }
+.mk__band { position: absolute; left: 0; right: 0; bottom: 0; height: 35%; background: var(--white); display: none; }
 .mk.is-learning .mk__band { display: block; }
 .mk__ring { position: absolute; inset: -1px; border: 1px solid var(--white); opacity: 0; pointer-events: none; }
-.mk--sm { width: 7px; height: 7px; }
-.ar__mark { margin-right: 9px; vertical-align: 0; }
+/* one size everywhere: big enough that the learning scan reads at a glance */
+.ar__mark { width: 11px; height: 11px; }
+.ar__status { display: inline-flex; align-items: center; gap: 10px; }
+/* milestones and certification goals use the archive rows; drop the old list's own lines and marks */
+.ar__course.ms { border-bottom: 0; }
+.ar__row:disabled { cursor: default; opacity: 1; }
+.ar__topic a { color: var(--white); text-decoration: none; border-bottom: 1px solid var(--line); }
+.ar__topic a:hover { border-bottom-color: var(--white); }
+.ar .rm-add { margin-top: 18px; }
+/* milestones followed by certification goals: one line between them, not two */
+.ar--list + .ar--list { margin-top: 0; }
+.ar--list + .ar--list .ar__groups { border-top: 0; }

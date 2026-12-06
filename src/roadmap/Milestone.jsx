@@ -1,24 +1,25 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { fmtDate, projectName, cap } from "./data.js";
 import StatusMark from "./StatusMark.jsx";
-import { isNewlyCompleted, markSeen } from "./seen.js";
 
 const STATUSES = ["planned", "learning", "completed"];
 const today = () => new Date().toLocaleDateString("en-CA");   // YYYY-MM-DD, local
 
 /*
-  One milestone: a row that opens to its dates and linked projects. In the owner's editing mode
+  One milestone, in the same archive row as the courses: number, title, status square and word, and a fine
+  plus that opens it (GSAP) to its linked projects. In the owner's editing mode
   it also holds the status switch, the completion date, project links and (for certifications)
   the explicit "I passed this exam" confirmation the database requires.
 */
-export default function Milestone({ m, n, editing, edit, remove, projects, dates = true }) {
+export default function Milestone({ m, n, editing, edit, remove, projects, dates = true, fresh = false, onCelebrated }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const isCert = m.kind === "certification";
   const id = `ms-${m.id || m.tmp}`;
-  const seenKey = m.id ? `ms:${m.id}` : null;
-  // completed since this browser last looked: the square fills once (decided once per page view)
-  const [fresh] = useState(() => m.status === "completed" && !!seenKey && isNewlyCompleted(seenKey));
+  const panel = useRef(null);
+  const first = useRef(true);
+  const shown = open || editing;
 
   const status = (s) => {
     if (s === m.status) return;
@@ -35,24 +36,48 @@ export default function Milestone({ m, n, editing, edit, remove, projects, dates
     m.status === "completed" ? `completed · ${fmtDate(m.completed_on) || "today"}` :
     m.status === "learning" ? `learning${m.started_on ? ` · since ${fmtDate(m.started_on)}` : ""}` : "planned";
 
+  // open and close: the panel's height eases to its content, then its lines come in one after another
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (first.current) { first.current = false; gsap.set(el, shown ? { height: "auto", display: "block" } : { height: 0, display: "none" }); return; }
+    const items = el.querySelectorAll(".ar__block");
+    gsap.killTweensOf([el, ...items]);
+    if (still || editing) { gsap.set(el, { height: shown ? "auto" : 0, display: shown ? "block" : "none" }); gsap.set(items, { opacity: 1, y: 0 }); return; }
+    if (shown) {
+      gsap.set(el, { display: "block" });
+      gsap.fromTo(el, { height: el.offsetHeight }, { height: "auto", duration: 0.55, ease: "power3.out" });
+      gsap.fromTo(items, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out", stagger: 0.06, delay: 0.12 });
+    } else {
+      gsap.to(items, { opacity: 0, duration: 0.2, ease: "power1.in" });
+      gsap.to(el, { height: 0, duration: 0.4, ease: "power2.inOut", onComplete: () => gsap.set(el, { display: "none" }) });
+    }
+  }, [shown, editing]);
+
   return (
-    <li className={`ms is-${m.status} ${isCert ? "is-cert" : ""} ${open || editing ? "is-open" : ""}`}>
-      <button type="button" className="ms__row" aria-expanded={open || editing} aria-controls={id} onClick={() => setOpen((v) => !v)} disabled={editing}>
-        <StatusMark state={m.status} celebrate={fresh} className="ms__mark" onCelebrated={() => seenKey && markSeen(seenKey)} />
-        <span className="ms__no mono" aria-hidden="true">{String(n).padStart(2, "0")}</span>
-        <span className="ms__title">{cap(m.title)}</span>
-        <span className="ms__status mono">{label}</span>
+    <li className={`ar__course ms is-${m.status} ${isCert ? "is-cert" : ""} ${shown ? "is-open" : ""}`}>
+      <button type="button" className="ar__row" aria-expanded={shown} aria-controls={id} onClick={() => setOpen((v) => !v)} disabled={editing}>
+        <span className="ar__no mono" aria-hidden="true">{String(n).padStart(2, "0")}</span>
+        <span className="ar__name">{cap(m.title)}</span>
+        <span className="ar__status mono"><StatusMark state={m.status} celebrate={fresh} className="ar__mark" onCelebrated={onCelebrated} />{label}</span>
+        <span className="ar__toggle" aria-hidden="true" />
       </button>
 
-      <div className="ms__detail" id={id}>
-        <div className="ms__inner">
+      <div className="ar__panel" id={id} ref={panel}>
+        <div className="ar__detail">
           {!editing && (
-            <dl className="ms__facts mono">
-              {isCert && m.status === "completed" && m.earned_confirmed && <div><dt>certification</dt><dd>earned</dd></div>}
-              {dates && m.started_on && <div><dt>started</dt><dd>{fmtDate(m.started_on)}</dd></div>}
-              {dates && m.completed_on && <div><dt>completed</dt><dd>{fmtDate(m.completed_on)}</dd></div>}
-              <div><dt>projects</dt><dd>{m.projects?.length ? m.projects.map((p) => <a key={p} href="/#projects">{projectName(p)}</a>) : "none linked yet"}</dd></div>
-            </dl>
+            <>
+              {isCert && m.status === "completed" && m.earned_confirmed && <div className="ar__block"><p className="ar__label mono">certification</p><p className="ar__certname">Earned</p></div>}
+              {dates && m.started_on && <div className="ar__block"><p className="ar__label mono">started</p><p className="ar__certname">{fmtDate(m.started_on)}</p></div>}
+              {dates && m.completed_on && <div className="ar__block"><p className="ar__label mono">completed</p><p className="ar__certname">{fmtDate(m.completed_on)}</p></div>}
+              <div className="ar__block">
+                <p className="ar__label mono">projects</p>
+                {m.projects?.length
+                  ? <ul className="ar__topics">{m.projects.map((p) => <li key={p} className="ar__topic"><a href="/#projects">{projectName(p)}</a></li>)}</ul>
+                  : <p className="ar__certname">None linked yet</p>}
+              </div>
+            </>
           )}
 
           {editing && (

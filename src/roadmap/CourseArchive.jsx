@@ -111,7 +111,7 @@ function Course({ c, n, fresh, onDone }) {
       <span className="ar__no mono" aria-hidden="true">{pad(n)}</span>
       <span className="ar__name">{c.name}</span>
       <span className="ar__status mono">
-        <StatusMark state={MARK[c.status] || "learning"} celebrate={fresh} className="mk--sm ar__mark"
+        <StatusMark state={MARK[c.status] || "learning"} celebrate={fresh} className="ar__mark"
           onCelebrated={() => { setStatus("complete"); onDone(); }} />
         {LABEL[status]}
       </span>

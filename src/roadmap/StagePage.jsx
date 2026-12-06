@@ -108,25 +108,13 @@ export default function StagePage({ slug }) {
                     <div className="ms__row" style={{ cursor: "default" }}>
                       <span className="ms__mark rm-course__nomark" aria-hidden="true" />
                       <span className="ms__no mono" aria-hidden="true" />
-                      <span className="ms__title">{c.name}<span className="rm-course__by mono">{c.provider}{c.parts && <><br />{c.parts.filter((x) => x.status === "complete").length} courses completed</>}</span></span>
-                      <CourseStatus status={c.status} />
+                      <span className="ms__title">{c.name}<span className="rm-course__by mono">{c.provider}</span></span>
+                      {/* the status square sits beside the word and pulses, like the project statuses on the homepage */}
+                      <span className="ms__status mono"><i className={`rm-dot ${c.status === "complete" ? "is-complete" : "is-in-progress"}`} aria-hidden="true" />{c.status === "complete" ? "completed" : c.status}</span>
                     </div>
-                    {(c.parts || c.done?.length > 0) && (
+                    {c.done?.length > 0 && (
                       <div className="ms__detail"><div className="ms__inner">
-                        {c.parts ? (
-                          <ol className="rm-parts">
-                            {c.parts.map((x, n) => (
-                              <li key={x.name} className="rm-part">
-                                <div className="rm-part__head">
-                                  <span className="rm-part__no mono" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span>
-                                  <span className="rm-part__name">{x.name}</span>
-                                  <CourseStatus status={x.status} />
-                                </div>
-                                <CourseFacts c={x} />
-                              </li>
-                            ))}
-                          </ol>
-                        ) : <CourseFacts c={c} />}
+                        <dl className="ms__facts mono"><div><dt>{c.doneLabel || "topics"}</dt><dd className="rm-course__done">{c.done.map((d) => <span key={d}>{d}</span>)}</dd></div>{c.certificate && <div><dt>certificate</dt><dd>certificate of completion</dd></div>}</dl>
                       </div></div>
                     )}
                   </li>
@@ -179,22 +167,5 @@ function Group({ label, items, editing, edit, remove, add, dates }) {
         </form>
       )}
     </section>
-  );
-}
-
-/* a course's status: the square sits beside the word and pulses, like the project statuses on the homepage */
-function CourseStatus({ status }) {
-  const done = status === "complete";
-  return <span className="ms__status mono"><i className={`rm-dot ${done ? "is-complete" : "is-in-progress"}`} aria-hidden="true" />{done ? "completed" : status}</span>;
-}
-
-/* topics read as plain sentences (regular font); the certificate stays a mono label */
-function CourseFacts({ c }) {
-  if (!c.done?.length && !c.certificate) return null;
-  return (
-    <dl className="ms__facts mono">
-      {c.done?.length > 0 && <div><dt>topics</dt><dd className="rm-course__done rm-topics">{c.done.map((d) => <span key={d}>{d}</span>)}</dd></div>}
-      {c.certificate && <div><dt>certificate</dt><dd>certificate of completion</dd></div>}
-    </dl>
   );
 }

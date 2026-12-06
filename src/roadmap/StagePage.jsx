@@ -109,11 +109,11 @@ export default function StagePage({ slug }) {
                       <span className="ms__mark" aria-hidden="true" />
                       <span className="ms__no mono" aria-hidden="true" />
                       <span className="ms__title">{c.name}<span className="rm-course__by mono">{c.provider}</span></span>
-                      <span className="ms__status mono">{c.status}</span>
+                      <span className="ms__status mono">{c.status === "complete" ? "completed" : c.status}</span>
                     </div>
                     {c.done?.length > 0 && (
                       <div className="ms__detail"><div className="ms__inner">
-                        <dl className="ms__facts mono"><div><dt>completed</dt><dd className="rm-course__done">{c.done.map((d) => <span key={d}>{d}</span>)}</dd></div>{c.certificate && <div><dt>certificate</dt><dd>certificate of completion</dd></div>}</dl>
+                        <dl className="ms__facts mono"><div><dt>{c.doneLabel || "topics"}</dt><dd className="rm-course__done">{c.done.map((d) => <span key={d}>{d}</span>)}</dd></div>{c.certificate && <div><dt>certificate</dt><dd>certificate of completion</dd></div>}</dl>
                       </div></div>
                     )}
                   </li>

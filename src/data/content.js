@@ -70,6 +70,12 @@ export const roadmap = [
               "Non-human identities and least privilege"],
             certificate: "2026-12-05" },
           { name: "Build Your Identity Security Team", status: "in progress", done: [] },
+          { name: "Plan Your Identity Security Strategy", status: "not started", done: [] },
+          { name: "Discover Identity Security with SailPoint", status: "not started", done: [] },
+          { name: "Chart a Successful Implementation Journey", status: "not started", done: [] },
+          { name: "Manage Your Implementation Projects", status: "not started", done: [] },
+          // the path's final exam; mark it complete only once Amma confirms she passed
+          { name: "SailPoint Identity Security Leader Credential", status: "not started", done: [] },
         ] },
     ],
     items: [

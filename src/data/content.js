@@ -74,7 +74,7 @@ export const roadmap = [
               "The five values of an identity security program: user experience, scalability, compliance, risk and efficiency",
               "Soft skills: listening to understand, interpreting issues and explaining them clearly",
               "Educating managers and data owners, and working with HR, IT architects and stakeholders"] },
-          { name: "Plan Your Identity Security Strategy", status: "not started", done: [] },
+          { name: "Plan Your Identity Security Strategy", status: "in progress", done: [] },
           { name: "Discover Identity Security with SailPoint", status: "not started", done: [] },
           { name: "Chart a Successful Implementation Journey", status: "not started", done: [] },
           { name: "Manage Your Implementation Projects", status: "not started", done: [] },

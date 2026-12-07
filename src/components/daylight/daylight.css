@@ -134,7 +134,7 @@
    4 everything in the mono (typewriter) face, i.e. labels, tags, buttons, hints, statuses,
    captions, notes and the footer: UPPERCASE. */
 :root .project__name { text-transform: none; }
-:root :is(.mono, .road__items li, .skills__items li, .project__tags li, .email__copy, .resume__btn, .rm-btn, .ms__seg button,
+:root :is(.mono, .road__items li, .skills__items li, .project__tags li, .email__copy, .resume__btn, .cmd, .rm-btn, .ms__seg button,
   .rm-progress__count, .rm-empty, .ms__facts dd, .site-footer, .site-footer *, .intro__line, .intro__skip,
   .marquee__hint, .project__next, .project__more, .project__gallery-hint) { text-transform: uppercase; }
 

@@ -227,6 +227,63 @@
 .resume__btn:focus-visible, .resume__field input:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
 .resume__btn--ghost { background: transparent; color: var(--white); }
 .resume__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* resume actions as technical commands (CommandButton.jsx): square, with 45° chamfers top left and
+   bottom right, the same angle as the trail line's hops. Same type as the other resume buttons. */
+.cmd {
+  --c: 10px;                       /* chamfer size */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;                /* comfortable to tap */
+  padding: 11px 22px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--black);
+  cursor: pointer;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.cmd__edge, .cmd__base { position: absolute; z-index: -1; }
+.cmd__edge {
+  inset: 0;
+  background: var(--white);
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+/* 1px in from the edge; the chamfer shrinks by (2 - √2)px so the outline stays 1px on the diagonal too */
+.cmd__base {
+  --k: calc(var(--c) - 0.59px);
+  inset: 1px;
+  overflow: hidden;
+  background: var(--white);
+  clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k));
+}
+.cmd__fill { position: absolute; inset: 0; background: var(--black); transform: scaleX(0); transform-origin: left center; }
+.cmd__label { position: relative; color: var(--black); }
+.cmd--ghost .cmd__base { background: var(--black); }
+.cmd--ghost .cmd__fill { background: var(--white); }
+.cmd--ghost .cmd__label { color: var(--white); }
+/* keyboard focus: a 2px ring 3px outside, with the same chamfers (no rounded outline) */
+.cmd:focus-visible { outline: none; }
+.cmd:focus-visible::before, .cmd:focus-visible::after { content: ""; position: absolute; z-index: -2; }
+.cmd:focus-visible::before {
+  --f: calc(var(--c) + 2.93px);
+  inset: -5px; background: var(--white);
+  clip-path: polygon(var(--f) 0, 100% 0, 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, 0 100%, 0 var(--f));
+}
+.cmd:focus-visible::after {
+  --f: calc(var(--c) + 1.76px);
+  inset: -3px; background: var(--black);
+  clip-path: polygon(var(--f) 0, 100% 0, 100% calc(100% - var(--f)), calc(100% - var(--f)) 100%, 0 100%, 0 var(--f));
+}
+@media (max-width: 420px) {
+  .resume__actions .cmd { flex: 1 1 140px; }   /* side by side, sharing the row, on a phone */
+}
 .resume__msg { margin: -4px 0 0; min-height: 1.4em; font-size: 12px; color: var(--white-faint); }
 .resume__msg.is-denied { color: var(--threat); }
 .resume__request { margin: 0; font-size: 15px; color: var(--white-dim); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import EmailLink from "../EmailLink.jsx";
+import CommandButton from "./CommandButton.jsx";
 import { track } from "../../track.js";
 import { leaveTrace } from "../../trace.js";
 import "./sections.css";
@@ -70,8 +71,8 @@ export default function Resume() {
         <p className="resume__label idl"><i className="resume__dot is-open" aria-hidden="true" />private access · <span className="st is-secure">access granted</span></p>
         <p className="resume__lead">Thanks for your interest. My resume is ready.</p>
         <div className="resume__actions">
-          <a className="resume__btn" href={url} target="_blank" rel="noopener">view resume</a>
-          <a className="resume__btn resume__btn--ghost" href={url} download="Amma-Kwarteng-Resume.pdf">download pdf</a>
+          <CommandButton href={url} target="_blank" rel="noopener">view resume</CommandButton>
+          <CommandButton ghost href={url} download="Amma-Kwarteng-Resume.pdf">download pdf</CommandButton>
         </div>
       </div>
     );

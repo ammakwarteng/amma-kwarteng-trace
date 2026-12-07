@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import EmailLink from "../EmailLink.jsx";
 import CommandButton from "./CommandButton.jsx";
 import { track } from "../../track.js";
@@ -41,8 +42,17 @@ export default function Resume() {
   const [url, setUrl] = useState("");
   const [tries, setTries] = useState(0);   // a new key per failed attempt, so the red flash replays each time
   const inputRef = useRef(null);
+  const actionsRef = useRef(null);
 
   useEffect(() => () => url && URL.revokeObjectURL(url), [url]);
+
+  // when access is granted, the two actions come in one after the other, just after the status flashes
+  useLayoutEffect(() => {
+    if (state !== "granted" || !actionsRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const tw = gsap.from(actionsRef.current.children, { opacity: 0, y: 6, duration: 0.5, ease: "power2.out", stagger: 0.12, delay: 0.5, clearProps: "opacity" });
+    return () => tw.kill();
+  }, [state]);
 
   async function submit(e) {
     e.preventDefault();
@@ -69,8 +79,7 @@ export default function Resume() {
     return (
       <div className="resume is-granted">
         <p className="resume__label idl"><i className="resume__dot is-open" aria-hidden="true" />private access · <span className="st is-secure">access granted</span></p>
-        <p className="resume__lead">Thanks for your interest. My resume is ready.</p>
-        <div className="resume__actions">
+        <div className="resume__actions" ref={actionsRef}>
           <CommandButton href={url} target="_blank" rel="noopener">view resume</CommandButton>
           <CommandButton ghost href={url} download="Amma-Kwarteng-Resume.pdf">download pdf</CommandButton>
         </div>

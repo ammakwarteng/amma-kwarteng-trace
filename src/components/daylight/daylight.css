@@ -84,10 +84,10 @@
 .idl .st.is-threat, .resume__msg.is-denied { animation: access-flash 0.9s steps(1, end) both; }
 .resume__box.tf--threat { border-radius: 2px; animation: access-box-deny 0.9s steps(1, end) both; }
 .resume.is-granted .st.is-secure { animation: access-flash 0.9s steps(1, end) both; }
-.resume.is-granted .resume__lead, .resume.is-granted .resume__actions { animation: access-in 0.5s 0.5s var(--ease, ease) both; }
+.resume.is-granted .resume__lead { animation: access-in 0.5s 0.5s var(--ease, ease) both; }
 @media (prefers-reduced-motion: reduce) {
   .idl .st.is-threat, .resume__msg.is-denied, .resume__box.tf--threat, .resume.is-granted .st.is-secure,
-  .resume.is-granted .resume__lead, .resume.is-granted .resume__actions { animation: none; }
+  .resume.is-granted .resume__lead { animation: none; }
 }
 :root .trail__sec.is-right .resume__msg { text-align: left; justify-self: stretch; }
 /* "private access" reads in full white, like the status beside it */
@@ -134,7 +134,7 @@
    4 everything in the mono (typewriter) face, i.e. labels, tags, buttons, hints, statuses,
    captions, notes and the footer: UPPERCASE. */
 :root .project__name { text-transform: none; }
-:root :is(.mono, .road__items li, .skills__items li, .project__tags li, .email__copy, .resume__btn, .cmd, .rm-btn, .ms__seg button,
+:root :is(.mono, .road__items li, .skills__items li, .project__tags li, .email__copy, .resume__btn, .ract, .rm-btn, .ms__seg button,
   .rm-progress__count, .rm-empty, .ms__facts dd, .site-footer, .site-footer *, .intro__line, .intro__skip,
   .marquee__hint, .project__next, .project__more, .project__gallery-hint) { text-transform: uppercase; }
 

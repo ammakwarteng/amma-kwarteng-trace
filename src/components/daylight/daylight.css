@@ -106,7 +106,9 @@
 
 /* laptop hero: the words under TRACE are larger and spaced out, filling the first screen */
 @media (min-width: 761px) {
-  :root .dhero { min-height: 100svh; align-content: center; gap: clamp(26px, 4.2vh, 44px); padding-bottom: 72px; }
+  :root .dhero { min-height: 90svh; align-content: center; gap: clamp(26px, 4.2vh, 44px); padding-bottom: 24px; }
+  /* more room between TRACE (and its corner marks) and the words under it */
+  :root .dhero__word { margin-bottom: clamp(30px, 5vh, 56px); }
   :root .dhero__lede { font-size: clamp(15px, 1.2vw, 18px); line-height: 1.7; max-width: 40ch; }
   :root .dhero__links { font-size: clamp(13px, 1vw, 15px); gap: 32px; }
   :root .dhero__replay { font-size: 12px; margin-top: 4px; }

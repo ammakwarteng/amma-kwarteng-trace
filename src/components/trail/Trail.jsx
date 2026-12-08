@@ -72,11 +72,15 @@ export default function Trail({ sections, start = 1 }) {
       // svg had grown (sections open) it kept the page tall after they closed, leaving a blank
       // stretch below the footer
       const w = wrap.clientWidth, h = wrap.offsetHeight;
-      // the line starts just under the hero's links (centred), so it fills the space
-      // between the hero and the first section; without them, at the top of the trail
+      // the line starts just under the hero's middle link (GitHub), so it reads as coming out of
+      // it and fills the space between the hero and the first section; without the links, at the
+      // top of the trail, centred
       const heroEnd = document.querySelector(".dhero__links");
       const startY = heroEnd ? heroEnd.getBoundingClientRect().bottom - box.top + 22 : 0;
-      let x = w / 2, y = Math.min(startY, (pts[0]?.y ?? 0) - 40);
+      const mid = heroEnd?.children[Math.floor(heroEnd.children.length / 2)]?.querySelector("a");
+      const mr = mid?.getBoundingClientRect();
+      let x = mr ? Math.round(mr.left + mr.width / 2 - box.left) : w / 2;
+      let y = Math.min(startY, (pts[0]?.y ?? 0) - 40);
       let d = `M ${x} ${y}`;
       pts.forEach((p) => {
         // orthogonal hop: down, across, down, with small chamfered corners.

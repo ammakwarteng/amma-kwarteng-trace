@@ -81,6 +81,10 @@ export default function Trail({ sections, start = 1 }) {
       const mr = mid?.getBoundingClientRect();
       let x = mr ? Math.round(mr.left + mr.width / 2 - box.left) : w / 2;
       let y = Math.min(startY, (pts[0]?.y ?? 0) - 40);
+      // On laptops the hero's dotted trajectory runs into About's square, so the circuit
+      // starts there instead of hanging down from under the links.
+      const fromNode = window.matchMedia("(min-width: 761px)").matches && pts.length > 0;
+      if (fromNode) { x = pts[0].x; y = pts[0].y; }
       let d = `M ${x} ${y}`;
       pts.forEach((p) => {
         // orthogonal hop: down, across, down, with small chamfered corners.
@@ -102,7 +106,7 @@ export default function Trail({ sections, start = 1 }) {
         const lastBottom = Math.max(...[...lastSec.children].map((c) => c.getBoundingClientRect().bottom)) - box.top;
         if (lastBottom + 28 > y) { d += ` L ${x} ${lastBottom + 28}`; y = lastBottom + 28; }
       }
-      setGeo({ d, w, h, nodes: pts.map(({ x, y }) => ({ x, y })), first: pts[0]?.y ?? 0 });
+      setGeo({ d, w, h, nodes: pts.map(({ x, y }) => ({ x, y })), first: pts[0]?.y ?? 0, fromNode });
     };
     // Rebuild whenever the page or anything inside a section changes size
     // (a section or a roadmap step opening grows its content without
@@ -179,10 +183,10 @@ export default function Trail({ sections, start = 1 }) {
       const p = path.getPointAtLength(L);
       if (headRef.current) {
         headRef.current.setAttribute("transform", `translate(${p.x} ${p.y})`);
-        headRef.current.style.opacity = L > 2 ? 1 : 0;   // it stays on at the end, marking where the line finishes
+        headRef.current.style.opacity = L > 2 || geo.fromNode ? 1 : 0;   // it stays on at the end, marking where the line finishes
       }
       let last = -1;
-      geo.nodes.forEach((n, i) => { if ((L > 2 && p.y >= n.y - 1) || lineY === Infinity) last = i; });   // a section is reached once the line has actually arrived
+      geo.nodes.forEach((n, i) => { if (((L > 2 || geo.fromNode) && p.y >= n.y - 1) || lineY === Infinity) last = i; });   // a section is reached once the line has actually arrived
       setReached(last);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };

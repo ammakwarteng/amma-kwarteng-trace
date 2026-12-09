@@ -43,11 +43,8 @@ function buildPath(hero) {
       + `C ${r(W * 0.36)} ${r(yb)} ${r(nx)} ${r(Math.min(yb + 20, ny - 60))} ${r(nx)} ${r(ny)}`;
     return { d, h: n.b + 24, node: nodeEl };
   }
-  // Phone: across the open band above TRACE, then down past the E and off the right edge.
-  const yt = Math.max(70, word.t - 34);
-  const d = `M -24 ${r(yt + 10)} C ${r(W * 0.35)} ${r(yt - 4)} ${r(W * 0.72)} ${r(yt - 2)} ${r(W * 0.9)} ${r(yt + 26)} `
-    + `S ${r(W + 4)} ${r(word.t + 10)} ${r(W + 24)} ${r(word.t + 40)}`;
-  return { d, h: null, node: null };
+  // Phones keep the hero as it was: no trajectory (Amma's call).
+  return { d: "", h: null, node: null };
 }
 
 export default function HeroTrajectory() {

@@ -17,17 +17,19 @@ const PIN_KEY = "trace-pinned-doodle";
 const LEAVE_TRACE = false;
 
 /*
-  Laptop entrance (phones and reduced motion show the hero as it is): once the opening screen
+  Entrance on laptops and phones (reduced motion shows the hero as it is): once the opening screen
   lifts, the TRACE letters rise in one by one as outlines and fill to solid, the registration
   brackets turn and close onto the A, the crosshair locks, the line under TRACE comes in word by
   word, then the links. When it settles the hero is exactly as before, and the circuit line
   starts drawing from under GitHub.
 */
-const KINETIC = () => matchMedia("(min-width: 761px)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KINETIC = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function HeroDaylight() {
   const heroRef = useRef(null);
   const [kinetic] = useState(KINETIC);
+  // phones keep the line under TRACE whole, so its line breaks stay exactly as they are
+  const [splitLede] = useState(() => KINETIC() && matchMedia("(min-width: 761px)").matches);
   useEffect(() => {
     const hero = heroRef.current;
     const word = hero?.querySelector(".lockword");
@@ -38,7 +40,7 @@ export default function HeroDaylight() {
     const letters = hero.querySelectorAll(".dhero__word .lw__c");
     const lock = hero.querySelector(".dhero__word .lock");
     const marks = lock.querySelector("i");
-    const words = hero.querySelectorAll(".dhero__lede .lw__w");
+    const words = splitLede ? hero.querySelectorAll(".dhero__lede .lw__w") : [hero.querySelector(".dhero__lede")];
     const links = hero.querySelectorAll(".dhero__links li");
     gsap.set(letters, { clipPath: "inset(100% 0% 0% 0%)", yPercent: 18, color: "rgba(255,255,255,0)", webkitTextStroke: "1.5px #fff" });
     gsap.set(lock, { opacity: 0 });
@@ -70,7 +72,7 @@ export default function HeroDaylight() {
       done();
       word.classList.add("is-in");
     };
-  }, [kinetic]);
+  }, [kinetic, splitLede]);
 
   // Leave your trace: a visitor's pinned doodle floats on the page and is remembered on their device.
   const [pinned, setPinned] = useState(null);
@@ -134,7 +136,7 @@ export default function HeroDaylight() {
       )}
 
       <p className="dhero__lede mono">
-        {kinetic
+        {splitLede
           ? `${owner.headline} ${owner.subline}`.split(" ").map((w, k) => <span key={k}><span className="lw__w">{w}</span> </span>)
           : `${owner.headline} ${owner.subline}`}
       </p>

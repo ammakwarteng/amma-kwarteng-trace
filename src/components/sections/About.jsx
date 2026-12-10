@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { about, roadmap } from "../../data/content.js";
 import "./sections.css";
 import { usePointerVerb } from "../../pointer.js";
@@ -102,4 +103,47 @@ export function Roadmap() {
         </ol>
       </div>
   );
+}
+
+/*
+  The About section's body: the introduction and the roadmap. On large screens they sit side by
+  side on a 12-column editorial grid (introduction left, roadmap as an index on the right). Each
+  time About opens, a short, restrained reveal plays: the rule under the heading draws left to
+  right, the introduction rises in, and the roadmap rows follow one by one, each row's rule
+  drawing across and its square marker lighting briefly. Phones keep their stacked layout and no
+  reveal; reduced motion shows everything at once.
+*/
+const WIDE = "(min-width: 1024px)";
+export function AboutSection() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const root = ref.current;
+    const sec = root?.closest(".trail__sec");
+    if (!sec) return;
+    let tl = null, wasOpen = sec.classList.contains("is-open");
+    const play = () => {
+      if (!matchMedia(WIDE).matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      tl?.progress(1).kill();
+      const steps = [...root.querySelectorAll(".road__step")];
+      tl = gsap.timeline({ defaults: { ease: "power2.out" }, onComplete: () => gsap.set(steps, { clearProps: "--rule" }) });
+      tl.fromTo(root, { "--rule": 0 }, { "--rule": 1, duration: 0.7, ease: "power2.inOut", clearProps: "--rule" }, 0.1)
+        .from(root.querySelectorAll(".about__text p"), { y: 18, opacity: 0, duration: 0.7, stagger: 0.1, clearProps: "transform,opacity" }, 0.2)
+        .from(root.querySelector(".road__label"), { opacity: 0, duration: 0.5, clearProps: "opacity" }, 0.35);
+      steps.forEach((st, i) => {
+        const at = 0.45 + i * 0.09;
+        tl.fromTo(st, { "--rule": 0 }, { "--rule": 1, duration: 0.6, ease: "power2.inOut" }, at)
+          .from(st.querySelector(".road__toggle"), { y: 10, opacity: 0, duration: 0.5, clearProps: "transform,opacity" }, at + 0.05)
+          .call(() => st.classList.add("is-lit"), null, at + 0.2)
+          .call(() => st.classList.remove("is-lit"), null, at + 0.75);
+      });
+    };
+    const mo = new MutationObserver(() => {
+      const isOpen = sec.classList.contains("is-open");
+      if (isOpen && !wasOpen) play();
+      wasOpen = isOpen;
+    });
+    mo.observe(sec, { attributes: true, attributeFilter: ["class"] });
+    return () => { mo.disconnect(); tl?.kill(); root.querySelectorAll(".road__step").forEach((s) => s.classList.remove("is-lit")); };
+  }, []);
+  return <div className="about" ref={ref}><AboutText /><Roadmap /></div>;
 }

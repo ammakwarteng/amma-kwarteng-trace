@@ -1,7 +1,7 @@
 import Header from "./components/Header.jsx";
 import Loader from "./components/loader/Loader.jsx";
 import HeroDaylight from "./components/daylight/HeroDaylight.jsx";
-import { AboutText, Roadmap } from "./components/sections/About.jsx";
+import { AboutSection } from "./components/sections/About.jsx";
 import Trail from "./components/trail/Trail.jsx";
 import EmailLink from "./components/EmailLink.jsx";
 import Certifications from "./components/sections/Certifications.jsx";
@@ -18,7 +18,7 @@ const sections = navItems.map((item) => ({
   ...item,
   body:
     item.id === "about" ? (
-      <div className="about"><AboutText /><Roadmap /></div>
+      <AboutSection />
     ) : item.id === "projects" ? (
       <Projects />
     ) : item.id === "skills" ? (

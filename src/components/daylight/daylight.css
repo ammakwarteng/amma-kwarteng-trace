@@ -253,3 +253,50 @@
 /* the access square flashes red with "access denied" (red = denied, as everywhere on the site) */
 :root .resume__dot.is-threat { border-color: var(--threat); background: var(--threat); animation: access-flash 0.9s steps(1, end) both; }
 @media (prefers-reduced-motion: reduce) { :root .resume__dot.is-threat { animation: none; } }
+
+/* ---------- About on large screens: a Swiss editorial spread ----------
+   A 12-column grid under the ABOUT heading, with a fine rule across the top. The introduction
+   takes the left seven columns, the roadmap the right five, as an index: one row per stage,
+   thin rules between rows, the square marker at the start, the whole row clickable.
+   Phones and narrow windows keep the stacked layout. --rule (0 to 1) draws the rules in. */
+@media (min-width: 1024px) {
+  :root .about { position: relative; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(24px, 2.4vw, 44px); row-gap: 0;
+    align-items: start; padding-top: clamp(28px, 3.4vh, 44px); }
+  :root .about::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line);
+    transform: scaleX(var(--rule, 1)); transform-origin: left center; }
+  :root .about > .about__text { grid-column: 1 / span 7; max-width: 44rem; }
+  :root .about > .road { grid-column: 8 / span 5; }
+
+  /* the roadmap as an index */
+  :root .about .road__label { margin: 0 0 14px; }
+  :root .about .road__list { grid-template-columns: 1fr; }
+  :root .about .road__list::before { display: none; }
+  :root .about .road__step { grid-template-columns: 11px minmax(0, 1fr); gap: 0 18px; padding: 18px 0 20px; }
+  :root .about .road__step::before, :root .about .road__step:last-child::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 1px; background: var(--line);
+    transform: scaleX(var(--rule, 1)); transform-origin: left center; }
+  :root .about .road__step::before { top: 0; }
+  :root .about .road__step:last-child::after { bottom: 0; }
+  :root .about .road__dot { grid-column: 1; grid-row: 1; margin: 4px 0 0; transition: background 0.35s, border-color 0.35s, outline-color 0.25s;
+    outline: 1px solid transparent; outline-offset: 3px; }
+  :root .about .road__toggle, :root .about .road__panel { grid-column: 2; }
+  :root .about .road__toggle { padding-right: 32px; gap: 10px; }
+  :root .about .road__icon { top: 2px; bottom: auto; }
+  :root .about .road__phase { transition: transform 0.35s var(--ease); }
+  :root .about .road__goal { max-width: 40ch; }
+
+  /* the whole row is the button: hovering anywhere on it nudges the title and rings the marker */
+  :root .about .road__toggle::before { content: ""; position: absolute; top: -18px; bottom: -20px; left: -29px; right: 0; }
+  :root .about .road__step:has(.road__toggle:hover) .road__phase,
+  :root .about .road__step:has(.road__toggle:focus-visible) .road__phase { transform: translateX(6px); }
+  :root .about .road__step:has(.road__toggle:hover) .road__dot,
+  :root .about .road__step:has(.road__toggle:focus-visible) .road__dot { outline-color: var(--white); }
+  /* as each row appears, its marker lights for a moment */
+  :root .about .road__step.is-lit .road__dot { background: var(--white); border-color: var(--white); }
+
+  /* once About is open, the "click the title to close" line isn't needed */
+  :root #about.is-open .trail__hint { display: none; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  :root .about .road__phase, :root .about .road__dot { transition: none; }
+}

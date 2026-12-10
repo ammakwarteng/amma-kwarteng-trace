@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { createPortal } from "react-dom";
 import { owner, links } from "../../data/site.js";
 import DoodlePad from "../doodle/DoodlePad.jsx";
@@ -15,7 +16,62 @@ const PIN_KEY = "trace-pinned-doodle";
 // Leave your trace is off for now (Amma's call); set to true to bring it back as it was.
 const LEAVE_TRACE = false;
 
+/*
+  Laptop entrance (phones and reduced motion show the hero as it is): once the opening screen
+  lifts, the TRACE letters rise in one by one as outlines and fill to solid, the registration
+  brackets turn and close onto the A, the crosshair locks, the line under TRACE comes in word by
+  word, then the links. When it settles the hero is exactly as before, and the circuit line
+  starts drawing from under GitHub.
+*/
+const KINETIC = () => matchMedia("(min-width: 761px)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export default function HeroDaylight() {
+  const heroRef = useRef(null);
+  const [kinetic] = useState(KINETIC);
+  useEffect(() => {
+    const hero = heroRef.current;
+    const word = hero?.querySelector(".lockword");
+    if (!hero || !word) return;
+    if (!kinetic) { word.classList.add("is-in"); return; }
+    const html = document.documentElement;
+    html.classList.add("hero-entering");
+    const letters = hero.querySelectorAll(".dhero__word .lw__c");
+    const lock = hero.querySelector(".dhero__word .lock");
+    const marks = lock.querySelector("i");
+    const words = hero.querySelectorAll(".dhero__lede .lw__w");
+    const links = hero.querySelectorAll(".dhero__links li");
+    gsap.set(letters, { clipPath: "inset(100% 0% 0% 0%)", yPercent: 18, color: "rgba(255,255,255,0)", webkitTextStroke: "1.5px #fff" });
+    gsap.set(lock, { opacity: 0 });
+    gsap.set(marks, { transition: "none", opacity: 0, scale: 2.1, rotation: 45 });
+    gsap.set(words, { clipPath: "inset(0% 0% 100% 0%)", yPercent: 60 });
+    gsap.set(links, { opacity: 0, y: 8 });
+    let tl = null;
+    const play = () => {
+      if (tl) return;
+      tl = gsap.timeline({ defaults: { ease: "power3.out" }, onComplete: done });
+      tl.to(letters, { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: 0.8, stagger: 0.08 }, 0)
+        .to(lock, { opacity: 1, duration: 0.5 }, 0.16)
+        .to(letters, { color: "rgba(255,255,255,1)", duration: 0.5, stagger: 0.08, ease: "power1.inOut" }, 0.55)
+        .set(letters, { webkitTextStroke: "0px #fff" }, ">")
+        .to(marks, { opacity: 1, scale: 1, rotation: 0, duration: 0.9, ease: "expo.out" }, 0.75)
+        .call(() => word.classList.add("is-in"), null, 1.1)
+        .to(words, { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: 0.6, stagger: 0.025 }, 0.9)
+        .to(links, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 }, 1.35);
+    };
+    function done() {
+      gsap.set([...letters, lock, marks, ...words, ...links], { clearProps: "all" });
+      html.classList.remove("hero-entering");
+    }
+    if (html.classList.contains("is-loading")) addEventListener("trace:intro-done", play, { once: true });
+    else play();
+    return () => {
+      removeEventListener("trace:intro-done", play);
+      tl?.kill();
+      done();
+      word.classList.add("is-in");
+    };
+  }, [kinetic]);
+
   // Leave your trace: a visitor's pinned doodle floats on the page and is remembered on their device.
   const [pinned, setPinned] = useState(null);
   // The pad stays folded into a small button; "closing" plays the slide back up before the sheet unmounts.
@@ -47,9 +103,9 @@ export default function HeroDaylight() {
   };
 
   return (
-    <section className="dhero" id="top" aria-labelledby="hero-title">
+    <section className="dhero" id="top" aria-labelledby="hero-title" ref={heroRef}>
       <h1 id="hero-title" className="dhero__word">
-        <LockWord text="trace" at={2} /><span className="visually-hidden">, the portfolio of {owner.name}</span>
+        <LockWord text="trace" at={2} split={kinetic} manual /><span className="visually-hidden">, the portfolio of {owner.name}</span>
       </h1>
       {LEAVE_TRACE && pinned && (
         <figure className="pinned">
@@ -77,7 +133,11 @@ export default function HeroDaylight() {
         document.body
       )}
 
-      <p className="dhero__lede mono">{owner.headline} {owner.subline}</p>
+      <p className="dhero__lede mono">
+        {kinetic
+          ? `${owner.headline} ${owner.subline}`.split(" ").map((w, k) => <span key={k}><span className="lw__w">{w}</span> </span>)
+          : `${owner.headline} ${owner.subline}`}
+      </p>
       <ul className="dhero__links mono">
         {links.map((l) => <li key={l.label}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}
         <li><EmailLink /></li>

@@ -148,7 +148,7 @@ export default function Trail({ sections, start = 1 }) {
     const ease = (t) => 1 - Math.pow(1 - t, 3);
     const tickIntro = (now) => {
       if (stopped) return;
-      if (document.documentElement.classList.contains("intro-playing")) { introT = null; requestAnimationFrame(tickIntro); return; }
+      if (/\b(intro-playing|is-loading|hero-entering)\b/.test(document.documentElement.className)) { introT = null; requestAnimationFrame(tickIntro); return; }
       if (introT === null) introT = now + 250;
       const k = Math.min(1, Math.max(0, (now - introT) / INTRO_MS));
       introL = firstLen * ease(k);

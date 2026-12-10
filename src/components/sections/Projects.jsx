@@ -38,9 +38,51 @@ export default function Projects() {
 
   const current = shot && shot.list[shot.index];
 
+  // With a mouse, the projects row can be dragged sideways (trackpads and touch scroll it natively).
+  const rowRef = useRef(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    let start = null, moved = false;
+    const down = (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      start = { x: e.clientX, left: row.scrollLeft }; moved = false;
+    };
+    const move = (e) => {
+      if (!start) return;
+      const dx = e.clientX - start.x;
+      if (!moved && Math.abs(dx) < 6) return;
+      if (!moved) { moved = true; row.classList.add("is-dragging"); }
+      row.scrollLeft = start.left - dx;
+    };
+    const up = () => {
+      if (!start) return;
+      start = null;
+      if (moved) {
+        // let the row settle on the nearest lab
+        const left = row.scrollLeft;
+        row.classList.remove("is-dragging");
+        row.scrollLeft = left;
+      }
+    };
+    // a drag shouldn't also count as a click on whatever it started on
+    const click = (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } };
+    row.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    row.addEventListener("click", click, true);
+    row.addEventListener("dragstart", (e) => e.preventDefault());
+    return () => {
+      row.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      row.removeEventListener("click", click, true);
+    };
+  }, []);
+
   return (
     <div className="projects-wrap">
-    <div className="projects" aria-label="Projects">
+    <div className="projects" aria-label="Projects" ref={rowRef}>
       {projects.map((p, n) => {
         const isOpen = openCards.has(p.name);
         const detailsId = `project-details-${p.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;

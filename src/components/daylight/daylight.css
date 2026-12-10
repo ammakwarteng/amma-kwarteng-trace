@@ -161,10 +161,14 @@
 /* the tracing line starts under the hero's links, so the old scroll cue is not needed */
 :root .dhero .hero__scroll { display: none; }
 
-/* Projects: the labs sit side by side on laptops (two columns); on phones they stack */
+/* Projects on laptops: a sideways row, like on phones (Amma's call). About two labs show at once,
+   the next one peeks in; swipe with a trackpad or drag with the mouse, each lab snaps into place. */
 @media (min-width: 900px) {
-  :root .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); align-items: start; }
-  :root .projects > .project { max-width: none; margin-left: 0; }
+  :root .projects { display: flex; flex-direction: row; align-items: stretch; gap: clamp(24px, 3vw, 48px); overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 0 0 10px; scrollbar-width: none; cursor: grab; }
+  :root .projects::-webkit-scrollbar { display: none; }
+  :root .projects > .project { flex: 0 0 44%; width: 44%; max-width: none; margin-left: 0; scroll-snap-align: start; }
+  :root .projects.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 }
 /* phones and narrow windows: the labs sit side by side in a sideways swipe row */
 @media (max-width: 899px) {

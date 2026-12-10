@@ -108,9 +108,10 @@ export function Roadmap() {
   side on a 12-column editorial grid (introduction left, roadmap as an index on the right). Each
   time About opens, a short, restrained reveal plays: the rule under the heading draws left to
   right, the introduction rises in, and the roadmap rows follow one by one, each row's rule
-  drawing across and its square marker lighting briefly. Phones get the same index and reveal,
-  stacked in one column; reduced motion shows everything at once.
+  drawing across and its square marker lighting briefly. Phones keep their stacked layout and no
+  reveal; reduced motion shows everything at once.
 */
+const WIDE = "(min-width: 1024px)";
 export function AboutSection() {
   const ref = useRef(null);
   useEffect(() => {
@@ -119,7 +120,7 @@ export function AboutSection() {
     if (!sec) return;
     let tl = null, wasOpen = sec.classList.contains("is-open");
     const play = () => {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!matchMedia(WIDE).matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       tl?.progress(1).kill();
       const steps = [...root.querySelectorAll(".road__step")];
       tl = gsap.timeline({ defaults: { ease: "power2.out" }, onComplete: () => gsap.set(steps, { clearProps: "--rule" }) });

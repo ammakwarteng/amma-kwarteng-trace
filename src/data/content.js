@@ -82,6 +82,8 @@ export const roadmap = [
           // the path's final exam; mark it complete only once Amma confirms she passed
           { name: "SailPoint Identity Security Leader Credential", status: "not started", done: [] },
         ] },
+      // next after the SailPoint path; add the Credly badge to certifications only once Amma has it
+      { name: "PingAM Product Knowledge", provider: "Ping Identity", status: "not started", done: [] },
     ],
     items: [
       "authentication and MFA",

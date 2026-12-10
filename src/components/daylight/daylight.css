@@ -249,14 +249,3 @@
 /* the access square flashes red with "access denied" (red = denied, as everywhere on the site) */
 :root .resume__dot.is-threat { border-color: var(--threat); background: var(--threat); animation: access-flash 0.9s steps(1, end) both; }
 @media (prefers-reduced-motion: reduce) { :root .resume__dot.is-threat { animation: none; } }
-
-/* hero trajectory: a fine dotted curve behind the content, with one travelling signal */
-.dhero { isolation: isolate; }
-.htraj { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; pointer-events: none; }
-.htraj__line, .htraj__lit { fill: none; stroke: var(--white); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0 8; }
-.htraj__line { opacity: 0.38; }
-.htraj__lit { stroke-width: 2.2; }
-.htraj__signal { fill: var(--white); }
-@media (max-width: 760px) { .htraj__line { opacity: 0.32; } }
-/* the hero signal arriving at About's square (laptops) */
-.trail__sec .trail__node.is-pinged { outline-color: var(--white); transition: background 0.3s, border-color 0.3s, outline-color 0.15s; }

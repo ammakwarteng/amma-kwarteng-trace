@@ -6,7 +6,6 @@ import { track } from "../../track.js";
 import { leaveTrace } from "../../trace.js";
 import EmailLink from "../EmailLink.jsx";
 import LockWord from "./LockWord.jsx";
-import HeroTrajectory from "./HeroTrajectory.jsx";
 import "../Hero.css";
 import "./daylight.css";
 
@@ -49,7 +48,6 @@ export default function HeroDaylight() {
 
   return (
     <section className="dhero" id="top" aria-labelledby="hero-title">
-      <HeroTrajectory />
       <h1 id="hero-title" className="dhero__word">
         <LockWord text="trace" at={2} /><span className="visually-hidden">, the portfolio of {owner.name}</span>
       </h1>

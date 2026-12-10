@@ -58,10 +58,9 @@ export default function App() {
         <Trail sections={sections} />
       </main>
       <footer className="site-footer mono">
+        <span>© {new Date().getFullYear()} Amma Kwarteng. All rights reserved.</span>
         {/* back to the hero */}
         <a className="site-footer__top" href="#top" onClick={(e) => { e.preventDefault(); document.getElementById("top")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>back to top</a>
-        <span>© {new Date().getFullYear()} Amma Kwarteng. All rights reserved.</span>
-        <span className="site-footer__updated">last updated {__UPDATED__.toLowerCase()}</span>
       </footer>
     </>
   );

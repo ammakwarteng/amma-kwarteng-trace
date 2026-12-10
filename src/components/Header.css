@@ -130,3 +130,5 @@
   .header__brand { font-size: 22px; }
   .header__mark { width: 26px; height: 26px; }
 }
+.header__mark .mark__dot, .header__mark .mark__node { fill: currentColor; stroke: none; }
+.header__mark { overflow: visible; }

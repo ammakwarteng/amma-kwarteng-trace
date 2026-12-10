@@ -11,8 +11,8 @@ import "./Header.css";
     IDENTITY — two intersecting outlines with a verification point where they overlap
     SIGNAL   — twelve radial lines around a centre point (turns 30° as it forms)
     ACCESS   — four connected nodes inside a boundary with a gate on each side
-  The names are only for this file. Laptops only (phones keep the still mark, Amma's call);
-  reduced motion keeps the still reticle; the loop pauses when the page is hidden or the mark is
+  The names are only for this file. It plays on laptops and phones; reduced motion keeps the
+  still reticle; the loop pauses when the page is hidden or the mark is
   off screen. The 32 × 32 box never changes, so nothing around it moves.
 */
 const C = 16;
@@ -51,7 +51,7 @@ function Mark() {
   useEffect(() => {
     const svg = ref.current;
     if (!svg) return;
-    if (!matchMedia("(min-width: 761px)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const g = svg.querySelector(".mark__g");
     const lines = [...svg.querySelectorAll(".mark__line")];
     const ring = svg.querySelector(".mark__ring");

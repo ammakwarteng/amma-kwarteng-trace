@@ -160,7 +160,6 @@ export default function Hero() {
                   <span className="trail__icon" aria-hidden="true" />
                 </button>
               </h2>
-              <p className="trail__hint mono stage__hint" aria-hidden="true">{aboutOpen ? "tap the title to close" : "tap to open"}</p>
               <div className="stage__more" id="about-panel" {...(aboutOpen ? {} : { inert: "" })}>
                 <div className="stage__more-inner"><AboutQuote />{!narrow && <AboutBody />}</div>
               </div>

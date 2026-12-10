@@ -197,7 +197,7 @@ export default function SchoolPage() {
             {f.download?.file && <p className="sch-dl-row"><Download file={f.download} code={key} /></p>}
             {f.images?.length > 0 && (
               <>
-                <p className="sch-hint mono">{f.images.length} {f.images.length === 1 ? "screenshot" : "screenshots · scroll sideways"}</p>
+                <p className="sch-hint mono">{f.images.length} {f.images.length === 1 ? "screenshot" : "screenshots"}</p>
                 <div className="sch-shots" tabIndex={0} aria-label="Screenshots">
                   {f.images.map((im, n) => (
                     <figure key={im.src} className="sch-shot">

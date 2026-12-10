@@ -136,3 +136,9 @@
 @media (min-width: 761px) {
   .trail { padding-top: 0; margin-top: min(0px, calc((720px - 100vh) * 0.25)); }
 }
+
+/* with the helper text gone, open sections leave clear room under the heading's corner brackets
+   (at least 32px on laptops; phones already have 28px) */
+@media (min-width: 761px) {
+  .trail__sec.is-open .trail__panel-inner { padding-top: 30px; }
+}

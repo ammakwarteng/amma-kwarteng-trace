@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { about, roadmap } from "../../data/content.js";
 import "./sections.css";
-import { usePointerVerb } from "../../pointer.js";
 
 // the About introduction (all paragraphs, or a range of them): shown beside the portrait at the
 // end of the hero transformation (see Hero.jsx)
@@ -34,7 +33,6 @@ export function AboutText({ from = 0, to }) {
 const CERT = /Lead Auditor|Splunk|Security\+|SC-\d|Okta Certified|CyberArk|CISSP/;
 
 export function Roadmap() {
-  const { verb, fine } = usePointerVerb();
   // "You are here": the current stage's marker stays empty until the scroll line reaches it
   // (the same reading line the trail uses, 60% down the screen), then slowly flashes green.
   const hereRef = useRef(null);
@@ -66,7 +64,7 @@ export function Roadmap() {
 
   return (
       <div className="road" aria-label="Career roadmap">
-        <p className="road__label mono">roadmap · {verb} a step to open it</p>
+        <p className="road__label mono">roadmap</p>
         <ol className="road__list" style={{ "--steps": roadmap.length }}>
           {roadmap.map((r, i) => {
             const isOpen = open.has(r.phase);

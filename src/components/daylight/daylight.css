@@ -293,9 +293,6 @@
   :root .about .road__step:has(.road__toggle:focus-visible) .road__dot { outline-color: var(--white); }
   /* as each row appears, its marker lights for a moment */
   :root .about .road__step.is-lit .road__dot { background: var(--white); border-color: var(--white); }
-
-  /* once About is open, the "click the title to close" line isn't needed */
-  :root #about.is-open .trail__hint { display: none; }
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
   :root .about .road__phase, :root .about .road__dot { transition: none; }

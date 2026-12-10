@@ -131,3 +131,8 @@
   .trail__sec.is-right .trail__node { margin-right: -21px; }
   .trail__head-row { gap: 8px; }
 }
+
+/* laptop: About sits closer under the hero (Amma's call); phones keep their spacing */
+@media (min-width: 761px) {
+  .trail { padding-top: 0; margin-top: min(0px, calc((720px - 100vh) * 0.25)); }
+}

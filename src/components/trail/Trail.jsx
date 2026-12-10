@@ -82,6 +82,7 @@ export default function Trail({ sections, start = 1 }) {
       let x = mr ? Math.round(mr.left + mr.width / 2 - box.left) : w / 2;
       let y = Math.min(startY, (pts[0]?.y ?? 0) - 40);
       let d = `M ${x} ${y}`;
+      const roundTurns = window.matchMedia("(min-width: 761px)").matches;
       pts.forEach((p) => {
         // orthogonal hop: down, across, down, with small chamfered corners.
         // The across line sits between the previous content and this node.
@@ -91,8 +92,15 @@ export default function Trail({ sections, start = 1 }) {
           midY = lo <= hi ? (lo + hi) / 2 : hi;
         }
         if (Math.abs(p.x - x) < 1) { d += ` L ${p.x} ${p.y}`; x = p.x; y = p.y; return; }   // same column: straight down
-        const c = 14 * Math.sign(p.x - x || 1);
-        d += ` L ${x} ${midY - 14} L ${x + c} ${midY} L ${p.x - c} ${midY} L ${p.x} ${midY + 14} L ${p.x} ${p.y}`;
+        const s = Math.sign(p.x - x || 1);
+        if (roundTurns) {
+          // laptop: wide rounded turns instead of sharp cut corners (Amma's call)
+          const r = Math.max(8, Math.min(56, Math.abs(p.x - x) / 2, midY - y - 2, p.y - midY - 2));
+          d += ` L ${x} ${midY - r} Q ${x} ${midY} ${x + r * s} ${midY} L ${p.x - r * s} ${midY} Q ${p.x} ${midY} ${p.x} ${midY + r} L ${p.x} ${p.y}`;
+        } else {
+          const c = 14 * s;
+          d += ` L ${x} ${midY - 14} L ${x + c} ${midY} L ${p.x - c} ${midY} L ${p.x} ${midY + 14} L ${p.x} ${p.y}`;
+        }
         x = p.x; y = p.y;
       });
       // the line carries on past the last section's heading (and its content, when open), ending

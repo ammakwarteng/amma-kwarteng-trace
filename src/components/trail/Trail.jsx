@@ -56,6 +56,10 @@ export default function Trail({ sections, start = 1 }) {
     const build = () => {
       const box = wrap.getBoundingClientRect();
       const secs = [...wrap.querySelectorAll(".trail__sec")];
+      // put the line on the centre of a screen pixel, so it draws as one crisp line instead of
+      // being split across two pixels (which looked soft and slightly off)
+      const dpr = window.devicePixelRatio || 1;
+      const snap = (v) => (Math.floor(v * dpr) + 0.5) / dpr;
       const pts = secs.map((sec, i) => {
         const r = sec.querySelector("[data-node]").getBoundingClientRect();
         // bottom of the previous section's visible content, so the crossing
@@ -64,7 +68,7 @@ export default function Trail({ sections, start = 1 }) {
         const prevBottom = prev
           ? Math.max(...[...prev.children].map((c) => c.getBoundingClientRect().bottom)) - box.top
           : null;
-        return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top, prevBottom };
+        return { x: snap(r.left + r.width / 2 - box.left), y: r.top + r.height / 2 - box.top, prevBottom };
       });
       // the trail's own height, not scrollHeight: scrollHeight also counts this svg, so once the
       // svg had grown (sections open) it kept the page tall after they closed, leaving a blank
@@ -77,7 +81,7 @@ export default function Trail({ sections, start = 1 }) {
       const startY = heroEnd ? heroEnd.getBoundingClientRect().bottom - box.top + 22 : 0;
       const mid = heroEnd?.children[Math.floor(heroEnd.children.length / 2)]?.querySelector("a");
       const mr = mid?.getBoundingClientRect();
-      let x = mr ? Math.round(mr.left + mr.width / 2 - box.left) : w / 2;
+      let x = snap(mr ? mr.left + mr.width / 2 - box.left : w / 2);
       let y = Math.min(startY, (pts[0]?.y ?? 0) - 40);
       let d = `M ${x} ${y}`;
       const roundTurns = window.matchMedia("(min-width: 761px)").matches;
@@ -89,6 +93,7 @@ export default function Trail({ sections, start = 1 }) {
           const lo = p.prevBottom + 22, hi = p.y - 30;
           midY = lo <= hi ? (lo + hi) / 2 : hi;
         }
+        midY = snap(midY);
         if (Math.abs(p.x - x) < 1) { d += ` L ${p.x} ${p.y}`; x = p.x; y = p.y; return; }   // same column: straight down
         const s = Math.sign(p.x - x || 1);
         if (roundTurns) {

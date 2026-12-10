@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createPortal } from "react-dom";
 import { owner, links } from "../../data/site.js";
 import DoodlePad from "../doodle/DoodlePad.jsx";
@@ -9,6 +10,7 @@ import EmailLink from "../EmailLink.jsx";
 import LockWord from "./LockWord.jsx";
 import "../Hero.css";
 import "./daylight.css";
+import "./desktop.css";
 
 // Daylight hero: the TRACE wordmark with the crosshair locked on its A, a framed generated
 // fingerprint being scanned, and the intro line with links.
@@ -24,6 +26,9 @@ const LEAVE_TRACE = false;
   starts drawing from under GitHub.
 */
 const KINETIC = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+// desktop art direction (phones and tablets keep the hero as it was)
+const DESK = "(min-width: 1024px)";
+gsap.registerPlugin(ScrollTrigger);
 
 export default function HeroDaylight() {
   const heroRef = useRef(null);
@@ -42,6 +47,11 @@ export default function HeroDaylight() {
     const marks = lock.querySelector("i");
     const words = splitLede ? hero.querySelectorAll(".dhero__lede .lw__w") : [hero.querySelector(".dhero__lede")];
     const links = hero.querySelectorAll(".dhero__links li");
+    const desk = matchMedia(DESK).matches;
+    const ghost = desk ? hero.querySelector(".dhero__ghost") : null;
+    const rule = desk ? hero.querySelector(".dhero__rule") : null;
+    if (ghost) gsap.set(ghost, { opacity: 0, xPercent: -6 });
+    if (rule) gsap.set(rule, { scaleX: 0 });
     gsap.set(letters, { clipPath: "inset(100% 0% 0% 0%)", yPercent: 18, color: "rgba(255,255,255,0)", webkitTextStroke: "1.5px #fff" });
     gsap.set(lock, { opacity: 0 });
     gsap.set(marks, { transition: "none", opacity: 0, scale: 2.1, rotation: 45 });
@@ -59,9 +69,11 @@ export default function HeroDaylight() {
         .call(() => word.classList.add("is-in"), null, 1.1)
         .to(words, { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: 0.6, stagger: 0.025 }, 0.9)
         .to(links, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 }, 1.35);
+      if (ghost) tl.to(ghost, { opacity: 1, xPercent: 0, duration: 1.4, ease: "expo.out" }, 0.9);
+      if (rule) tl.to(rule, { scaleX: 1, duration: 1.2, ease: "expo.inOut" }, 0.6);
     };
     function done() {
-      gsap.set([...letters, lock, marks, ...words, ...links], { clearProps: "all" });
+      gsap.set([...letters, lock, marks, ...words, ...links, ghost, rule].filter(Boolean), { clearProps: "all" });
       html.classList.remove("hero-entering");
     }
     if (html.classList.contains("is-loading")) addEventListener("trace:intro-done", play, { once: true });
@@ -73,6 +85,52 @@ export default function HeroDaylight() {
       word.classList.add("is-in");
     };
   }, [kinetic, splitLede]);
+
+  // Desktop: the outlined TRACE drifts with the pointer, a reticle follows the pointer and locks
+  // onto the A when it comes close, and scrolling away pulls the outline and the line apart.
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const mm = gsap.matchMedia();
+    mm.add({ desk: DESK, still: "(prefers-reduced-motion: reduce)", fine: "(hover: hover) and (pointer: fine)" }, ({ conditions: c }) => {
+      if (!c.desk || c.still) return;
+      const ghost = hero.querySelector(".dhero__ghost");
+      const lede = hero.querySelector(".dhero__lede");
+      const rule = hero.querySelector(".dhero__rule");
+      // scrolling out of the hero: the outline slides away from the solid word, the line under
+      // it closes up and the lede lifts off
+      const out = gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
+      out.to(ghost, { xPercent: 9, yPercent: -10, ease: "none" }, 0)
+        .to(rule, { scaleX: 0.18, transformOrigin: "100% 50%", ease: "none" }, 0)
+        .to(lede, { yPercent: -60, opacity: 0, ease: "none" }, 0);
+      if (!c.fine) return;
+      const ret = hero.querySelector(".dhero__reticle");
+      const lock = hero.querySelector(".dhero__word .lock");
+      const gx = gsap.quickTo(ghost, "x", { duration: 1.1, ease: "power3.out" });
+      const gy = gsap.quickTo(ghost, "y", { duration: 1.1, ease: "power3.out" });
+      const rx = gsap.quickTo(ret, "x", { duration: 0.45, ease: "power3.out" });
+      const ry = gsap.quickTo(ret, "y", { duration: 0.45, ease: "power3.out" });
+      const move = (e) => {
+        if (document.documentElement.classList.contains("hero-entering")) return;
+        const b = hero.getBoundingClientRect();
+        const px = e.clientX - b.left, py = e.clientY - b.top;
+        gx(((px / b.width) - 0.5) * -36);
+        gy(((py / b.height) - 0.5) * -22);
+        const l = lock.getBoundingClientRect();
+        const lx = l.left + l.width / 2 - b.left, ly = l.top + l.height / 2 - b.top;
+        const near = Math.hypot(px - lx, py - ly) < Math.max(l.width, l.height) * 0.75;
+        ret.classList.toggle("is-locked", near);
+        ret.style.setProperty("--s", near ? `${(l.height * 1.08) / 64}` : "1");
+        rx(near ? lx : px); ry(near ? ly : py);
+        ret.classList.add("is-on");
+      };
+      const leave = () => { ret.classList.remove("is-on", "is-locked"); gx(0); gy(0); };
+      hero.addEventListener("pointermove", move);
+      hero.addEventListener("pointerleave", leave);
+      return () => { hero.removeEventListener("pointermove", move); hero.removeEventListener("pointerleave", leave); };
+    });
+    return () => mm.revert();
+  }, []);
 
   // Leave your trace: a visitor's pinned doodle floats on the page and is remembered on their device.
   const [pinned, setPinned] = useState(null);
@@ -108,7 +166,11 @@ export default function HeroDaylight() {
     <section className="dhero" id="top" aria-labelledby="hero-title" ref={heroRef}>
       <h1 id="hero-title" className="dhero__word">
         <LockWord text="trace" at={2} split={kinetic} manual /><span className="visually-hidden">, the portfolio of {owner.name}</span>
+        {/* desktop: an outlined TRACE set just off the solid one */}
+        <span className="dhero__ghost" aria-hidden="true">trace</span>
       </h1>
+      <span className="dhero__rule" aria-hidden="true" />
+      <span className="dhero__reticle" aria-hidden="true" />
       {LEAVE_TRACE && pinned && (
         <figure className="pinned">
           <img src={pinned} alt="Your pinned doodle" />

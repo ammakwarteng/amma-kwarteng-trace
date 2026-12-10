@@ -86,6 +86,8 @@ export default function Projects() {
         const detailsId = `project-details-${p.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
         return (
         <article key={p.name} className={`project tf tf-hover ${isOpen ? "is-open" : ""}`}>
+          {/* desktop: the exhibit number on the gallery wall */}
+          <span className="project__no" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span>
           <p className="project__meta mono">
             <span className="project__status idl">
               {p.type && <span>{p.type} ·</span>}

@@ -21,8 +21,8 @@ export default function LockWord({ text, at, className = "", split = false, manu
         // each letter in its own span, so the hero can move the letters one by one
         <span aria-hidden="true">
           {[...text].map((c, k) => k === i
-            ? <span key={k} className="lock">{c}<i /></span>
-            : <span key={k} className="lw__c">{c}</span>)}
+            ? <span key={k} className="lock" style={{ "--i": k }}>{c}<i /></span>
+            : <span key={k} className="lw__c" style={{ "--i": k }}>{c}</span>)}
         </span>
       ) : (
         <span aria-hidden="true">{text.slice(0, i)}<span className="lock">{text[i]}<i /></span>{text.slice(i + 1)}</span>

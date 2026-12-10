@@ -1,5 +1,7 @@
 import { leaveTrace } from "../../trace.js";
 import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import LockWord from "../daylight/LockWord.jsx";
 import "./Trail.css";
 
@@ -15,7 +17,9 @@ export default function Trail({ sections, start = 1 }) {
   const wrapRef = useRef(null);
   const pathRef = useRef(null);
   const headRef = useRef(null);
-  const introDone = useRef(false);   // the load-in draw plays once, not again on every layout change
+  const introDone = useRef(false);
+  // desktop: titles are set letter by letter, so they can fill in one after another
+  const [desk] = useState(() => matchMedia("(min-width: 1024px)").matches);   // the load-in draw plays once, not again on every layout change
   const [geo, setGeo] = useState({ d: "", w: 0, h: 0, nodes: [] });
   const [reached, setReached] = useState(-1);
   // Every section starts closed; the visitor opens what they want to read.
@@ -77,9 +81,12 @@ export default function Trail({ sections, start = 1 }) {
       // the line starts just under the hero's middle link (GitHub), so it reads as coming out of
       // it and fills the space between the hero and the first section; without the links, at the
       // top of the trail, centred
-      const heroEnd = document.querySelector(".dhero__links");
+      // On desktop the links are gone from the hero, so the line drops from the crosshair on TRACE's A.
+      const linksEl = document.querySelector(".dhero__links");
+      const showsLinks = linksEl && linksEl.getClientRects().length > 0;
+      const heroEnd = showsLinks ? linksEl : document.querySelector(".dhero__word .lock");
       const startY = heroEnd ? heroEnd.getBoundingClientRect().bottom - box.top + 22 : 0;
-      const mid = heroEnd?.children[Math.floor(heroEnd.children.length / 2)]?.querySelector("a");
+      const mid = showsLinks ? linksEl.children[Math.floor(linksEl.children.length / 2)]?.querySelector("a") : heroEnd;
       const mr = mid?.getBoundingClientRect();
       let x = snap(mr ? mr.left + mr.width / 2 - box.left : w / 2);
       let y = Math.min(startY, (pts[0]?.y ?? 0) - 40);
@@ -127,6 +134,31 @@ export default function Trail({ sections, start = 1 }) {
     document.fonts?.ready?.then(build);
     return () => { ro.disconnect(); cancelAnimationFrame(queued); };
   }, [sections.length]);
+
+  // Desktop: each title's outline copy slides across its solid letters as the section passes
+  // through the screen, and the projects wall's numerals drift against the scroll.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      wrap.querySelectorAll(".trail__sec").forEach((sec) => {
+        const t = sec.querySelector(".trail__title");
+        const dir = sec.classList.contains("is-right") ? -1 : 1;
+        gsap.fromTo(t, { "--gx": `${-0.09 * dir}em` }, { "--gx": `${0.09 * dir}em`, ease: "none",
+          scrollTrigger: { trigger: sec.querySelector(".trail__h"), start: "top bottom", end: "bottom top", scrub: 0.5 } });
+      });
+      const wall = wrap.querySelector("#projects .projects-wrap");
+      if (wall) gsap.fromTo(wall, { "--p": 0 }, { "--p": 1, ease: "none",
+        scrollTrigger: { trigger: wall, start: "top bottom", end: "bottom top", scrub: 0.5 } });
+      // sections opening and closing change the page's length, so the triggers re-measure
+      let q = 0;
+      const ro = new ResizeObserver(() => { clearTimeout(q); q = setTimeout(() => ScrollTrigger.refresh(), 120); });
+      ro.observe(wrap);
+      return () => { ro.disconnect(); clearTimeout(q); };
+    });
+    return () => mm.revert();
+  }, []);
 
   // Draw the route up to the reading line (60% down the viewport).
   useEffect(() => {
@@ -244,7 +276,7 @@ export default function Trail({ sections, start = 1 }) {
                 aria-label={s.label}
                 onClick={() => toggle(s.id)}
               >
-                <span className="trail__title"><LockWord text={s.label} /></span>
+                <span className="trail__title" data-text={s.label}><LockWord text={s.label} split={desk} /></span>
                 <span className="trail__icon" aria-hidden="true" />
               </button>
             </h2>

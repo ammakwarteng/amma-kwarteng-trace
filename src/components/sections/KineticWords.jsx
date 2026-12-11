@@ -5,7 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /*
   Build. Break. Learn. (from the hero line: what I build, what breaks, what I learn): three
-  oversized words on an off-white field at the top of Projects, solid, outlined, solid, each set
+  oversized white words at the top of Projects, solid, outlined, solid, each set
   on its own horizontal position. As the field comes into view (ScrollTrigger, scrubbed) the words
   arrive from different sides, pass over one another, and settle into their places.
   Reduced motion shows the settled composition.

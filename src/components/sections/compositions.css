@@ -55,7 +55,7 @@
 }
 
 /* ---------- Build. Break. Learn. ---------- */
-.kw { --ink: #0a0a0a; --paper: #efede8; position: relative; isolation: isolate; overflow: hidden; margin: 0 0 30px;
+.kw { --ink: var(--white); --paper: transparent; position: relative; isolation: isolate; overflow: hidden; margin: 0 0 30px;
   padding: clamp(44px, 10vw, 150px) clamp(18px, 4vw, 72px); background: var(--paper); color: var(--ink); text-align: left; }
 .kw__words { margin: 0; display: grid; font-family: var(--font-display); font-weight: 400; font-size: 23vw; line-height: 0.8;
   letter-spacing: -0.065em; text-transform: uppercase; }

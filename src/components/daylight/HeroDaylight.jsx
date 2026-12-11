@@ -2,18 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createPortal } from "react-dom";
-import { owner, links } from "../../data/site.js";
+import { owner } from "../../data/site.js";
 import DoodlePad from "../doodle/DoodlePad.jsx";
 import { track } from "../../track.js";
 import { leaveTrace } from "../../trace.js";
-import EmailLink from "../EmailLink.jsx";
 import LockWord from "./LockWord.jsx";
 import "../Hero.css";
 import "./daylight.css";
 import "./desktop.css";
 
 // Daylight hero: the TRACE wordmark with the crosshair locked on its A, a framed generated
-// fingerprint being scanned, and the intro line with links.
+// fingerprint being scanned, and the intro line.
 const PIN_KEY = "trace-pinned-doodle";
 // Leave your trace is off for now (Amma's call); set to true to bring it back as it was.
 const LEAVE_TRACE = false;
@@ -22,8 +21,8 @@ const LEAVE_TRACE = false;
   Entrance on laptops and phones (reduced motion shows the hero as it is): once the opening screen
   lifts, the TRACE letters rise in one by one as outlines and fill to solid, the registration
   brackets turn and close onto the A, the crosshair locks, the line under TRACE comes in word by
-  word, then the links. When it settles the hero is exactly as before, and the circuit line
-  starts drawing from under GitHub.
+  word. When it settles the hero is exactly as before, and the circuit line
+  starts drawing from under the hero.
 */
 const KINETIC = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 // desktop art direction (phones and tablets keep the hero as it was)
@@ -46,7 +45,6 @@ export default function HeroDaylight() {
     const lock = hero.querySelector(".dhero__word .lock");
     const marks = lock.querySelector("i");
     const words = splitLede ? hero.querySelectorAll(".dhero__lede .lw__w") : [hero.querySelector(".dhero__lede")];
-    const links = hero.querySelectorAll(".dhero__links li");
     const desk = matchMedia(DESK).matches;
     const ghost = desk ? hero.querySelector(".dhero__ghost") : null;
     const rule = desk ? hero.querySelector(".dhero__rule") : null;
@@ -56,7 +54,6 @@ export default function HeroDaylight() {
     gsap.set(lock, { opacity: 0 });
     gsap.set(marks, { transition: "none", opacity: 0, scale: 2.1, rotation: 45 });
     gsap.set(words, { clipPath: "inset(0% 0% 100% 0%)", yPercent: 60 });
-    gsap.set(links, { opacity: 0, y: 8 });
     let tl = null;
     const play = () => {
       if (tl) return;
@@ -67,14 +64,14 @@ export default function HeroDaylight() {
         .set(letters, { webkitTextStroke: "0px #fff" }, ">")
         .to(marks, { opacity: 1, scale: 1, rotation: 0, duration: 0.9, ease: "expo.out" }, 0.75)
         .call(() => word.classList.add("is-in"), null, 1.1)
-        .to(words, { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: 0.6, stagger: 0.025 }, 0.9)
-        .to(links, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08 }, 1.35);
+        .to(words, { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: 0.6, stagger: 0.025 }, 0.9);
       if (ghost) tl.to(ghost, { opacity: 1, xPercent: 0, duration: 1.4, ease: "expo.out" }, 0.9);
       if (rule) tl.to(rule, { scaleX: 1, duration: 1.2, ease: "expo.inOut" }, 0.6);
     };
     function done() {
-      gsap.set([...letters, lock, marks, ...words, ...links, ghost, rule].filter(Boolean), { clearProps: "all" });
+      gsap.set([...letters, lock, marks, ...words, ghost, rule].filter(Boolean), { clearProps: "all" });
       html.classList.remove("hero-entering");
+      dispatchEvent(new Event("trace:hero-done"));
     }
     if (html.classList.contains("is-loading")) addEventListener("trace:intro-done", play, { once: true });
     else play();
@@ -202,10 +199,6 @@ export default function HeroDaylight() {
           ? `${owner.headline} ${owner.subline}`.split(" ").map((w, k) => <span key={k}><span className="lw__w">{w}</span> </span>)
           : `${owner.headline} ${owner.subline}`}
       </p>
-      <ul className="dhero__links mono">
-        {links.map((l) => <li key={l.label}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}
-        <li><EmailLink /></li>
-      </ul>
       <a className="hero__scroll" href="#about" aria-label="Scroll to the portfolio"><span aria-hidden="true" /></a>
     </section>
   );

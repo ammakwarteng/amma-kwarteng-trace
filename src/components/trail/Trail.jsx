@@ -78,16 +78,14 @@ export default function Trail({ sections, start = 1 }) {
       // svg had grown (sections open) it kept the page tall after they closed, leaving a blank
       // stretch below the footer
       const w = wrap.clientWidth, h = wrap.offsetHeight;
-      // the line starts just under the hero's middle link (GitHub), so it reads as coming out of
-      // it and fills the space between the hero and the first section; without the links, at the
-      // top of the trail, centred
-      // On desktop the links are gone from the hero, so the line drops from the crosshair on TRACE's A.
-      const linksEl = document.querySelector(".dhero__links");
-      const showsLinks = linksEl && linksEl.getClientRects().length > 0;
-      const heroEnd = showsLinks ? linksEl : document.querySelector(".dhero__word .lock");
-      const startY = heroEnd ? heroEnd.getBoundingClientRect().bottom - box.top + 22 : 0;
-      const mid = showsLinks ? linksEl.children[Math.floor(linksEl.children.length / 2)]?.querySelector("a") : heroEnd;
-      const mr = mid?.getBoundingClientRect();
+      // The line starts under the hero: below the intro line where it sits under TRACE (phones and
+      // tablets, centred on it), or from the crosshair on TRACE's A on desktop, where the intro
+      // line sits up top.
+      const lede = document.querySelector(".dhero__lede")?.getBoundingClientRect();
+      const lockR = document.querySelector(".dhero__word .lock")?.getBoundingClientRect();
+      const from = lede && (!lockR || lede.top > lockR.bottom) ? lede : lockR;
+      const startY = from ? from.bottom - box.top + 22 : 0;
+      const mr = from;
       let x = snap(mr ? mr.left + mr.width / 2 - box.left : w / 2);
       let y = Math.min(startY, (pts[0]?.y ?? 0) - 40);
       let d = `M ${x} ${y}`;
@@ -132,7 +130,9 @@ export default function Trail({ sections, start = 1 }) {
     ro.observe(wrap);
     wrap.querySelectorAll(".trail__sec, .trail__panel-inner").forEach((el) => ro.observe(el));
     document.fonts?.ready?.then(build);
-    return () => { ro.disconnect(); cancelAnimationFrame(queued); };
+    // the hero's entrance moves its intro line, so measure again once it has settled
+    addEventListener("trace:hero-done", schedule);
+    return () => { ro.disconnect(); cancelAnimationFrame(queued); removeEventListener("trace:hero-done", schedule); };
   }, [sections.length]);
 
   // Desktop: each title's outline copy slides across its solid letters as the section passes

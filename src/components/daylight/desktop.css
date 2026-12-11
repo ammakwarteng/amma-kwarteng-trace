@@ -72,12 +72,11 @@
 /* small titles on phones: the outline copy sits higher, so the two read as separate layers */
 @media (max-width: 760px) { :root:root .trail__title::before { transform: translate(var(--gx, 0.06em), -0.34em); } }
 
-/* ---------- projects: the gallery wall ---------- */
+/* ---------- projects: the exhibition (on the dark page; only Build. Break. Learn. sits on off-white) ---------- */
 :root:root #projects .trail__panel { justify-self: stretch; margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); }
 :root:root #projects .projects-wrap {
-  --white: #0a0a0a; --white-dim: #0a0a0a; --white-faint: #0a0a0a; --black: #ffffff; --black-2: #f1f1f1; --line: rgba(10, 10, 10, 0.24);
   --p: 0.5;
-  color: var(--white); background: var(--black); text-align: left; gap: 0;
+  color: var(--white); text-align: left; gap: 0;
   padding: clamp(64px, 11vh, 128px) max(var(--gutter), env(safe-area-inset-right, 0px)) clamp(48px, 8vh, 96px) max(var(--gutter), env(safe-area-inset-left, 0px));
   clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.1s; }
 :root:root #projects.is-open .projects-wrap { clip-path: inset(0 0 0 0); }

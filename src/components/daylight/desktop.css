@@ -3,15 +3,13 @@
      TRACE set just off it; the lede hangs top right; a fine ruled line runs under the word; a
      reticle follows the pointer and locks onto the A. Scrolling away pulls the two words apart.
    - Section titles: outlines until the trace line reaches them, then a black-and-white inversion
-     sweeps across and the letters fill one by one, with an outline copy that slides with scroll.
+     the letters fill one by one. One visible instance of every word: no duplicate outline copies.
    - Projects: hung on a white gallery wall, each project an exhibit with a large outlined number. */
 
-.dhero__ghost, .dhero__rule, .dhero__reticle, .project__no { display: none; }
+.dhero__rule, .dhero__reticle, .project__no { display: none; }
 
-/* ---------- hero: the outlined TRACE and the ruled line (every size) ---------- */
+/* ---------- hero: the ruled line under TRACE (every size) ---------- */
 :root:root .dhero__word { position: relative; isolation: isolate; }
-.dhero__ghost { display: block; position: absolute; left: 0.07em; top: -0.17em; z-index: -1; white-space: nowrap; pointer-events: none;
-  color: transparent; -webkit-text-stroke: max(1px, 0.0035em) var(--white); }
 .dhero__rule { display: block; position: relative; height: 1px; background: var(--white); transform-origin: 0 50%; }
 .dhero__rule::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px;
   background: repeating-linear-gradient(90deg, var(--white) 0 1px, transparent 1px calc(100% / 24)); }
@@ -60,17 +58,6 @@
 :root:root .trail__title .lw__c { display: inline-block; color: transparent; -webkit-text-stroke: 1px var(--white); transform: translateY(0.06em);
   transition: color 0.5s var(--ease), transform 0.8s var(--ease); transition-delay: calc(var(--i, 0) * 45ms + 280ms); }
 :root:root .trail__sec.is-reached .trail__title .lw__c { color: var(--white); transform: none; }
-/* the outline copy, set just above and beside the solid letters; --gx moves with the scroll */
-:root:root .trail__title::before { content: attr(data-text); position: absolute; left: 0; top: 0; z-index: -1; white-space: nowrap; pointer-events: none;
-  color: transparent; -webkit-text-stroke: 1px var(--white); transform: translate(var(--gx, 0.06em), -0.15em); opacity: 0; transition: opacity 0.8s ease 0.7s; }
-:root:root .trail__sec.is-reached .trail__title::before { opacity: 1; }
-/* the inversion: a white plate crosses the title once when the line reaches it */
-:root:root .trail__title::after { content: ""; position: absolute; inset: -0.05em -0.1em -0.02em; z-index: 2; pointer-events: none;
-  background: #fff; mix-blend-mode: difference; transform: scaleX(0); transform-origin: 0 50%; }
-:root:root .trail__sec.is-reached .trail__title::after { animation: trace-sweep 1.15s cubic-bezier(0.75, 0, 0.2, 1) both; }
-:root:root .trail__sec.is-right .trail__title::after { animation-name: trace-sweep-r; }
-/* small titles on phones: the outline copy sits higher, so the two read as separate layers */
-@media (max-width: 760px) { :root:root .trail__title::before { transform: translate(var(--gx, 0.06em), -0.34em); } }
 
 /* ---------- projects: the exhibition (on the dark page; only Build. Break. Learn. sits on off-white) ---------- */
 :root:root #projects .trail__panel { justify-self: stretch; margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); }
@@ -80,27 +67,31 @@
   padding: clamp(64px, 11vh, 128px) max(var(--gutter), env(safe-area-inset-right, 0px)) clamp(48px, 8vh, 96px) max(var(--gutter), env(safe-area-inset-left, 0px));
   clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.1s; }
 :root:root #projects.is-open .projects-wrap { clip-path: inset(0 0 0 0); }
-:root:root #projects .projects { width: auto; gap: clamp(48px, 6vw, 120px); align-items: flex-start; padding-bottom: 12px;
-  margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px));
-  scroll-padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)); }
-:root:root #projects .projects > .project { position: relative; flex: 0 0 40%; width: 40%;
-  padding: clamp(84px, 9vw, 150px) 0 0; border: 0; border-radius: 0; background: none; gap: 14px; }
-:root:root #projects .projects > .project:nth-child(even) { flex-basis: 31%; width: 31%; margin-top: clamp(80px, 16vh, 180px); }
-:root:root #projects .projects > .project + .project { border-left: 0; padding-left: 0; }
-/* the exhibit number: large, outlined, half behind the picture; it drifts against the scroll */
+:root:root #projects .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; row-gap: 0;
+  width: auto; overflow: visible; scroll-snap-type: none; align-items: stretch; padding: 0; margin: 0; cursor: auto; }
+:root:root #projects .projects > .project { position: relative; flex: none; width: auto; min-width: 0; max-width: none; margin: 0;
+  padding: clamp(36px, 5vh, 56px) clamp(32px, 4vw, 72px) clamp(56px, 9vh, 104px) 0; border: 0; border-radius: 0; background: none; gap: 14px; }
+:root:root #projects .projects > .project:nth-child(even) { padding-left: clamp(32px, 4vw, 72px); padding-right: 0; }
+:root:root #projects .projects > .project + .project { border-left: 0; }
+/* the dividers: thin and subdued; GSAP draws them in */
+:root:root #projects .project__rule { position: absolute; z-index: 0; background: var(--line); pointer-events: none; }
+:root:root #projects .project__rule--h { top: 0; left: 0; right: 0; height: 1px; transform-origin: left center; }
+:root:root #projects .project__rule--v { top: 0; bottom: 0; left: 0; width: 1px; transform-origin: center top; display: none; }
+:root:root #projects .projects > .project:nth-child(even) > .project__rule--v { display: block; }
+:root:root #projects .projects > .project:nth-child(even) > .project__rule--h { transform-origin: left center; }
+/* the exhibit number: large and outlined, in its own space above the picture */
 :root:root #projects .project::before, :root:root #projects .project::after { display: none; }
-:root:root #projects .projects > .project > .project__no { display: block; position: absolute; top: 0; left: -0.04em; z-index: 0;
-  font-family: var(--font-display); font-size: clamp(150px, 15vw, 280px); line-height: 0.78; letter-spacing: -0.06em; pointer-events: none;
-  color: transparent; -webkit-text-stroke: 1px var(--white); transform: translateX(calc((var(--p) - 0.5) * -8vw)); }
-:root:root #projects .projects > .project:nth-child(even) > .project__no { left: auto; right: -0.04em; transform: translateX(calc((var(--p) - 0.5) * 8vw)); }
+:root:root #projects .projects > .project > .project__no { display: block; order: -2; align-self: flex-start; margin: 0 0 18px -0.04em;
+  font-family: var(--font-display); font-size: clamp(72px, 6vw, 112px); line-height: 0.8; letter-spacing: -0.06em; pointer-events: none;
+  color: transparent; -webkit-text-stroke: 1px var(--white); }
 /* the picture leads, then the wall label */
 :root:root #projects .project__lead { order: -1; position: relative; z-index: 1; margin: 0 0 10px; }
 :root:root #projects .project__lead img { border: 0; filter: grayscale(1) contrast(1.06); transition: filter 0.6s var(--ease), transform 0.9s var(--ease); }
 :root:root #projects .project__lead button { overflow: hidden; }
 @media (hover: hover) { :root:root #projects .project:hover .project__lead img { filter: none; transform: scale(1.025); } }
 :root:root #projects .project__lead button:focus-visible img { filter: none; }
-:root:root #projects .project__meta { position: relative; z-index: 1; padding-top: 12px; border-top: 1px solid var(--white); }
-:root:root #projects .project > :not(.project__no) { position: relative; z-index: 1; }
+:root:root #projects .project__meta { position: relative; z-index: 1; padding-top: 4px; border-top: 0; }
+:root:root #projects .project > :not(.project__no, .project__rule) { position: relative; z-index: 1; }
 :root:root #projects .project__name { font-size: clamp(28px, 2.6vw, 44px); letter-spacing: -0.055em; }
 :root:root #projects .project__gallery button { border-radius: 0; }
 :root:root #projects .project__gallery img { filter: grayscale(1); transition: filter 0.4s; }
@@ -114,31 +105,18 @@
 :root:root #projects .projects > .project:nth-child(4) { --n: 3; }
 :root:root #projects .projects > .project:nth-child(n + 5) { --n: 4; }
 
-/* the wall on phones and tablets: narrower exhibits, smaller numbers */
+/* phones and tablets: one column, horizontal dividers only */
 @media (max-width: 1023px) {
-  :root:root #projects .projects > .project { flex-basis: 80%; width: 80%; padding-top: 74px; }
-  :root:root #projects .projects > .project:nth-child(even) { flex-basis: 70%; width: 70%; margin-top: 56px; }
-  :root:root #projects .projects > .project > .project__no { font-size: 124px; }
+  :root:root #projects .projects { grid-template-columns: minmax(0, 1fr); }
+  :root:root #projects .projects > .project,
+  :root:root #projects .projects > .project:nth-child(even) { padding: 32px 0 56px; }
+  :root:root #projects .projects > .project:nth-child(even) > .project__rule--v { display: none; }
+  :root:root #projects .projects > .project > .project__no { font-size: 64px; margin-bottom: 14px; }
   :root:root #projects .project__name { font-size: 28px; }
 }
 
-
-@keyframes trace-sweep {
-  0% { transform: scaleX(0); transform-origin: 0 50%; }
-  46% { transform: scaleX(1); transform-origin: 0 50%; }
-  54% { transform: scaleX(1); transform-origin: 100% 50%; }
-  100% { transform: scaleX(0); transform-origin: 100% 50%; }
-}
-@keyframes trace-sweep-r {
-  0% { transform: scaleX(0); transform-origin: 100% 50%; }
-  46% { transform: scaleX(1); transform-origin: 100% 50%; }
-  54% { transform: scaleX(1); transform-origin: 0 50%; }
-  100% { transform: scaleX(0); transform-origin: 0 50%; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  :root:root .trail__title .lw__c, :root:root .trail__title::before { transition: none; }
-  :root:root .trail__sec .trail__title::after { animation: none; }
+  :root:root .trail__title .lw__c { transition: none; }
   :root:root #projects .projects-wrap { clip-path: none; transition: none; }
   :root:root #projects .projects > .project { opacity: 1; transform: none; transition: none; }
   :root:root #projects .project__lead img { transition: none; }

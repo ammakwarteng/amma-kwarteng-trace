@@ -57,12 +57,15 @@
 /* ---------- Build. Break. Learn. ---------- */
 .kw { --ink: var(--white); --paper: transparent; position: relative; isolation: isolate; overflow: hidden; margin: 0 0 30px;
   padding: clamp(44px, 10vw, 150px) clamp(18px, 4vw, 72px); background: var(--paper); color: var(--ink); text-align: left; }
-.kw__words { margin: 0; display: grid; font-family: var(--font-display); font-weight: 400; font-size: 23vw; line-height: 0.8;
+.kw__words { margin: 0; display: grid; row-gap: 0.14em; font-family: var(--font-display); font-weight: 400; font-size: 23vw; line-height: 0.8;
   letter-spacing: -0.065em; text-transform: uppercase; }
-.kw__w { position: relative; z-index: 1; display: block; width: max-content; white-space: nowrap; }
-.kw__w:nth-child(1) { justify-self: start; }
-.kw__w:nth-child(2) { justify-self: end; z-index: 0; margin-block: -0.03em; color: transparent; -webkit-text-stroke: max(1.5px, 0.0055em) var(--ink); }
-.kw__w:nth-child(3) { justify-self: start; margin-left: 15%; }
+/* each word in its own row and its own mask */
+.kw__line { display: block; width: max-content; overflow: hidden; padding: 0.04em 0.05em; }
+.kw__w { display: block; white-space: nowrap; }
+.kw__line:nth-child(1) { justify-self: start; }
+.kw__line:nth-child(2) { justify-self: end; }
+.kw__line:nth-child(2) .kw__w { color: transparent; -webkit-text-stroke: max(1.5px, 0.0055em) var(--ink); }
+.kw__line:nth-child(3) { justify-self: start; margin-left: 15%; }
 /* registration marks in the corners of the field */
 .kw__marks { --k: 18px; position: absolute; inset: 14px; pointer-events: none;
   background:

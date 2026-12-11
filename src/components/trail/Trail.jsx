@@ -133,19 +133,12 @@ export default function Trail({ sections, start = 1 }) {
     return () => { ro.disconnect(); cancelAnimationFrame(queued); removeEventListener("trace:hero-done", schedule); };
   }, [sections.length]);
 
-  // Each title's outline copy slides across its solid letters as the section passes
-  // through the screen, and the projects wall's numerals drift against the scroll.
+  // The project numbers drift a little against the scroll.
   useEffect(() => {
     const wrap = wrapRef.current;
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      wrap.querySelectorAll(".trail__sec").forEach((sec) => {
-        const t = sec.querySelector(".trail__title");
-        const dir = sec.classList.contains("is-right") ? -1 : 1;
-        gsap.fromTo(t, { "--gx": `${-0.09 * dir}em` }, { "--gx": `${0.09 * dir}em`, ease: "none",
-          scrollTrigger: { trigger: sec.querySelector(".trail__h"), start: "top bottom", end: "bottom top", scrub: 0.5 } });
-      });
       const wall = wrap.querySelector("#projects .projects-wrap");
       if (wall) gsap.fromTo(wall, { "--p": 0 }, { "--p": 1, ease: "none",
         scrollTrigger: { trigger: wall, start: "top bottom", end: "bottom top", scrub: 0.5 } });

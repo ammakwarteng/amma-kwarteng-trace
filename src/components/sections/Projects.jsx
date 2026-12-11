@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { projects } from "../../data/content.js";
+import gsap from "gsap";
 import KineticWords from "./KineticWords.jsx";
 import "./sections.css";
 
@@ -45,6 +46,7 @@ export default function Projects() {
     let start = null, moved = false;
     const down = (e) => {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
+      if (row.scrollWidth <= row.clientWidth + 1) return; // laid out as a grid: nothing to drag
       start = { x: e.clientX, left: row.scrollLeft }; moved = false;
     };
     const move = (e) => {
@@ -79,6 +81,27 @@ export default function Projects() {
     };
   }, []);
 
+  // The dividers between projects draw into place as each project is revealed.
+  // (An IntersectionObserver, so the trigger is right even after the section opens and changes height.)
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const arts = [...row.querySelectorAll(".project")];
+    const rules = (art) => [art.querySelector(".project__rule--h"), art.querySelector(".project__rule--v")];
+    arts.forEach((art) => { const [h, v] = rules(art); gsap.set(h, { scaleX: 0 }); gsap.set(v, { scaleY: 0 }); });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        io.unobserve(target);
+        const [h, v] = rules(target);
+        gsap.to(h, { scaleX: 1, duration: 1.1, ease: "power3.inOut", delay: 0.6 });
+        gsap.to(v, { scaleY: 1, duration: 1.2, ease: "power3.inOut", delay: 0.85 });
+      });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    arts.forEach((a) => io.observe(a));
+    return () => { io.disconnect(); gsap.set(arts.flatMap(rules), { clearProps: "transform" }); };
+  }, []);
+
   return (
     <div className="projects-wrap">
     <KineticWords />
@@ -88,7 +111,10 @@ export default function Projects() {
         const detailsId = `project-details-${p.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
         return (
         <article key={p.name} className={`project tf tf-hover ${isOpen ? "is-open" : ""}`}>
-          {/* desktop: the exhibit number on the gallery wall */}
+          {/* fine dividers: a horizontal rule above each row, a vertical one between side-by-side projects (desktop) */}
+          <span className="project__rule project__rule--h" aria-hidden="true" />
+          <span className="project__rule project__rule--v" aria-hidden="true" />
+          {/* the exhibit number */}
           <span className="project__no" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span>
           <p className="project__meta mono">
             <span className="project__status idl">

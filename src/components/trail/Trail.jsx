@@ -17,9 +17,7 @@ export default function Trail({ sections, start = 1 }) {
   const wrapRef = useRef(null);
   const pathRef = useRef(null);
   const headRef = useRef(null);
-  const introDone = useRef(false);
-  // desktop: titles are set letter by letter, so they can fill in one after another
-  const [desk] = useState(() => matchMedia("(min-width: 1024px)").matches);   // the load-in draw plays once, not again on every layout change
+  const introDone = useRef(false);   // the load-in draw plays once, not again on every layout change
   const [geo, setGeo] = useState({ d: "", w: 0, h: 0, nodes: [] });
   const [reached, setReached] = useState(-1);
   // Every section starts closed; the visitor opens what they want to read.
@@ -135,13 +133,13 @@ export default function Trail({ sections, start = 1 }) {
     return () => { ro.disconnect(); cancelAnimationFrame(queued); removeEventListener("trace:hero-done", schedule); };
   }, [sections.length]);
 
-  // Desktop: each title's outline copy slides across its solid letters as the section passes
+  // Each title's outline copy slides across its solid letters as the section passes
   // through the screen, and the projects wall's numerals drift against the scroll.
   useEffect(() => {
     const wrap = wrapRef.current;
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
       wrap.querySelectorAll(".trail__sec").forEach((sec) => {
         const t = sec.querySelector(".trail__title");
         const dir = sec.classList.contains("is-right") ? -1 : 1;
@@ -276,7 +274,7 @@ export default function Trail({ sections, start = 1 }) {
                 aria-label={s.label}
                 onClick={() => toggle(s.id)}
               >
-                <span className="trail__title" data-text={s.label}><LockWord text={s.label} split={desk} /></span>
+                <span className="trail__title" data-text={s.label}><LockWord text={s.label} split /></span>
                 <span className="trail__icon" aria-hidden="true" />
               </button>
             </h2>

@@ -25,7 +25,7 @@ const LEAVE_TRACE = false;
   starts drawing from under the hero.
 */
 const KINETIC = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
-// desktop art direction (phones and tablets keep the hero as it was)
+// the reticle that follows the pointer is for large screens only
 const DESK = "(min-width: 1024px)";
 gsap.registerPlugin(ScrollTrigger);
 
@@ -45,9 +45,8 @@ export default function HeroDaylight() {
     const lock = hero.querySelector(".dhero__word .lock");
     const marks = lock.querySelector("i");
     const words = splitLede ? hero.querySelectorAll(".dhero__lede .lw__w") : [hero.querySelector(".dhero__lede")];
-    const desk = matchMedia(DESK).matches;
-    const ghost = desk ? hero.querySelector(".dhero__ghost") : null;
-    const rule = desk ? hero.querySelector(".dhero__rule") : null;
+    const ghost = hero.querySelector(".dhero__ghost");
+    const rule = hero.querySelector(".dhero__rule");
     if (ghost) gsap.set(ghost, { opacity: 0, xPercent: -6 });
     if (rule) gsap.set(rule, { scaleX: 0 });
     gsap.set(letters, { clipPath: "inset(100% 0% 0% 0%)", yPercent: 18, color: "rgba(255,255,255,0)", webkitTextStroke: "1.5px #fff" });
@@ -90,7 +89,7 @@ export default function HeroDaylight() {
     if (!hero) return;
     const mm = gsap.matchMedia();
     mm.add({ desk: DESK, still: "(prefers-reduced-motion: reduce)", fine: "(hover: hover) and (pointer: fine)" }, ({ conditions: c }) => {
-      if (!c.desk || c.still) return;
+      if (c.still) return;
       const ghost = hero.querySelector(".dhero__ghost");
       const lede = hero.querySelector(".dhero__lede");
       const rule = hero.querySelector(".dhero__rule");
@@ -100,7 +99,7 @@ export default function HeroDaylight() {
       out.to(ghost, { xPercent: 9, yPercent: -10, ease: "none" }, 0)
         .to(rule, { scaleX: 0.18, transformOrigin: "100% 50%", ease: "none" }, 0)
         .to(lede, { yPercent: -60, opacity: 0, ease: "none" }, 0);
-      if (!c.fine) return;
+      if (!c.desk || !c.fine) return;   // the reticle is for a mouse on a large screen
       const ret = hero.querySelector(".dhero__reticle");
       const lock = hero.querySelector(".dhero__word .lock");
       const gx = gsap.quickTo(ghost, "x", { duration: 1.1, ease: "power3.out" });

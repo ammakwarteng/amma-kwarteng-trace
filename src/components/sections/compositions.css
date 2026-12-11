@@ -1,0 +1,67 @@
+/* Two compositions: the identity artwork in About (.idf) and Build. Break. Learn. in Projects (.kw).
+   Phones get their own full-width layouts; desktop (1024px and up) sets them asymmetrically. */
+
+/* ---------- identity artwork ---------- */
+.idf { margin: 0; display: grid; gap: 22px; width: 100%; text-align: left; }
+.idf__art { order: 0; width: 100%; aspect-ratio: 1; }
+.idf__art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#idf-dots circle { fill: var(--white); opacity: 0.34; }
+.idf__reg { fill: none; stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.idf__s { fill: none; stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.idf__core { fill: var(--white); }
+.idf__r { stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0; }
+
+.idf__nav { order: 1; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.idf__btn { position: relative; padding: 14px 0 4px; border: 0; background: none; color: var(--white); font-size: 12px; letter-spacing: 0.16em;
+  text-align: left; cursor: pointer; }
+.idf__btn::before { content: ""; position: absolute; top: -1px; left: 0; right: 18px; height: 1px; background: var(--white);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s var(--ease); }
+.idf__btn.is-on::before { transform: scaleX(1); }
+.idf__btn:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
+
+.idf__cap { order: 2; display: grid; gap: 10px; }
+.idf__no { font-size: 11px; letter-spacing: 0.16em; color: var(--white); }
+.idf__title { font-size: clamp(32px, 3.2vw, 48px); line-height: 1; letter-spacing: -0.05em; color: var(--white); }
+.idf__text { max-width: 38ch; font-size: 17px; line-height: 1.5; letter-spacing: -0.01em; color: var(--white); }
+
+@media (min-width: 1024px) {
+  /* an asymmetric spread across the About grid: the selectors low on the left, the artwork set
+     right of centre, its title and description hanging beneath it */
+  :root:root .about > .idf { grid-column: 1 / -1; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(24px, 2.4vw, 44px);
+    row-gap: 30px; align-items: end; margin-top: clamp(80px, 13vh, 150px); }
+  :root:root .idf__art { grid-column: 6 / span 5; grid-row: 1; }
+  :root:root .idf__nav { grid-column: 1 / span 3; grid-row: 1; display: grid; grid-template-columns: 1fr; border-top: 0; align-self: end; }
+  :root:root .idf__btn { padding: 14px 0 14px 64px; font-size: 13px; border-top: 1px solid var(--line); }
+  :root:root .idf__btn:last-child { border-bottom: 1px solid var(--line); }
+  :root:root .idf__btn::before { top: 50%; left: 0; right: auto; width: 44px; }
+  :root:root .idf__cap { grid-column: 6 / span 4; grid-row: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idf__btn::before { transition: none; }
+}
+
+/* ---------- Build. Break. Learn. ---------- */
+.kw { --ink: #0a0a0a; --paper: #efede8; position: relative; isolation: isolate; overflow: hidden; margin: 0 0 30px;
+  padding: clamp(44px, 10vw, 150px) clamp(18px, 4vw, 72px); background: var(--paper); color: var(--ink); text-align: left; }
+.kw__words { margin: 0; display: grid; font-family: var(--font-display); font-weight: 400; font-size: 23vw; line-height: 0.8;
+  letter-spacing: -0.065em; text-transform: uppercase; }
+.kw__w { position: relative; z-index: 1; display: block; width: max-content; white-space: nowrap; }
+.kw__w:nth-child(1) { justify-self: start; }
+.kw__w:nth-child(2) { justify-self: end; z-index: 0; margin-block: -0.03em; color: transparent; -webkit-text-stroke: max(1.5px, 0.0055em) var(--ink); }
+.kw__w:nth-child(3) { justify-self: start; margin-left: 15%; }
+/* registration marks in the corners of the field */
+.kw__marks { --k: 18px; position: absolute; inset: 14px; pointer-events: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) left top / var(--k) 1px no-repeat, linear-gradient(var(--ink), var(--ink)) left top / 1px var(--k) no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right top / var(--k) 1px no-repeat, linear-gradient(var(--ink), var(--ink)) right top / 1px var(--k) no-repeat,
+    linear-gradient(var(--ink), var(--ink)) left bottom / var(--k) 1px no-repeat, linear-gradient(var(--ink), var(--ink)) left bottom / 1px var(--k) no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right bottom / var(--k) 1px no-repeat, linear-gradient(var(--ink), var(--ink)) right bottom / 1px var(--k) no-repeat; }
+
+@media (min-width: 1024px) {
+  .kw__words { font-size: min(15.5vw, 290px); }
+  /* on the gallery wall the field runs edge to edge across its top */
+  :root:root #projects .projects-wrap > .kw { margin: calc(-1 * clamp(64px, 11vh, 128px)) calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))) clamp(40px, 7vh, 88px);
+    padding: clamp(84px, 13vh, 160px) max(var(--gutter), env(safe-area-inset-left, 0px)); }
+  .kw__marks { inset: 24px; }
+}

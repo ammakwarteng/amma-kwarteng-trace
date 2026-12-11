@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { about, roadmap } from "../../data/content.js";
+import IdentityFigure from "./IdentityFigure.jsx";
 import "./sections.css";
 
 // the About introduction (all paragraphs, or a range of them): shown beside the portrait at the
@@ -143,5 +144,5 @@ export function AboutSection() {
     mo.observe(sec, { attributes: true, attributeFilter: ["class"] });
     return () => { mo.disconnect(); tl?.kill(); root.querySelectorAll(".road__step").forEach((s) => s.classList.remove("is-lit")); };
   }, []);
-  return <div className="about" ref={ref}><AboutText /><Roadmap /></div>;
+  return <div className="about" ref={ref}><AboutText /><Roadmap /><IdentityFigure /></div>;
 }

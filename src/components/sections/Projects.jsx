@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { projects } from "../../data/content.js";
+import KineticWords from "./KineticWords.jsx";
 import "./sections.css";
 
 const url = (src) => `${import.meta.env.BASE_URL}${src}`;
@@ -80,6 +81,7 @@ export default function Projects() {
 
   return (
     <div className="projects-wrap">
+    <KineticWords />
     <div className="projects" aria-label="Projects" ref={rowRef}>
       {projects.map((p, n) => {
         const isOpen = openCards.has(p.name);

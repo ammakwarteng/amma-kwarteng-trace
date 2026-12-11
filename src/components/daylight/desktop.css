@@ -67,18 +67,18 @@
   padding: clamp(64px, 11vh, 128px) max(var(--gutter), env(safe-area-inset-right, 0px)) clamp(48px, 8vh, 96px) max(var(--gutter), env(safe-area-inset-left, 0px));
   clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.1s; }
 :root:root #projects.is-open .projects-wrap { clip-path: inset(0 0 0 0); }
-:root:root #projects .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0; row-gap: 0;
-  width: auto; overflow: visible; scroll-snap-type: none; align-items: stretch; padding: 0; margin: 0; cursor: auto; }
-:root:root #projects .projects > .project { position: relative; flex: none; width: auto; min-width: 0; max-width: none; margin: 0;
-  padding: clamp(36px, 5vh, 56px) clamp(32px, 4vw, 72px) clamp(56px, 9vh, 104px) 0; border: 0; border-radius: 0; background: none; gap: 14px; }
-:root:root #projects .projects > .project:nth-child(even) { padding-left: clamp(32px, 4vw, 72px); padding-right: 0; }
+:root:root #projects .projects { display: flex; flex-direction: row; gap: 0; align-items: stretch; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; width: auto; padding: 0 0 12px; margin: 0; }
+:root:root #projects .projects > .project { position: relative; flex: 0 0 42%; width: 42%; min-width: 0; max-width: none; margin: 0;
+  padding: clamp(36px, 5vh, 56px) clamp(32px, 3.5vw, 64px) clamp(40px, 6vh, 72px); border: 0; border-radius: 0; background: none; gap: 14px;
+  scroll-snap-align: start; }
+:root:root #projects .projects > .project:first-child { padding-left: 0; }
 :root:root #projects .projects > .project + .project { border-left: 0; }
 /* the dividers: thin and subdued; GSAP draws them in */
 :root:root #projects .project__rule { position: absolute; z-index: 0; background: var(--line); pointer-events: none; }
 :root:root #projects .project__rule--h { top: 0; left: 0; right: 0; height: 1px; transform-origin: left center; }
 :root:root #projects .project__rule--v { top: 0; bottom: 0; left: 0; width: 1px; transform-origin: center top; display: none; }
-:root:root #projects .projects > .project:nth-child(even) > .project__rule--v { display: block; }
-:root:root #projects .projects > .project:nth-child(even) > .project__rule--h { transform-origin: left center; }
+:root:root #projects .projects > .project + .project > .project__rule--v { display: block; }
 /* the exhibit number: large and outlined, in its own space above the picture */
 :root:root #projects .project::before, :root:root #projects .project::after { display: none; }
 :root:root #projects .projects > .project > .project__no { display: block; order: -2; align-self: flex-start; margin: 0 0 18px -0.04em;
@@ -105,12 +105,11 @@
 :root:root #projects .projects > .project:nth-child(4) { --n: 3; }
 :root:root #projects .projects > .project:nth-child(n + 5) { --n: 4; }
 
-/* phones and tablets: one column, horizontal dividers only */
+/* phones and tablets: the same sideways row (swipe), horizontal dividers only */
 @media (max-width: 1023px) {
-  :root:root #projects .projects { grid-template-columns: minmax(0, 1fr); }
-  :root:root #projects .projects > .project,
-  :root:root #projects .projects > .project:nth-child(even) { padding: 32px 0 56px; }
-  :root:root #projects .projects > .project:nth-child(even) > .project__rule--v { display: none; }
+  :root:root #projects .projects > .project { flex-basis: 86%; width: 86%; padding: 32px 22px 40px; }
+  :root:root #projects .projects > .project:first-child { padding-left: 0; }
+  :root:root #projects .projects > .project + .project > .project__rule--v { display: none; }
   :root:root #projects .projects > .project > .project__no { font-size: 64px; margin-bottom: 14px; }
   :root:root #projects .project__name { font-size: 28px; }
 }

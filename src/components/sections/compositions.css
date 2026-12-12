@@ -3,13 +3,12 @@
 
 /* ---------- identity artwork ---------- */
 .idf { margin: 0; display: grid; gap: 22px; width: 100%; text-align: left; }
-.idf__art { order: 0; width: 100%; aspect-ratio: 1; }
+.idf__art { order: 0; width: 100%; aspect-ratio: 340 / 260; }
 .idf__art svg { display: block; width: 100%; height: 100%; overflow: visible; }
 #idf-dots circle { fill: var(--white); opacity: 0.34; }
 .idf__reg { fill: none; stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.idf__s { fill: none; stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.idf__core { fill: var(--white); }
-.idf__r { stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0; }
+/* the curves: 1px lines at any size (--sw is set from the drawing's width) */
+.idf__c { fill: none; stroke: var(--white); stroke-width: calc(var(--sw, 1) * 1px); stroke-linecap: round; }
 
 .idf__nav { order: 1; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
 .idf__btn { position: relative; padding: 14px 0 4px; border: 0; background: none; color: var(--white); font-size: 12px; letter-spacing: 0.16em;

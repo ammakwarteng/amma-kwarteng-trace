@@ -98,8 +98,8 @@ export default function IdentityFigure() {
             </pattern>
           </defs>
           <rect className="idf__dots" x="18" y="18" width="364" height="364" fill="url(#idf-dots)" />
-          {/* registration: corner brackets and centre ticks on each edge */}
-          <path className="idf__reg" d="M4 22V4h18M378 4h18v18M396 378v18h-18M22 396H4v-18M200 0v12M200 388v12M0 200h12M388 200h12" />
+          {/* registration: corner brackets only (the centre ticks were removed at Amma's request) */}
+          <path className="idf__reg" d="M4 22V4h18M378 4h18v18M396 378v18h-18M22 396H4v-18" />
           {Array.from({ length: RAYS }, (_, k) => (
             <line key={k} className="idf__r" x1={C} y1={C} x2={C} y2={C} transform={`rotate(${(k * 360) / RAYS} ${C} ${C})`} />
           ))}

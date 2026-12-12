@@ -144,5 +144,5 @@ export function AboutSection() {
     mo.observe(sec, { attributes: true, attributeFilter: ["class"] });
     return () => { mo.disconnect(); tl?.kill(); root.querySelectorAll(".road__step").forEach((s) => s.classList.remove("is-lit")); };
   }, []);
-  return <div className="about" ref={ref}><AboutText /><Roadmap /><IdentityFigure /></div>;
+  return <div className="about" ref={ref}><AboutText />{/* roadmap hidden for now (Amma's request): <Roadmap /> */}<IdentityFigure /></div>;
 }

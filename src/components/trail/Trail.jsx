@@ -76,20 +76,18 @@ export default function Trail({ sections, start = 1 }) {
       // svg had grown (sections open) it kept the page tall after they closed, leaving a blank
       // stretch below the footer
       const w = wrap.clientWidth, h = wrap.offsetHeight;
-      // The line starts under the hero: below the intro line where it sits under TRACE (phones and
-      // tablets, centred on it), or from the crosshair on TRACE's A on desktop, where the intro
-      // line sits up top.
+      // The line starts under the hero, straight below the crosshair on TRACE's A, just beneath
+      // the intro line (which sits under TRACE).
       const lede = document.querySelector(".dhero__lede")?.getBoundingClientRect();
       const lockR = document.querySelector(".dhero__word .lock")?.getBoundingClientRect();
-      const from = lede && (!lockR || lede.top > lockR.bottom) ? lede : lockR;
-      const startY = from ? from.bottom - box.top + 22 : 0;
-      const mr = from;
-      let x = snap(mr ? mr.left + mr.width / 2 - box.left : w / 2);
+      const below = Math.max(lede?.bottom ?? 0, lockR?.bottom ?? 0);
+      const startY = below ? below - box.top + 28 : 0;
+      let x = snap(lockR ? lockR.left + lockR.width / 2 - box.left : w / 2);
       let y = Math.min(startY, (pts[0]?.y ?? 0) - 40);
       let d = `M ${x} ${y}`;
-      const roundTurns = window.matchMedia("(min-width: 761px)").matches;
+      const maxR = window.matchMedia("(min-width: 761px)").matches ? 40 : 22;
       pts.forEach((p) => {
-        // orthogonal hop: down, across, down, with small chamfered corners.
+        // orthogonal hop: down, across, down, with smooth rounded 90-degree corners.
         // The across line sits between the previous content and this node.
         let midY = p.y - Math.min(64, (p.y - y) * 0.3);
         if (p.prevBottom != null) {
@@ -99,14 +97,10 @@ export default function Trail({ sections, start = 1 }) {
         midY = snap(midY);
         if (Math.abs(p.x - x) < 1) { d += ` L ${p.x} ${p.y}`; x = p.x; y = p.y; return; }   // same column: straight down
         const s = Math.sign(p.x - x || 1);
-        if (roundTurns) {
-          // laptop: wide rounded turns instead of sharp cut corners (Amma's call)
-          const r = Math.max(8, Math.min(56, Math.abs(p.x - x) / 2, midY - y - 2, p.y - midY - 2));
-          d += ` L ${x} ${midY - r} Q ${x} ${midY} ${x + r * s} ${midY} L ${p.x - r * s} ${midY} Q ${p.x} ${midY} ${p.x} ${midY + r} L ${p.x} ${p.y}`;
-        } else {
-          const c = 14 * s;
-          d += ` L ${x} ${midY - 14} L ${x + c} ${midY} L ${p.x - c} ${midY} L ${p.x} ${midY + 14} L ${p.x} ${p.y}`;
-        }
+        const r = Math.max(4, Math.min(maxR, Math.abs(p.x - x) / 2, midY - y - 2, p.y - midY - 2));
+        // quarter-circle arcs: turning from down to across, then from across to down
+        d += ` L ${x} ${midY - r} A ${r} ${r} 0 0 ${s > 0 ? 0 : 1} ${x + r * s} ${midY}`
+          + ` L ${p.x - r * s} ${midY} A ${r} ${r} 0 0 ${s > 0 ? 1 : 0} ${p.x} ${midY + r} L ${p.x} ${p.y}`;
         x = p.x; y = p.y;
       });
       // the line carries on past the last section's heading (and its content, when open), ending

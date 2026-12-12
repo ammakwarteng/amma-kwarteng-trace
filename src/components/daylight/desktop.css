@@ -6,21 +6,19 @@
      the letters fill one by one. One visible instance of every word: no duplicate outline copies.
    - Projects: hung on a white gallery wall, each project an exhibit with a large outlined number. */
 
-.dhero__rule, .dhero__reticle, .project__no { display: none; }
+.dhero__reticle, .project__no { display: none; }
 
 /* ---------- hero: the ruled line under TRACE (every size) ---------- */
 :root:root .dhero__word { position: relative; isolation: isolate; }
-.dhero__rule { display: block; position: relative; height: 1px; background: var(--white); transform-origin: 0 50%; }
-.dhero__rule::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px;
-  background: repeating-linear-gradient(90deg, var(--white) 0 1px, transparent 1px calc(100% / 24)); }
+/* the intro line: beneath TRACE, quiet and in sentence case, on a wider measure */
+:root:root .dhero__lede { font-family: var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--white);
+  font-size: clamp(16px, 1.25vw, 20px); line-height: 1.6; max-width: 46ch; text-wrap: pretty; }
 
-/* phones and tablets: the intro line moves up, TRACE sits under it set to the left with its
-   outline copy, and the ruled line runs the full width beneath */
+/* phones and tablets: TRACE set to the left, the intro line beneath it */
 @media (max-width: 1023px) {
   :root:root .dhero { justify-items: start; text-align: left; }
-  :root:root .dhero__lede { order: -1; margin: 0 0 clamp(40px, 8vh, 80px); max-width: 32ch; text-wrap: pretty; }
   :root:root .dhero__word { margin: 0 0 0 -0.05em; }
-  :root:root .dhero__rule { justify-self: stretch; margin-top: -10px; }
+  :root:root .dhero__lede { order: 0; margin: clamp(24px, 4vh, 36px) 0 0; max-width: 34ch; font-size: 17px; }
 }
 
 @media (min-width: 1024px) {
@@ -30,12 +28,10 @@
     justify-items: stretch; align-content: stretch; text-align: left; gap: 0 clamp(24px, 2.4vw, 44px);
     min-height: 100svh; padding-top: calc(132px + env(safe-area-inset-top, 0px)); padding-bottom: clamp(40px, 8vh, 88px);
   }
-  :root:root .dhero__lede { grid-column: 9 / -1; grid-row: 1; justify-self: start; align-self: start; max-width: 32ch; margin: 0;
-    font-size: clamp(14px, 1.05vw, 17px); line-height: 1.75; text-wrap: pretty; }
+  :root:root .dhero__lede { grid-column: 1 / span 7; grid-row: 4; justify-self: start; align-self: start; margin: clamp(28px, 4.5vh, 48px) 0 0; }
   :root:root .dhero__links { display: none; }
   :root:root .dhero__word { grid-column: 1 / -1; grid-row: 3; justify-self: start; position: relative; isolation: isolate;
     margin: 0 0 0 -0.05em; font-size: min(25vw, 50svh); line-height: 0.8; }
-  .dhero__rule { grid-column: 1 / -1; grid-row: 4; margin-top: clamp(22px, 3.4vh, 36px); }
 
   /* the reticle: a ring with four ticks that follows the pointer; near the A it grows to the
      letter's size and squares up with the crosshair already on it */

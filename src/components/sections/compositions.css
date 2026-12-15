@@ -67,6 +67,10 @@
 .kw__line:nth-child(2) { justify-self: end; }
 .kw__line:nth-child(2) .kw__w { color: transparent; -webkit-text-stroke: max(1.5px, 0.0055em) var(--ink); }
 .kw__line:nth-child(3) { justify-self: start; margin-left: 15%; }
+/* the travelling fill: every word outlined, a solid fill wiped in and out through the letters */
+.kw.is-cycling .kw__w { color: transparent; -webkit-text-stroke: max(1.5px, 0.0055em) var(--ink);
+  background-image: linear-gradient(var(--ink), var(--ink)); background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text; }
 /* registration marks in the corners of the field */
 .kw__marks { --k: 18px; position: absolute; inset: 14px; pointer-events: none;
   background:

@@ -17,7 +17,6 @@ export default function Trail({ sections, start = 1 }) {
   const wrapRef = useRef(null);
   const pathRef = useRef(null);
   const headRef = useRef(null);
-  const introDone = useRef(false);   // the load-in draw plays once, not again on every layout change
   const [geo, setGeo] = useState({ d: "", w: 0, h: 0, nodes: [] });
   const [reached, setReached] = useState(-1);
   // Every section starts closed; the visitor opens what they want to read.
@@ -162,23 +161,6 @@ export default function Trail({ sections, start = 1 }) {
       return lo;
     };
 
-    // As the page loads, the line draws itself from under the hero's links down to About's marker
-    // (once the intro film, if any, has finished). After that, scrolling takes over.
-    const firstLen = lengthAtY(geo.first);
-    let introT = null, introL = reduceMotion() || introDone.current ? firstLen : 0, stopped = false;
-    const INTRO_MS = 1600;
-    const ease = (t) => 1 - Math.pow(1 - t, 3);
-    const tickIntro = (now) => {
-      if (stopped) return;
-      if (/\b(intro-playing|is-loading|hero-entering)\b/.test(document.documentElement.className)) { introT = null; requestAnimationFrame(tickIntro); return; }
-      if (introT === null) introT = now + 250;
-      const k = Math.min(1, Math.max(0, (now - introT) / INTRO_MS));
-      introL = firstLen * ease(k);
-      update();
-      if (k < 1) requestAnimationFrame(tickIntro); else introDone.current = true;
-    };
-    if (!reduceMotion() && !introDone.current) requestAnimationFrame(tickIntro);
-
     // The reading line sits 60% down a STEADY screen height: the small viewport (100svh), which
     // doesn't change when Safari's address bar shrinks or grows while scrolling. Using the live
     // window height made the marker jump each time the bar moved.
@@ -187,6 +169,22 @@ export default function Trail({ sections, start = 1 }) {
     document.body.appendChild(probe);
     let steadyH = probe.offsetHeight || window.innerHeight, lastW = window.innerWidth;
     const remeasure = () => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; steadyH = probe.offsetHeight || window.innerHeight; } };
+
+    // On load the line and its marker are hidden. Scrolling toward About reveals them in step with
+    // the scroll: a ScrollTrigger's progress (0 at the top, 1 when About's marker meets the reading
+    // line) sets how much of the first stretch is drawn, and from About on the reading line leads alone.
+    const firstLen = lengthAtY(geo.first);
+    let reveal = reduceMotion() ? 1 : 0, ready = false;
+    gsap.registerPlugin(ScrollTrigger);
+    const wrapTop = () => wrapRef.current.getBoundingClientRect().top + window.scrollY;
+    const st = reduceMotion() ? null : ScrollTrigger.create({
+      start: 0,
+      // finished when About's marker reaches the reading line, and never in under a third of a screen
+      end: () => Math.max(wrapTop() + geo.first - steadyH * 0.6, steadyH * 0.35),
+      invalidateOnRefresh: true,
+      onUpdate: (self) => { reveal = self.progress; if (ready) onScroll(); },
+    });
+    reveal = st ? st.progress : 1;
 
     // Once the line has reached its end under Contact, it stays there (ball included) until the
     // visitor deliberately scrolls back up; small bounces and Safari's toolbar don't pull it back.
@@ -202,7 +200,13 @@ export default function Trail({ sections, start = 1 }) {
       else if (endY !== null && window.scrollY < endY - 140) endY = null;   // scrolled back up on purpose
       const atEnd = endY !== null;
       const lineY = reduceMotion() || atEnd ? Infinity : steadyH * 0.6 - box.top;
-      const L = lineY === Infinity ? total : Math.max(introL, lengthAtY(lineY));
+      const follow = lineY === Infinity ? total : lengthAtY(lineY);
+      // before About: drawn by length in step with the scroll (so flat runs draw smoothly, not at once);
+      // from About on: the reading line leads
+      // (where the reading line will be when the reveal finishes: About's marker, or further on a
+      // short screen where About already sits above the reading line at load)
+      const target = st ? Math.max(firstLen, lengthAtY(steadyH * 0.6 - (box.top + window.scrollY - st.end))) : firstLen;
+      const L = reveal < 1 ? target * reveal : Math.max(follow, target);
       path.style.strokeDashoffset = `${total - L}`;
       const p = path.getPointAtLength(L);
       if (headRef.current) {
@@ -215,11 +219,12 @@ export default function Trail({ sections, start = 1 }) {
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     const onResize = () => { remeasure(); onScroll(); };   // only a real width change (rotation) moves the line
+    ready = true;
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
-      stopped = true;
+      st?.kill();
       probe.remove();
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);

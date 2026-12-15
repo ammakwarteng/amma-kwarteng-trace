@@ -78,6 +78,11 @@
 /* on the gallery wall the field runs edge to edge across its top */
 :root:root #projects .projects-wrap > .kw { margin: calc(-1 * clamp(64px, 11vh, 128px)) calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))) 40px;
   padding: 72px max(var(--gutter), env(safe-area-inset-left, 0px)); }
+/* below laptop width the corner marks sit on the content edge, inside the scroll circuit, so the
+   circuit line never runs through a corner */
+@media (max-width: 1023px) {
+  :root:root #projects .projects-wrap > .kw .kw__marks { inset: 14px max(var(--gutter), env(safe-area-inset-left, 0px)); }
+}
 @media (min-width: 1024px) {
   .kw__words { font-size: min(15.5vw, 290px); }
   :root:root #projects .projects-wrap > .kw { margin: calc(-1 * clamp(64px, 11vh, 128px)) calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))) clamp(40px, 7vh, 88px);

@@ -81,7 +81,12 @@ export const roadmap = [
               "Building risk prevention into the strategy from the start, with regular access reviews",
               "Automating identity management as access and applications grow"],
             certificate: "2026-12-15" },
-          { name: "Discover Identity Security with SailPoint", status: "in progress", done: [] },
+          { name: "Discover Identity Security with SailPoint", status: "complete",
+            done: ["What identities are: employees, contractors, partners and non-human identities",
+              "The right access to the right apps and data at the right time, and regulations such as GDPR, HIPAA and SOX",
+              "Components of a comprehensive identity security and governance strategy",
+              "SailPoint's SaaS and on-premises solutions"],
+            certificate: "2026-12-16" },
           { name: "Chart a Successful Implementation Journey", status: "not started", done: [] },
           { name: "Manage Your Implementation Projects", status: "not started", done: [] },
           // the path's final exam; mark it complete only once Amma confirms she passed

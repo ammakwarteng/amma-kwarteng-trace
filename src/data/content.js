@@ -93,9 +93,15 @@ export const roadmap = [
               "Choosing a path by business driver: information security, financial or operations",
               "Common milestones (identity foundation, advanced analytics, access insights), path milestones and add-ons"],
             certificate: "2026-12-16" },
-          { name: "Manage Your Implementation Projects", status: "in progress", done: [] },
+          { name: "Manage Your Implementation Projects", status: "complete",
+            done: ["Eight guidelines for successful identity security projects: standardized processes, best practices, stakeholder agreement and integration testing",
+              "Verifying data quality and training operations to monitor data loads",
+              "Communicating organizational change and treating deployment as an ongoing commitment",
+              "Warning signs: complex aggregation logic, over-built certification projects, excess custom code and testing before data is validated"],
+            certificate: "2026-12-16" },
           // the path's final exam; mark it complete only once Amma confirms she passed
-          { name: "SailPoint Identity Security Leader Credential", status: "not started", done: [] },
+          { name: "SailPoint Identity Security Leader Credential", status: "complete",
+            done: ["Passed the Identity Security Leader exam on December 16, 2026"] },
         ] },
       // next after the SailPoint path; add the Credly badge to certifications only once Amma has it
       { name: "PingAM Product Knowledge", provider: "Ping Identity", status: "not started", done: [] },
@@ -150,6 +156,7 @@ export const roadmap = [
 export const certifications = [
   { name: "ISO/IEC 27001:2022 Lead Auditor", code: "ISO 27001", issuer: "Mastermind Assurance", status: "earned", verify: "https://www.credly.com/go/RDRlxTp8Ti5Ct4RHFsSOIg" },
   { name: "Splunk Certified Cybersecurity Defense Analyst", code: "Splunk", issuer: "Splunk", status: "earned" },
+  { name: "SailPoint Identity Security Leader", code: "SailPoint", issuer: "SailPoint", status: "earned", verify: "https://www.credly.com/badges/52cbe300-cad7-47b3-880e-b4d30d5874d5" },
   { name: "Microsoft SC-900", code: "SC-900", issuer: "Microsoft", status: "next" },
   { name: "Microsoft SC-300: Identity and Access Administrator", code: "SC-300", issuer: "Microsoft", status: "next" },
 ];

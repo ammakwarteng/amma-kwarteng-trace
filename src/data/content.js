@@ -156,7 +156,7 @@ export const roadmap = [
 export const certifications = [
   { name: "ISO/IEC 27001:2022 Lead Auditor", code: "ISO 27001", issuer: "Mastermind Assurance", status: "earned", verify: "https://www.credly.com/go/RDRlxTp8Ti5Ct4RHFsSOIg" },
   { name: "Splunk Certified Cybersecurity Defense Analyst", code: "Splunk", issuer: "Splunk", status: "earned" },
-  { name: "SailPoint Identity Security Leader", code: "SailPoint", issuer: "SailPoint", status: "earned", verify: "https://www.credly.com/badges/52cbe300-cad7-47b3-880e-b4d30d5874d5" },
+  { name: "SailPoint Identity Security Leader", code: "SailPoint", issuer: "SailPoint", status: "earned", verify: "https://www.credly.com/badges/52cbe300-cad7-47b3-880e-b4d30d5874d5/public_url" },
   { name: "Microsoft SC-900", code: "SC-900", issuer: "Microsoft", status: "next" },
   { name: "Microsoft SC-300: Identity and Access Administrator", code: "SC-300", issuer: "Microsoft", status: "next" },
 ];

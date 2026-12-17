@@ -238,10 +238,32 @@
 :root .cert { grid-template-rows: auto 1fr auto auto; }
 :root .cert__verify { justify-self: start; margin-left: 7px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
 
-/* Certification cards: black like the page with a thin white outline, no grey fill (Amma's choice).
-   Earned cards keep their corner brackets. */
-:root .certs-wrap .cert { background: var(--black); border: 1px solid var(--line); border-radius: 0; }
-:root .certs-wrap .cert:hover { background: var(--black); border-color: var(--white); }
+/* Certifications: an open horizontal exhibition (Amma's call). No boxes, corner marks or faded
+   edges: each certification is a typographic composition (issuer and status, the name set large,
+   the full qualification, verify) with one fine line beneath it. The strip still drifts and steers. */
+:root .certs-wrap .marquee { padding: 0; -webkit-mask-image: none; mask-image: none; }
+/* the strip starts on the heading's edge and runs on to the screen's right edge, so the next
+   certification comes into view naturally instead of being cut off inside the column */
+:root:root #certifications .trail__panel { margin-right: calc(-1 * max(var(--gutter), env(safe-area-inset-right, 0px))); }
+:root .certs-wrap .marquee__track { gap: clamp(28px, 4vw, 64px); }
+:root .certs-wrap .cert {
+  width: clamp(272px, 34vw, 480px); min-height: 0; padding: 0 0 clamp(20px, 2.4vw, 30px);
+  grid-template-rows: auto auto 1fr auto; gap: 0; align-content: start;
+  background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; transform: none; transition: none;
+}
+:root .certs-wrap .cert:hover { background: none; border-color: var(--line); transform: none; }
+:root .certs-wrap .cert__top { margin: 0 0 clamp(14px, 1.8vw, 24px); font-size: 11px; letter-spacing: 0.12em; color: var(--white); }
+:root .certs-wrap .cert__code { margin: 0 0 clamp(14px, 1.6vw, 20px); align-self: start; white-space: nowrap;
+  font-size: clamp(56px, 6.4vw, 104px); line-height: 0.9; letter-spacing: -0.06em; color: var(--white); }
+:root .certs-wrap .cert__name { margin: 0; max-width: 30ch; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.4; color: var(--white); }
+:root .certs-wrap .cert__verify { margin-top: 18px; }
+/* reduced motion: the strip is scrolled by hand, so each certification snaps into place */
+:root .certs-wrap .marquee.is-static { scroll-snap-type: x mandatory; }
+:root .certs-wrap .marquee.is-static .cert { scroll-snap-align: start; }
+@media (max-width: 600px) {
+  :root .certs-wrap .cert { width: 78vw; }
+  :root .certs-wrap .cert__top { font-size: 10px; letter-spacing: 0.08em; }
+}
 
 /* An opened project card keeps the same height as its neighbours, but its content flows from the top:
    "show less" and the tools follow the details, and any extra room sits at the bottom of the card

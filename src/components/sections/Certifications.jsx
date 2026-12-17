@@ -103,7 +103,7 @@ export default function Certifications() {
   }, []);
 
   const card = (c, key) => (
-    <article key={key} className={`cert is-${c.status} tf ${c.status === "earned" ? "" : "tf-hover"}`}>
+    <article key={key} className={`cert is-${c.status}`}>
       <div className="cert__top idl">
         <span>{c.issuer}{"\u00a0·"}</span>{" "}
         <span className="cert__status st">{LABEL[c.status]}</span>

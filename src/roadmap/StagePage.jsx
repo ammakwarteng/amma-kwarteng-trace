@@ -13,7 +13,31 @@ import LockWord from "../components/daylight/LockWord.jsx";
   with MFA (see /owner), sees a lock bar: Unlock, edit, then Save & Lock. The database enforces
   all of it; the bar is just the way in.
 */
+// When a title wraps onto two lines its box still spans the full column, leaving the corner mark
+// floating far from the words; this narrows the box to the widest line so the mark hugs the title.
+function useHugTitle(ref, key) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.width = "";
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const left = el.getBoundingClientRect().left;
+      const right = Math.max(...[...range.getClientRects()].map((r) => r.right));
+      const pad = parseFloat(getComputedStyle(el).paddingRight) || 0;
+      if (isFinite(right)) el.style.width = `${Math.ceil(right - left + pad) + 1}px`;
+    };
+    fit();
+    document.fonts?.ready?.then(fit);
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  }, [ref, key]);
+}
+
 export default function StagePage({ slug }) {
+  const titleRef = useRef(null);
+  useHugTitle(titleRef, slug);
   const meta = stageBySlug(slug);
   const [data, setData] = useState(null);
   const [owner, setOwner] = useState(false);
@@ -90,7 +114,7 @@ export default function StagePage({ slug }) {
 
       <header className="rm-head">
         <p className="rm-kicker mono">roadmap · {String(i + 1).padStart(2, "0")} / {String(STAGES.length).padStart(2, "0")} · {meta.when}</p>
-        <h1 className="rm-title" style={{ "--long": Math.max(...meta.title.split(" ").map((w) => w.length)) }}><StageTitle text={meta.title} /></h1>
+        <h1 className="rm-title" ref={titleRef} style={{ "--long": Math.max(...meta.title.split(" ").map((w) => w.length)) }}><StageTitle text={meta.title} /></h1>
         <p className="rm-goal">{meta.goal}</p>
         {data && <Progress items={list} />}
       </header>

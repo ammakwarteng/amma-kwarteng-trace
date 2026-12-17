@@ -2,11 +2,12 @@
    crosshair marks, quiet transitions. */
 
 .rm-bar {
+  max-width: 980px; margin: 0 auto;   /* same column as the page below, so the mark and back link line up with it */
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: calc(22px + env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px));
 }
 .rm-bar__home { display: inline-flex; align-items: center; gap: 12px; color: var(--white); text-decoration: none; font-size: 21px; letter-spacing: -0.05em; }
-.rm-bar__home svg { width: 26px; height: 26px; fill: none; stroke: var(--white); stroke-width: 1.4; }
+.rm-bar__home svg { width: 26px; height: 26px; fill: none; stroke: var(--white); stroke-width: 1.4; margin-left: -3px; }   /* the drawing starts 3px inside its box */
 .rm-bar__back { color: var(--white); text-decoration: none; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--white-faint); padding-bottom: 3px; }
 .rm-bar__back:hover, .rm-bar__back:focus-visible { color: var(--white); border-color: var(--white); }
 

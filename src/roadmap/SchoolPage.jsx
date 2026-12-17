@@ -137,7 +137,8 @@ export default function SchoolPage() {
     <main className="rm sch" id="main">
       <header className="rm-head">
         <p className="rm-kicker mono">the classroom</p>
-        <h1 className="rm-title"><LockWord text="Coursework" at={1} /></h1>
+        {/* --long sizes the title to fit the column; COURSEWORK is a wide word, so it counts as 11 letters */}
+        <h1 className="rm-title" style={{ "--long": 11 }}><LockWord text="Coursework" at={1} /></h1>
       </header>
 
       <nav className="sch-path mono" aria-label="Location">

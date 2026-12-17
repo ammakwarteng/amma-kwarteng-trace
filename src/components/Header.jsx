@@ -101,8 +101,6 @@ export default function Header() {
               </li>
             ))}
           </ul>
-          {/* when the site last changed: tucked at the foot of the menu, out of the way */}
-          <p className="menu__updated mono">last updated {__UPDATED__.toLowerCase()}</p>
         </div>
       </div>
     </header>

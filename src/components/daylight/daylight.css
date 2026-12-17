@@ -331,7 +331,7 @@
 }
 
 /* footer: one quiet row under a fine rule, the copyright on the left and back to top on the right;
-   on phones the two stack, centred. "Last updated" lives at the foot of the menu instead. */
+   on phones the two stack, centred. */
 :root .site-footer { display: flex; justify-content: space-between; align-items: baseline; gap: 16px 32px; flex-wrap: wrap;
   border-top: 1px solid var(--white); padding-top: 22px; margin-left: max(var(--gutter), env(safe-area-inset-left, 0px)); margin-right: max(var(--gutter), env(safe-area-inset-right, 0px));
   padding-left: 0; padding-right: 0; text-align: left; }
@@ -340,7 +340,6 @@
   :root .site-footer { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
   :root .site-footer__top { order: -1; }
 }
-:root .menu__updated { margin: 0; font-size: 10.5px; letter-spacing: 0.1em; color: var(--white); }
 
 /* hero entrance (laptops): each letter and word can move on its own */
 .dhero__word .lw__c { display: inline-block; }

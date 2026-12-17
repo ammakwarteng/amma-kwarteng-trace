@@ -345,3 +345,12 @@
 /* hero entrance (laptops): each letter and word can move on its own */
 .dhero__word .lw__c { display: inline-block; }
 .dhero__lede .lw__w { display: inline-block; }
+
+/* ---------- phones: the hero is the TRACE wordmark alone ---------- */
+/* its intro line opens the About text instead (About.jsx), shown only here so it never repeats */
+:root .about__lede { display: none; }
+@media (max-width: 760px) {
+  :root:root:root .dhero__lede { display: none; }
+  :root:root .dhero { padding-bottom: clamp(56px, 12svh, 112px); }
+  :root .about__lede { display: block; }
+}

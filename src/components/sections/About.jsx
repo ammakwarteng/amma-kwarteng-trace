@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { about, roadmap } from "../../data/content.js";
+import { owner } from "../../data/site.js";
 import IdentityFigure from "./IdentityFigure.jsx";
 import "./sections.css";
 
@@ -21,10 +22,16 @@ export function AboutBody() {
   );
 }
 
-export function AboutText({ from = 0, to }) {
+// lede: on phones the hero is TRACE alone, and its intro line opens About instead (CSS shows it
+// only there, so it never appears twice)
+export function AboutText({ from = 0, to, lede = false }) {
   return (
     <div className={`about__text ${from ? "about__text--rest" : ""}`}>
-      {about.slice(from, to).map((p, i) => <p key={i}>{p}</p>)}
+      {about.slice(from, to).map((p, i) => [
+        <p key={i}>{p}</p>,
+        // after the opening line ("I'm Amma ..."), which keeps its display style
+        lede && i === 0 && <p key="lede" className="about__lede">{owner.headline} {owner.subline}</p>,
+      ])}
     </div>
   );
 }
@@ -144,5 +151,5 @@ export function AboutSection() {
     mo.observe(sec, { attributes: true, attributeFilter: ["class"] });
     return () => { mo.disconnect(); tl?.kill(); root.querySelectorAll(".road__step").forEach((s) => s.classList.remove("is-lit")); };
   }, []);
-  return <div className="about" ref={ref}><AboutText />{/* roadmap hidden for now (Amma's request): <Roadmap /> */}<IdentityFigure /></div>;
+  return <div className="about" ref={ref}><AboutText lede />{/* roadmap hidden for now (Amma's request): <Roadmap /> */}<IdentityFigure /></div>;
 }

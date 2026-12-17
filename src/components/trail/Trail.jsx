@@ -6,10 +6,10 @@ import LockWord from "../daylight/LockWord.jsx";
 import "./Trail.css";
 
 /*
-  The sections below the hero, one column on the left. Tracing is typographic: as each section's
-  heading comes into view, its own registration marks (the brackets and ticks of the crosshair on
-  one letter) draw in from wide and faint to sharp and in place, like a lens finding focus.
-  Nothing else moves or is drawn, so opening and closing a section never bends anything.
+  The sections below the hero, set on one grid with equal outer margins. Headings alternate sides
+  (About on the right, Projects on the left, and so on); opened content always reads from the left.
+  One registration crosshair travels from the outlined letter of one heading to the next as you
+  scroll: the alternating headings are its invisible path. No line is drawn.
 */
 
 export default function Trail({ sections, start = 1 }) {
@@ -64,36 +64,90 @@ export default function Trail({ sections, start = 1 }) {
     return () => mm.revert();
   }, []);
 
-  // Each heading's registration marks draw into formation once the heading reaches the part of
-  // the screen you're reading (a little above the middle): the corner brackets close in from wide
-  // and faint, then the crosshair ticks draw in to meet them. GSAP moves the brackets themselves
-  // (a real element, so every browser redraws it, Safari included); the ticks follow with a class.
-  // Played once per heading; under reduced motion the marks simply sit in place.
+  // The travelling crosshair. Each heading's outlined letter is a stop. The crosshair rests on a
+  // stop while that heading is being read, and moves to the next one during the last stretch of
+  // scroll before the next heading reaches the reading line (55% down a steady screen height).
+  // Neighbouring stops: it glides across. Stops far apart (an open section between them): it lets
+  // go of the first and locks onto the next, closing in from wide, rather than flying across the
+  // text. Stops are measured again whenever a section opens, closes or the screen changes size.
+  // Reduced motion: no travelling; each heading keeps its own marks.
+  const markRef = useRef(null);
   useEffect(() => {
-    const wrap = wrapRef.current;
+    const wrap = wrapRef.current, mark = markRef.current;
     gsap.registerPlugin(ScrollTrigger);
     const words = [...wrap.querySelectorAll(".trail__title .lockword")];
     const mm = gsap.matchMedia();
     mm.add({ move: "(prefers-reduced-motion: no-preference)", still: "(prefers-reduced-motion: reduce)" }, ({ conditions: c }) => {
       if (c.still) { words.forEach((w) => w.classList.add("is-in")); return; }
-      words.forEach((w) => {
-        const marks = w.querySelector(".lock > i");
-        w.classList.add("is-traced");
-        gsap.set(marks, { opacity: 0, scale: 1.9 });
-        gsap.timeline({ scrollTrigger: { trigger: w, start: "top 62%", once: true } })
-          .to(marks, { opacity: 1, scale: 1, duration: 1.3, ease: "power3.out" })
-          .call(() => w.classList.add("is-ticked"), null, 0.55);
-      });
-      return () => words.forEach((w) => {
-        w.classList.remove("is-traced", "is-ticked");
-        gsap.set(w.querySelector(".lock > i"), { clearProps: "opacity,transform" });
-      });
+      wrap.classList.add("has-mark");
+      const box = mark.firstElementChild;
+      const probe = document.createElement("div");
+      probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+      document.body.appendChild(probe);
+      let vh = probe.offsetHeight || innerHeight, lastW = innerWidth;
+      // stops are read fresh on every update: headings can still be settling (the hero's entrance,
+      // fonts, a section opening), and reading positions while scrolling costs next to nothing
+      const locks = words.map((w) => w.querySelector(".lock"));
+      const fs = locks.map((l) => getComputedStyle(l).fontSize);
+      let stops = [];
+      const measure = () => {
+        if (innerWidth !== lastW) { lastW = innerWidth; vh = probe.offsetHeight || innerHeight; }
+        locks.forEach((l, k) => { fs[k] = getComputedStyle(l).fontSize; });
+        update();
+      };
+      const read = () => {
+        const t = wrap.getBoundingClientRect();
+        stops = locks.map((l, k) => {
+          const r = l.getBoundingClientRect();
+          return { x: r.left - t.left, y: r.top - t.top, w: r.width, h: r.height, fs: fs[k], mid: r.top + scrollY + r.height / 2 };
+        });
+      };
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const ease = (k) => k * k * (3 - 2 * k);
+      const place = (s, o, sc) => {
+        box.style.width = `${s.w}px`; box.style.height = `${s.h}px`; box.style.fontSize = s.fs;
+        gsap.set(mark, { x: s.x, y: s.y, opacity: o });
+        gsap.set(box, { scale: sc });
+      };
+      const update = () => {
+        read();
+        if (!stops.length) return;
+        const line = scrollY + vh * 0.55, span = vh * 0.45;
+        let i = stops.findIndex((s) => s.mid > line);   // the next stop not yet reached
+        if (i === -1) return place(stops[stops.length - 1], 1, 1);
+        const next = stops[i], prev = stops[i - 1];
+        // it rests on each letter for the first 40% of the way to the next heading, then moves
+        const run = prev ? Math.min(span, (next.mid - prev.mid) * 0.6) : span;
+        const k = Math.min(1, Math.max(0, (line - (next.mid - run)) / run));   // 0..1 over the last stretch
+        if (!prev) return place(next, ease(k), lerp(1.9, 1, ease(k)));   // first lock-on (About)
+        if (next.mid - prev.mid <= vh * 0.9) {
+          const e = ease(k);
+          return place({ x: lerp(prev.x, next.x, e), y: lerp(prev.y, next.y, e), w: lerp(prev.w, next.w, e), h: lerp(prev.h, next.h, e), fs: next.fs }, 1, 1);
+        }
+        if (k < 0.5) return place(prev, 1 - ease(k * 2), 1);
+        const e = ease(k * 2 - 1);
+        place(next, e, lerp(1.9, 1, e));
+      };
+      const st = ScrollTrigger.create({ trigger: wrap, start: "top bottom", end: "bottom top", onUpdate: update, onRefresh: measure });
+      let q = 0;
+      const ro = new ResizeObserver(() => { cancelAnimationFrame(q); q = requestAnimationFrame(measure); });
+      ro.observe(wrap);
+      wrap.querySelectorAll(".trail__sec, .trail__panel-inner").forEach((el) => ro.observe(el));
+      document.fonts?.ready?.then(measure);
+      measure();
+      return () => {
+        st.kill(); ro.disconnect(); cancelAnimationFrame(q); probe.remove();
+        wrap.classList.remove("has-mark");
+        gsap.set([mark, box], { clearProps: "all" });
+      };
     });
     return () => mm.revert();
   }, [sections.length]);
 
   return (
     <div className="trail" ref={wrapRef}>
+      {/* the travelling crosshair: the same brackets and ticks as on each heading's letter */}
+      <span className="trail__mark lockword is-in" ref={markRef} aria-hidden="true"><span className="lock"><i /></span></span>
 
       {sections.map((s, i) => {
         const isOpen = open.has(s.id);
@@ -102,7 +156,7 @@ export default function Trail({ sections, start = 1 }) {
           <section
             key={s.id}
             id={s.id}
-            className={`trail__sec ${isOpen ? "is-open" : ""}`}
+            className={`trail__sec ${(i + start - 1) % 2 ? "" : "is-flip"} ${isOpen ? "is-open" : ""}`}
             aria-labelledby={`${s.id}-title`}
           >
             <div className="trail__head-row">

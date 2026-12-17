@@ -20,6 +20,10 @@
 }
 .trail__sec.is-open { min-height: 72vh; padding-bottom: 56px; }
 .trail__sec.is-right { justify-items: end; text-align: right; }
+/* alternate sides: only the number and the heading move to the right edge; the opened content
+   below keeps reading from the left on the same grid */
+.trail__sec.is-flip .trail__head-row, .trail__sec.is-flip .trail__h { justify-self: end; text-align: right; }
+.trail__sec.is-flip .trail__toggle { flex-direction: row-reverse; }
 
 /* the title is the open / close button */
 .trail__h { margin: 0; }

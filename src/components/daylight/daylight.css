@@ -20,14 +20,11 @@
 .lockword.is-in .lock > i { opacity: 1; transform: none; }
 .lockword.is-in .lock::before, .lockword.is-in .lock::after { opacity: 0.9; }
 @media (prefers-reduced-motion: reduce) { .lock > i, .lock::before, .lock::after { transition: none; } }
-/* section headings: GSAP (Trail.jsx) closes the brackets in; then .is-ticked draws the crosshair
-   ticks in from twice their length to meet them */
-.lockword.is-traced .lock > i { transition: none; }
-.lockword.is-traced .lock::before, .lockword.is-traced .lock::after { opacity: 0; transition: opacity 0.7s ease, transform 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.lockword.is-traced .lock::before { transform: translateX(-50%) scaleY(2); }
-.lockword.is-traced .lock::after { transform: scaleX(2); }
-.lockword.is-traced.is-ticked .lock::before { opacity: 0.9; transform: translateX(-50%) scaleY(1); }
-.lockword.is-traced.is-ticked .lock::after { opacity: 0.9; transform: scaleX(1); }
+/* the travelling crosshair (Trail.jsx): one set of these marks moves from heading to heading, so
+   the headings' own marks stand down while it runs (their outlined letters stay) */
+.trail__mark { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; will-change: transform, opacity; }
+.trail__mark .lock { display: block; padding: 0; }
+.trail.has-mark .trail__title .lock > i, .trail.has-mark .trail__title .lock::before, .trail.has-mark .trail__title .lock::after { display: none; }
 
 /* ---------- hero ---------- */
 .dhero {

@@ -29,6 +29,9 @@ const KINETIC = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DESK = "(min-width: 1024px)";
 gsap.registerPlugin(ScrollTrigger);
 
+// the subline split at its commas, so each phrase stays on one line
+const ledePhrases = owner.subline.split(/(?<=,) /);
+
 export default function HeroDaylight() {
   const heroRef = useRef(null);
   const [kinetic] = useState(KINETIC);
@@ -175,9 +178,22 @@ export default function HeroDaylight() {
       )}
 
       <p className="dhero__lede">
+        {/* headline on its own line, then the subline in phrases that never split ("how I fix / it") */}
         {splitLede
-          ? `${owner.headline} ${owner.subline}`.split(" ").map((w, k) => <span key={k}><span className="lw__w">{w}</span> </span>)
-          : `${owner.headline} ${owner.subline}`}
+          ? <>
+              {owner.headline.split(" ").map((w, k) => <span key={"h" + k}><span className="lw__w">{w}</span> </span>)}
+              <br />
+              {ledePhrases.map((ph, j) => (
+                <span key={"p" + j} className="dhero__phrase">
+                  {ph.split(" ").map((w, k) => <span key={k}><span className="lw__w">{w}</span>{k < ph.split(" ").length - 1 ? " " : ""}</span>)}
+                </span>
+              )).flatMap((el, j) => (j ? [" ", el] : [el]))}
+            </>
+          : <>
+              {owner.headline}
+              <br />
+              {ledePhrases.map((ph, j) => <span key={j} className="dhero__phrase">{ph}</span>).flatMap((el, j) => (j ? [" ", el] : [el]))}
+            </>}
       </p>
       <a className="hero__scroll" href="#about" aria-label="Scroll to the portfolio"><span aria-hidden="true" /></a>
     </section>

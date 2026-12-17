@@ -194,6 +194,7 @@
 
 /* the line under TRACE: even line lengths, no single word left on the last line */
 :root .dhero__lede { text-wrap: balance; }
+:root .dhero__phrase { white-space: nowrap; }
 
 /* One size for every card title and one for every card description (roadmap steps, projects,
    skill groups, communities), so the sections read as one system. Project titles stay larger. */

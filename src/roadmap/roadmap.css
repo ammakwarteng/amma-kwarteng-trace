@@ -334,3 +334,17 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 .ctf__meta { margin: 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
 .ctf__name { margin: 0; font-weight: 400; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; letter-spacing: -0.03em; color: var(--white); }
 .ctf__lesson { margin: 0; max-width: 60ch; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.5; color: var(--white); }
+.ctf__points { margin: 6px 0 0; padding: 0 0 0 1.1em; max-width: 64ch; display: grid; gap: 8px; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.5; color: var(--white); }
+.ctf__gallery { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ctf__gallery button { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: #000; cursor: zoom-in; }
+.ctf__gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.ctf__gallery button:hover, .ctf__gallery button:focus-visible { border-color: var(--white); }
+.ctf-shot { max-width: min(1100px, 94vw); width: 100%; padding: 0; border: 1px solid var(--line); background: #000; color: var(--white); }
+.ctf-shot::backdrop { background: rgba(0, 0, 0, 0.85); }
+.ctf-shot__figure { margin: 0; display: grid; }
+.ctf-shot__figure img { display: block; width: 100%; height: auto; max-height: 76vh; object-fit: contain; background: #000; }
+.ctf-shot__figure figcaption { display: flex; gap: 12px; align-items: baseline; padding: 14px 16px 4px; font-size: 15px; color: var(--white); }
+.ctf-shot__figure figcaption .mono { font-size: 11px; text-transform: uppercase; color: var(--white); }
+.ctf-shot__nav { display: flex; gap: 8px; justify-content: flex-end; padding: 8px 16px 14px; }
+.ctf-shot__nav button { padding: 7px 12px; border: 1px solid var(--line); background: transparent; color: var(--white); font-size: 12px; text-transform: uppercase; cursor: pointer; }
+.ctf-shot__nav button:hover { border-color: var(--white); }

@@ -18,11 +18,11 @@ const PIN_KEY = "trace-pinned-doodle";
 const LEAVE_TRACE = false;
 
 /*
-  Entrance on laptops and phones (reduced motion shows the hero as it is): once the opening screen
-  lifts, the TRACE letters rise in one by one as outlines and fill to solid, the registration
-  brackets turn and close onto the A, the crosshair locks, the line under TRACE comes in word by
-  word. When it settles the hero is exactly as before, and the circuit line
-  starts drawing from under the hero.
+  Entrance (every size; reduced motion shows the hero as it is): once the opening screen lifts,
+  the letters wipe in through directional masks that close on the A (T and R from the left, C and
+  E from the right, the A rising from below), then the registration marks draw themselves onto
+  the A as fine strokes, sized from the same measurements as the CSS marks. In the last frame the
+  drawn strokes hand over to the real marks, so the hero settles exactly as it always looks.
 */
 const KINETIC = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the reticle that follows the pointer is for large screens only
@@ -31,6 +31,46 @@ gsap.registerPlugin(ScrollTrigger);
 
 // the subline split at its commas, so each phrase stays on one line
 const ledePhrases = owner.subline.split(/(?<=,) /);
+
+const SVGNS = "http://www.w3.org/2000/svg";
+// the marks on the A, drawn as SVG strokes over it: geometry mirrors .lock in daylight.css
+function drawMarks(word, lock) {
+  const fs = parseFloat(getComputedStyle(lock).fontSize);
+  const w0 = word.getBoundingClientRect(), r = lock.getBoundingClientRect();
+  const x = r.left - w0.left, y = r.top - w0.top, w = r.width, h = r.height;
+  const b = Math.max(1, 0.012 * fs), arm = 0.15 * fs, ins = 0.1 * fs, hb = b / 2;
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("class", "dhero__draw");
+  svg.setAttribute("aria-hidden", "true");
+  Object.assign(svg.style, { position: "absolute", left: "0", top: "0", width: w0.width + "px", height: w0.height + "px", overflow: "visible", pointerEvents: "none" });
+  const line = (x1, y1, x2, y2, o = 1) => {
+    const p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", `M${x1} ${y1}L${x2} ${y2}`);
+    p.setAttribute("pathLength", "1");
+    Object.assign(p.style, { fill: "none", stroke: "#fff", strokeWidth: b + "px", strokeLinecap: "square", opacity: o, strokeDasharray: "1", strokeDashoffset: "1" });
+    svg.appendChild(p); return p;
+  };
+  // corner brackets: each arm drawn outward from its corner
+  const L = x - ins + hb, R = x + w + ins - hb, T = y - ins + hb, B = y + h + ins - hb;
+  const brackets = [];
+  for (const [cx, cy, sx, sy] of [[L, T, 1, 1], [R, T, -1, 1], [L, B, 1, -1], [R, B, -1, -1]]) {
+    const g = document.createElementNS(SVGNS, "g");
+    g.dataset.sx = sx; g.dataset.sy = sy;
+    svg.appendChild(g);
+    g.appendChild(line(cx, cy, cx + sx * (arm - hb), cy));
+    g.appendChild(line(cx, cy, cx, cy + sy * (arm - hb)));
+    brackets.push(g);
+  }
+  // the crosshair ticks: drawn from the outside in, toward the letter
+  const vx = x + w / 2, vt = y - 0.06 * fs, vb = y + h + 0.06 * fs, vt16 = (vb - vt) * 0.16;
+  const hy = y + h * 0.52 + hb, hl = x - 0.08 * fs, hr = x + w + 0.08 * fs, ht16 = (hr - hl) * 0.16;
+  const ticks = [
+    line(vx, vt, vx, vt + vt16, 0.9), line(vx, vb, vx, vb - vt16, 0.9),
+    line(hl, hy, hl + ht16, hy, 0.9), line(hr, hy, hr - ht16, hy, 0.9),
+  ];
+  word.appendChild(svg);
+  return { svg, brackets, ticks, nudge: 0.1 * fs };
+}
 
 export default function HeroDaylight() {
   const heroRef = useRef(null);
@@ -44,30 +84,40 @@ export default function HeroDaylight() {
     if (!kinetic) { word.classList.add("is-in"); return; }
     const html = document.documentElement;
     html.classList.add("hero-entering");
-    const letters = hero.querySelectorAll(".dhero__word .lw__c");
+    const h1 = hero.querySelector(".dhero__word");
+    const letters = [...hero.querySelectorAll(".dhero__word .lw__c")];
     const lock = hero.querySelector(".dhero__word .lock");
-    const marks = lock.querySelector("i");
-    const words = splitLede ? hero.querySelectorAll(".dhero__lede .lw__w") : [hero.querySelector(".dhero__lede")];
-    gsap.set(letters, { clipPath: "inset(100% 0% 0% 0%)", yPercent: 18, color: "rgba(255,255,255,0)", webkitTextStroke: "1.5px #fff" });
-    gsap.set(lock, { opacity: 0 });
-    gsap.set(marks, { transition: "none", opacity: 0, scale: 2.1, rotation: 45 });
-    gsap.set(words, { clipPath: "inset(0% 0% 100% 0%)", yPercent: 60 });
-    let tl = null;
+    // masks open toward the A: the outer letters first, the A last
+    const left = letters.filter((el) => +el.style.getPropertyValue("--i") < 2);
+    const right = letters.filter((el) => +el.style.getPropertyValue("--i") > 2);
+    const OPEN = "inset(-25% -25% -25% -25%)";
+    gsap.set(left, { clipPath: "inset(-25% 100% -25% -25%)", xPercent: -14 });
+    gsap.set(right, { clipPath: "inset(-25% -25% -25% 100%)", xPercent: 14 });
+    gsap.set(lock, { clipPath: "inset(100% -25% -25% -25%)", yPercent: 16 });
+    let tl = null, draw = null;
     const play = () => {
       if (tl) return;
+      h1.style.position = "relative";
+      // measure the marks where the A will rest, not where it starts
+      gsap.set(lock, { yPercent: 0 });
+      draw = drawMarks(h1, lock);
+      gsap.set(lock, { yPercent: 16 });
+      gsap.set(draw.brackets, { x: (i, el) => -el.dataset.sx * draw.nudge, y: (i, el) => -el.dataset.sy * draw.nudge });
       tl = gsap.timeline({ defaults: { ease: "power3.out" }, onComplete: done });
-      // the letters rise together, so the word stays level; only the reveal runs letter by letter
-      tl.to(letters, { yPercent: 0, duration: 0.8 }, 0)
-        .to(letters, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, stagger: 0.08 }, 0)
-        .to(lock, { opacity: 1, duration: 0.5 }, 0.16)
-        .to(letters, { color: "rgba(255,255,255,1)", duration: 0.5, stagger: 0.08, ease: "power1.inOut" }, 0.55)
-        .set(letters, { webkitTextStroke: "0px #fff" }, ">")
-        .to(marks, { opacity: 1, scale: 1, rotation: 0, duration: 0.9, ease: "expo.out" }, 0.75)
-        .call(() => word.classList.add("is-in"), null, 1.1)
-        .to(words, { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: 0.6, stagger: 0.025 }, 0.9);
+      const outer = (el) => [0, 4].includes(+el.style.getPropertyValue("--i"));
+      tl.to(letters.filter(outer), { clipPath: OPEN, xPercent: 0, duration: 0.62 }, 0)
+        .to(letters.filter((el) => !outer(el)), { clipPath: OPEN, xPercent: 0, duration: 0.62 }, 0.07)
+        .to(lock, { clipPath: OPEN, yPercent: 0, duration: 0.62 }, 0.14)
+        .to(draw.ticks.map((p) => p), { strokeDashoffset: 0, duration: 0.38, ease: "power2.inOut", stagger: 0.03 }, 0.42)
+        .to(draw.brackets.flatMap((g) => [...g.children]), { strokeDashoffset: 0, duration: 0.4, ease: "power2.out" }, 0.5)
+        .to(draw.brackets, { x: 0, y: 0, duration: 0.45, ease: "power3.out" }, 0.5);
     };
     function done() {
-      gsap.set([...letters, lock, marks, ...words].filter(Boolean), { clearProps: "all" });
+      // hand over to the real marks in the same frame the drawn ones leave
+      word.classList.add("is-in");
+      draw?.svg.remove(); draw = null;
+      h1.style.position = "";
+      gsap.set([...letters, lock], { clearProps: "clipPath,transform" });
       html.classList.remove("hero-entering");
       dispatchEvent(new Event("trace:hero-done"));
     }
@@ -77,9 +127,8 @@ export default function HeroDaylight() {
       removeEventListener("trace:intro-done", play);
       tl?.kill();
       done();
-      word.classList.add("is-in");
     };
-  }, [kinetic, splitLede]);
+  }, [kinetic]);
 
   // A reticle follows the pointer (mouse, large screens) and locks onto the A when it comes close;
   // scrolling away lifts the intro line off.

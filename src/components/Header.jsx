@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { navItems, owner } from "../data/site.js";
+import gsap from "gsap";
+import { navItems, owner, links } from "../data/site.js";
 import "./Header.css";
 
 // Small reticle mark used as the logo.
@@ -34,11 +35,21 @@ export default function Header() {
       }
     };
     document.addEventListener("keydown", onKey);
-    panelRef.current?.querySelector("a")?.focus();
+    const panel = panelRef.current;
+    panel?.querySelector("a")?.focus({ preventScroll: true });
     document.body.style.overflow = "hidden";
+    // the links rise in through their own line masks, one after another; then the socials
+    let tl = null;
+    if (panel && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      tl = gsap.timeline({ defaults: { ease: "power3.out" } })
+        .fromTo(panel, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, 0)
+        .fromTo(panel.querySelectorAll(".menu__line"), { yPercent: 105 }, { yPercent: 0, duration: 0.55, stagger: 0.045 }, 0.04)
+        .fromTo(panel.querySelectorAll(".menu__foot > *"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05 }, 0.3);
+    }
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      if (tl) { tl.kill(); gsap.set([panel, ...panel.querySelectorAll(".menu__line, .menu__foot > *")], { clearProps: "opacity,transform" }); }
     };
   }, [open]);
 
@@ -63,24 +74,29 @@ export default function Header() {
         <span aria-hidden="true" />
       </button>
 
-      {/* sections menu: a full-screen sheet on phones, a side panel on laptops */}
-      <div className="menu-scrim" hidden={!open} onClick={() => setOpen(false)} aria-hidden="true" />
+      {/* the menu: a full-screen black page of oversized links, with the socials beneath */}
       <div id="site-menu" ref={panelRef} className="menu" hidden={!open}>
-        <p className="menu__label mono" aria-hidden="true">sections · {String(menuItems.length).padStart(2, "0")}</p>
         <nav aria-label="Main">
-          <ol>
-            {menuItems.map((item, i) => (
+          <ul className="menu__links">
+            {menuItems.map((item) => (
               <li key={item.href}>
-                <a href={item.href} onClick={() => setOpen(false)}>
-                  <span className="menu__no mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                  {item.label}
-                </a>
+                <a href={item.href} onClick={() => setOpen(false)}><span className="menu__line">{item.label}</span></a>
               </li>
             ))}
-          </ol>
+          </ul>
         </nav>
-        {/* when the site last changed: tucked at the foot of the menu, out of the way */}
-        <p className="menu__updated mono">last updated {__UPDATED__.toLowerCase()}</p>
+        <div className="menu__foot">
+          <div className="menu__socials">
+            <p className="menu__label mono">socials</p>
+            <ul>
+              {links.map((l) => (
+                <li key={l.url}><a className="mono" href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></li>
+              ))}
+            </ul>
+          </div>
+          {/* when the site last changed: tucked at the foot of the menu, out of the way */}
+          <p className="menu__updated mono">last updated {__UPDATED__.toLowerCase()}</p>
+        </div>
       </div>
     </header>
   );

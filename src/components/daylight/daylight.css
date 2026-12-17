@@ -340,7 +340,7 @@
   :root .site-footer { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
   :root .site-footer__top { order: -1; }
 }
-:root .menu__updated { margin: auto 0 0; padding-top: 24px; font-size: 10.5px; letter-spacing: 0.1em; color: var(--white); }
+:root .menu__updated { margin: 0; font-size: 10.5px; letter-spacing: 0.1em; color: var(--white); }
 
 /* hero entrance (laptops): each letter and word can move on its own */
 .dhero__word .lw__c { display: inline-block; }
@@ -354,7 +354,7 @@
 /* phones */
 @media (max-width: 760px) {
   /* a little closer under the menu, and about a third less room down to About */
-  :root:root .dhero { padding-top: calc(clamp(116px, 20svh, 144px) + env(safe-area-inset-top, 0px)); padding-bottom: clamp(30px, 6.8svh, 56px); }
+  :root:root .dhero { padding-top: calc(clamp(126px, 21.5svh, 156px) + env(safe-area-inset-top, 0px)); padding-bottom: clamp(24px, 4.6svh, 40px); }
   /* collapsed headings sit about 30% closer together (open sections keep their full room below) */
   :root:root .trail__sec { padding-top: clamp(16px, 3svh, 24px); padding-bottom: clamp(8px, 1.8svh, 14px); }
   :root:root .trail__sec.is-open { padding-bottom: 40px; }
@@ -365,7 +365,7 @@
    take only their own room instead of a share of the screen. */
 @media (min-width: 761px) {
   :root:root:root .dhero { min-height: 0; align-content: start; grid-template-rows: auto auto auto auto;
-    row-gap: 0; padding-top: calc(clamp(140px, min(22svh, 24vw), 260px) + env(safe-area-inset-top, 0px)); padding-bottom: clamp(24px, 4svh, 48px); }
+    row-gap: 0; padding-top: calc(clamp(140px, min(22.5svh, 24.5vw), 264px) + env(safe-area-inset-top, 0px)); padding-bottom: clamp(16px, 3svh, 40px); }
   :root:root:root .dhero__word { margin-bottom: 0; }
   :root:root .trail { padding-top: 0; margin-top: 0; }
   :root:root .trail__sec { min-height: 0; padding-top: clamp(24px, min(6.6svh, 7vw), 80px); padding-bottom: clamp(12px, min(4svh, 4.2vw), 48px); }
@@ -374,3 +374,7 @@
 }
 /* tablets: TRACE at the same share of the width as on laptops */
 @media (min-width: 761px) and (max-width: 1023px) { :root:root:root .dhero__word { font-size: min(25vw, 40svh); } }
+
+/* hero: the marks on the A are drawn in by the entrance (HeroDaylight.jsx), then handed to these
+   in one frame, so they appear at once with no transition of their own */
+.dhero__word .lock > i, .dhero__word .lock::before, .dhero__word .lock::after { transition: none; }

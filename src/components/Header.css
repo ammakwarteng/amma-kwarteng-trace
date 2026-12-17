@@ -77,53 +77,40 @@
 .header__toggle[aria-expanded="true"] span:first-child { transform: translateY(4.5px) rotate(45deg); }
 .header__toggle[aria-expanded="true"] span:last-child { transform: translateY(-4.5px) rotate(-45deg); }
 
+/* the menu: a full-screen black editorial page. The mark (upper left) and the close button
+   (upper right) stay above it; the links are oversized and left-aligned, the socials beneath. */
 .menu {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--blue);
-  padding: calc(120px + env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px));
+  background: var(--black);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(clamp(100px, 14vh, 150px) + env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px));
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
 }
-.menu > .status { margin-top: auto; }
 .menu[hidden] { display: none; }
-.menu ol { list-style: none; margin: 0; padding: 0; }
-.menu__label { margin: 0 0 18px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--white-faint); }
-.menu__no { display: inline-block; width: 2.6em; font-size: 12px; letter-spacing: 0.08em; color: var(--white-faint); vertical-align: middle; }
-.menu-scrim { position: fixed; inset: 0; z-index: -2; background: rgba(0, 0, 0, 0.55); }
-.menu-scrim[hidden] { display: none; }
-.menu a:hover, .menu a:focus-visible { opacity: 0.7; }
-.menu a {
+.menu ul { list-style: none; margin: 0; padding: 0; }
+.menu__links li { overflow: hidden; }
+.menu__links a {
   display: block;
-  padding: 4px 0;
-  font-size: clamp(44px, 13vw, 72px);
+  font-size: clamp(40px, min(12vw, 7.2vh), 112px);
   font-weight: 400;
-  letter-spacing: -0.06em;
-  line-height: 1.05;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  padding: 0.04em 0 0.06em;
   text-decoration: none;
+  color: var(--white);
 }
-
-/* laptops and up: the menu is a panel that slides in from the right */
-@media (min-width: 761px) {
-  .menu {
-    left: auto;
-    width: min(440px, 100vw);
-    justify-content: flex-start;
-    gap: 40px;
-    padding-top: calc(130px + env(safe-area-inset-top, 0px));
-    padding-left: 44px;
-    border-left: 1px solid var(--line);
-    animation: menu-in 0.35s var(--ease);
-  }
-  .menu a { font-size: 44px; }
-}
-@media (min-width: 1101px) {
-  .menu > .status { display: none; }   /* the header already shows it */
-}
-@keyframes menu-in { from { transform: translateX(40px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
+.menu__line { display: inline-block; transition: transform 0.25s var(--ease); }
+.menu__links a:hover .menu__line, .menu__links a:focus-visible .menu__line { transform: translateX(0.12em); }
+.menu__foot { margin-top: auto; padding-top: clamp(32px, 6vh, 64px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 40px; }
+.menu__label { margin: 0 0 12px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--white); }
+.menu__socials ul { display: flex; gap: 28px; }
+.menu__socials a { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.menu__socials a:hover, .menu__socials a:focus-visible { border-bottom-color: var(--white); }
+@media (prefers-reduced-motion: reduce) { .menu__line { transition: none; } }
 
 @media (max-width: 1100px) {
   .header { grid-template-columns: 1fr auto; padding-top: calc(28px + env(safe-area-inset-top, 0px)); }

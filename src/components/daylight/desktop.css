@@ -70,7 +70,7 @@
 :root:root #projects .projects > .project:first-child { padding-left: 0; }
 :root:root #projects .projects > .project + .project { border-left: 0; }
 /* the dividers: thin and subdued; GSAP draws them in */
-:root:root #projects .project__rule { position: absolute; z-index: 0; background: var(--line); pointer-events: none; }
+:root:root #projects .project__rule { position: absolute; z-index: 0; background: rgba(255, 255, 255, 0.45); pointer-events: none; }
 :root:root #projects .project__rule--h { top: 0; left: 0; right: 0; height: 1px; transform-origin: left center; }
 :root:root #projects .project__rule--v { top: 0; bottom: 0; left: 0; width: 1px; transform-origin: center top; display: none; }
 :root:root #projects .projects > .project + .project > .project__rule--v { display: block; }
@@ -100,11 +100,10 @@
 :root:root #projects .projects > .project:nth-child(4) { --n: 3; }
 :root:root #projects .projects > .project:nth-child(n + 5) { --n: 4; }
 
-/* phones and tablets: the same sideways row (swipe), horizontal dividers only */
+/* phones and tablets: the same sideways row (swipe), with the same fine dividers */
 @media (max-width: 1023px) {
   :root:root #projects .projects > .project { flex-basis: 86%; width: 86%; padding: 32px 22px 40px; }
   :root:root #projects .projects > .project:first-child { padding-left: 0; }
-  :root:root #projects .projects > .project + .project > .project__rule--v { display: none; }
   :root:root #projects .projects > .project > .project__no { font-size: 64px; margin-bottom: 14px; }
   :root:root #projects .project__name { font-size: 28px; }
 }

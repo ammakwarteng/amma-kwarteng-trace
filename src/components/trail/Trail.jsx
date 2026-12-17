@@ -64,8 +64,10 @@ export default function Trail({ sections, start = 1 }) {
     return () => mm.revert();
   }, []);
 
-  // Each heading's registration marks draw into formation as the heading enters the screen:
-  // the corner brackets close in from wide, then the ticks of the crosshair draw in to meet them.
+  // Each heading's registration marks draw into formation once the heading reaches the part of
+  // the screen you're reading (a little above the middle): the corner brackets close in from wide
+  // and faint, then the crosshair ticks draw in to meet them. GSAP moves the brackets themselves
+  // (a real element, so every browser redraws it, Safari included); the ticks follow with a class.
   // Played once per heading; under reduced motion the marks simply sit in place.
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -75,13 +77,17 @@ export default function Trail({ sections, start = 1 }) {
     mm.add({ move: "(prefers-reduced-motion: no-preference)", still: "(prefers-reduced-motion: reduce)" }, ({ conditions: c }) => {
       if (c.still) { words.forEach((w) => w.classList.add("is-in")); return; }
       words.forEach((w) => {
+        const marks = w.querySelector(".lock > i");
         w.classList.add("is-traced");
-        gsap.set(w, { "--lk-o": 0, "--lk-s": 1.7, "--lk-t": 0 });
-        gsap.timeline({ scrollTrigger: { trigger: w, start: "top 88%", once: true } })
-          .to(w, { "--lk-o": 1, "--lk-s": 1, duration: 0.9, ease: "power3.out" })
-          .to(w, { "--lk-t": 1, duration: 0.6, ease: "power2.out" }, 0.35);
+        gsap.set(marks, { opacity: 0, scale: 1.9 });
+        gsap.timeline({ scrollTrigger: { trigger: w, start: "top 62%", once: true } })
+          .to(marks, { opacity: 1, scale: 1, duration: 1.3, ease: "power3.out" })
+          .call(() => w.classList.add("is-ticked"), null, 0.55);
       });
-      return () => words.forEach((w) => { w.classList.remove("is-traced"); gsap.set(w, { clearProps: "--lk-o,--lk-s,--lk-t" }); });
+      return () => words.forEach((w) => {
+        w.classList.remove("is-traced", "is-ticked");
+        gsap.set(w.querySelector(".lock > i"), { clearProps: "opacity,transform" });
+      });
     });
     return () => mm.revert();
   }, [sections.length]);

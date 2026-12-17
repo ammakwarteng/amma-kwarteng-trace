@@ -109,40 +109,47 @@ export default function Trail({ sections, start = 1 }) {
         });
       };
       const D = 0.3, EASE = "power2.out";
-      const go = {
-        x: gsap.quickTo(mark, "x", { duration: D, ease: EASE }),
-        y: gsap.quickTo(mark, "y", { duration: D, ease: EASE }),
-        w: gsap.quickTo(box, "width", { duration: D, ease: EASE }),
-        h: gsap.quickTo(box, "height", { duration: D, ease: EASE }),
+      // one tween per move; a new target replaces it (overwrite), so nothing ever queues
+      const moveTo = (s) => {
+        gsap.to(mark, { x: s.x, y: s.y, duration: D, ease: EASE, overwrite: "auto" });
+        gsap.to(box, { width: s.w, height: s.h, duration: D, ease: EASE, overwrite: "auto" });
       };
       let at = -1, moving = false, done = 0, reveal = null;
       const snap = (s) => {   // exactly on the letter, no tween
-        ["x", "y", "w", "h"].forEach((k) => go[k].tween.pause());
+        gsap.killTweensOf(mark, "x,y"); gsap.killTweensOf(box, "width,height");
         gsap.set(mark, { x: s.x, y: s.y }); gsap.set(box, { width: s.w, height: s.h });
       };
       // landing: the heading's own marks take over in the same frame the travelling set hides, so
       // the two never show doubled; once kept, a heading's marks stay
       const keep = (k) => words[k].classList.add("is-in", "is-kept");
       const land = () => {
-        moving = false; clearTimeout(done); reveal = null;
+        moving = false; clearTimeout(done); reveal = null; aim = null;
         if (at === -1) return;
-        snap(stops[at]); keep(at);
+        read(); snap(stops[at]); keep(at);
         gsap.killTweensOf(mark, "opacity"); gsap.set(mark, { opacity: 0 });
       };
-      const near = () => {   // within half a pixel of the target letter
+      const near = () => {   // within a pixel of the target letter: the hand-off happens here, before the two could overlap
         const s = stops[at];
-        return s && Math.abs(gsap.getProperty(mark, "x") - s.x) < 0.5 && Math.abs(gsap.getProperty(mark, "y") - s.y) < 0.5
-          && Math.abs(gsap.getProperty(box, "width") - s.w) < 0.5 && Math.abs(gsap.getProperty(box, "height") - s.h) < 0.5;
+        return s && Math.abs(gsap.getProperty(mark, "x") - s.x) <= 1 && Math.abs(gsap.getProperty(mark, "y") - s.y) <= 1
+          && Math.abs(gsap.getProperty(box, "width") - s.w) <= 1 && Math.abs(gsap.getProperty(box, "height") - s.h) <= 1;
       };
+      let aim = null;
+      const same = (a, b) => a && b && Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1 && Math.abs(a.w - b.w) <= 1 && Math.abs(a.h - b.h) <= 1;   // edge rounding can wobble a size by a device pixel
       const tick = () => {
         if (!moving) return;
+        // a section opening or closing moves the headings below it while the crosshair travels:
+        // keep aiming at where the letter is now, not where it was when the move began
+        read();
+        const s = stops[at];
+        if (s && aim && !same(s, aim)) { aim = s; moveTo(s); }
         if (near()) { reveal = null; return land(); }
         if (reveal && (Math.abs(gsap.getProperty(mark, "x") - reveal.x) >= 0.5 || Math.abs(gsap.getProperty(mark, "y") - reveal.y) >= 0.5)) { reveal = null; gsap.set(mark, { opacity: 1 }); }
       };
       gsap.ticker.add(tick);
       const slide = (s) => {
-        moving = true; clearTimeout(done); done = setTimeout(land, D * 1000 + 60);
-        go.x(s.x); go.y(s.y); go.w(s.w); go.h(s.h);
+        if (moving && same(s, aim)) return;   // already heading there: let the move run
+        moving = true; clearTimeout(done); done = setTimeout(land, D * 1000 + 80);
+        aim = s; moveTo(s);
       };
       const update = () => {
         read();

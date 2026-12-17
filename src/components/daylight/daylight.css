@@ -346,15 +346,31 @@
 .dhero__word .lw__c { display: inline-block; }
 .dhero__lede .lw__w { display: inline-block; }
 
-/* ---------- phones: the hero is the TRACE wordmark alone ---------- */
-/* its intro line opens the About text instead (About.jsx), shown only here so it never repeats */
-:root .about__lede { display: none; }
+/* ---------- the hero is the TRACE wordmark alone (every size) ---------- */
+/* its intro line opens the About text instead (About.jsx, after "I'm Amma ..."), so it never repeats */
+:root:root:root .dhero__lede { display: none; }
+:root .about__lede { display: block; }
+
+/* phones */
 @media (max-width: 760px) {
-  :root:root:root .dhero__lede { display: none; }
   /* a little closer under the menu, and about a third less room down to About */
   :root:root .dhero { padding-top: calc(clamp(116px, 20svh, 144px) + env(safe-area-inset-top, 0px)); padding-bottom: clamp(30px, 6.8svh, 56px); }
   /* collapsed headings sit about 30% closer together (open sections keep their full room below) */
   :root:root .trail__sec { padding-top: clamp(16px, 3svh, 24px); padding-bottom: clamp(8px, 1.8svh, 14px); }
   :root:root .trail__sec.is-open { padding-bottom: 40px; }
-  :root .about__lede { display: block; }
 }
+
+/* tablets and laptops: the same rhythm at their own scale. TRACE keeps its size for each screen;
+   the hero is only as tall as the wordmark needs (no full-screen height), and closed sections
+   take only their own room instead of a share of the screen. */
+@media (min-width: 761px) {
+  :root:root:root .dhero { min-height: 0; align-content: start; grid-template-rows: auto auto auto auto;
+    row-gap: 0; padding-top: calc(clamp(140px, min(22svh, 24vw), 260px) + env(safe-area-inset-top, 0px)); padding-bottom: clamp(24px, 4svh, 48px); }
+  :root:root:root .dhero__word { margin-bottom: 0; }
+  :root:root .trail { padding-top: 0; margin-top: 0; }
+  :root:root .trail__sec { min-height: 0; padding-top: clamp(24px, min(6.6svh, 7vw), 80px); padding-bottom: clamp(12px, min(4svh, 4.2vw), 48px); }
+  /* open sections keep their full room */
+  :root:root .trail__sec.is-open { min-height: 72vh; padding-bottom: 56px; }
+}
+/* tablets: TRACE at the same share of the width as on laptops */
+@media (min-width: 761px) and (max-width: 1023px) { :root:root:root .dhero__word { font-size: min(25vw, 40svh); } }

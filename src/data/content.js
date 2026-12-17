@@ -159,6 +159,7 @@ export const certifications = [
   { name: "SailPoint Identity Security Leader", code: "SailPoint", issuer: "SailPoint", status: "earned", verify: "https://www.credly.com/badges/52cbe300-cad7-47b3-880e-b4d30d5874d5/public_url" },
   { name: "Microsoft SC-900", code: "SC-900", issuer: "Microsoft", status: "next" },
   { name: "Microsoft SC-300: Identity and Access Administrator", code: "SC-300", issuer: "Microsoft", status: "next" },
+  { name: "CompTIA SecOT+: Operational Technology Security", code: "SecOT+", issuer: "CompTIA", status: "next" },
 ];
 
 // Projects, newest first. Add a new object at the top of the list for each

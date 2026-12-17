@@ -67,7 +67,7 @@ export default function Trail({ sections, start = 1 }) {
   // The travelling crosshair. Each heading's outlined letter is a stop. The crosshair rests on a
   // stop while that heading is being read, and moves to the next one during the last stretch of
   // scroll before the next heading reaches the reading line (55% down a steady screen height).
-  // Neighbouring stops: it glides across. Stops far apart (an open section between them): it lets
+  // Neighbouring closed headings: it glides across. After an open section (or a long gap): it lets
   // go of the first and locks onto the next, closing in from wide, rather than flying across the
   // text. Stops are measured again whenever a section opens, closes or the screen changes size.
   // Reduced motion: no travelling; each heading keeps its own marks.
@@ -99,7 +99,8 @@ export default function Trail({ sections, start = 1 }) {
         const t = wrap.getBoundingClientRect();
         stops = locks.map((l, k) => {
           const r = l.getBoundingClientRect();
-          return { x: r.left - t.left, y: r.top - t.top, w: r.width, h: r.height, fs: fs[k], mid: r.top + scrollY + r.height / 2 };
+          return { x: r.left - t.left, y: r.top - t.top, w: r.width, h: r.height, fs: fs[k], mid: r.top + scrollY + r.height / 2,
+            open: l.closest(".trail__sec").classList.contains("is-open") };
         });
       };
       const lerp = (a, b, k) => a + (b - a) * k;
@@ -120,7 +121,8 @@ export default function Trail({ sections, start = 1 }) {
         const run = prev ? Math.min(span, (next.mid - prev.mid) * 0.6) : span;
         const k = Math.min(1, Math.max(0, (line - (next.mid - run)) / run));   // 0..1 over the last stretch
         if (!prev) return place(next, ease(k), lerp(1.9, 1, ease(k)));   // first lock-on (About)
-        if (next.mid - prev.mid <= vh * 0.9) {
+        // glide only across empty space: past an open section's content it locks off and on instead
+        if (!prev.open && next.mid - prev.mid <= vh * 0.9) {
           const e = ease(k);
           return place({ x: lerp(prev.x, next.x, e), y: lerp(prev.y, next.y, e), w: lerp(prev.w, next.w, e), h: lerp(prev.h, next.h, e), fs: next.fs }, 1, 1);
         }

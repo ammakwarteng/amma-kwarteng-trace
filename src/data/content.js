@@ -162,6 +162,12 @@ export const certifications = [
   { name: "CompTIA SecOT+: Operational Technology Security", code: "SecOT+", issuer: "CompTIA", status: "next" },
 ];
 
+// CTF log, shown on the /ctf page (linked from the menu), newest first. One line per challenge:
+// { date: "2026-12-18", platform: "picoCTF", name: "Challenge name", category: "web", lesson: "One sentence on what I learned." }
+// For platforms that don't allow write-ups of active challenges (e.g. Hack The Box), keep the
+// lesson general: never the answer or the flag.
+export const ctfs = [];
+
 // Projects, newest first. Add a new object at the top of the list for each
 // project; the section shows them in this order.
 // Coursework, shown on the /school page. Only the course folders are public here. What's inside them

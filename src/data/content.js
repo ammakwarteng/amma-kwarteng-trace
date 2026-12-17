@@ -169,7 +169,7 @@ export const certifications = [
 // gallery ({ src, caption } screenshots in public/). date can be just a year.
 export const ctfs = [
   {
-    date: "2026",
+    date: "2026-11-20",
     platform: "TCM Security x Kryptsec",
     name: "AI Security CTF: Prompt Injection",
     category: "AI security",

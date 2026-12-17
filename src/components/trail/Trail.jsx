@@ -68,7 +68,8 @@ export default function Trail({ sections, start = 1 }) {
   // recently crossed the reading line (55% down a steady screen height) is the target, and the
   // crosshair moves to it in a quick 0.3s power2.out tween as soon as the target changes. A new
   // target mid-move retargets the same tween (nothing queues), so fast scrolling keeps up.
-  // Neighbouring closed headings: it slides across. Across an open section (or a long jump): it
+  // When it lands, that heading keeps its own (identical) marks from then on, and the travelling
+  // set hides in the same frame, so nothing doubles. Neighbouring closed headings: it slides across. Across an open section (or a long jump): it
   // locks straight onto the new letter, closing in from wide, rather than flying over the text.
   // Stops are measured again whenever a section opens, closes or the screen changes size.
   // Reduced motion: no travelling; each heading keeps its own marks.
@@ -97,10 +98,13 @@ export default function Trail({ sections, start = 1 }) {
         update();
       };
       const read = () => {
-        const t = wrap.getBoundingClientRect();
+        const t = wrap.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
         stops = locks.map((l, k) => {
           const r = l.getBoundingClientRect();
-          return { x: r.left - t.left, y: r.top - t.top, w: r.width, h: r.height, fs: fs[k], mid: r.top + scrollY + r.height / 2,
+          // on the device-pixel grid, the way the browser draws the heading's own box, so the two
+          // sets of marks render identically
+          const px = (v) => Math.round(v * dpr) / dpr;
+          return { x: px(r.left) - px(t.left), y: px(r.top) - px(t.top), w: px(r.right) - px(r.left), h: px(r.bottom) - px(r.top), fs: fs[k], mid: r.top + scrollY + r.height / 2,
             open: l.closest(".trail__sec").classList.contains("is-open") };
         });
       };
@@ -111,13 +115,33 @@ export default function Trail({ sections, start = 1 }) {
         w: gsap.quickTo(box, "width", { duration: D, ease: EASE }),
         h: gsap.quickTo(box, "height", { duration: D, ease: EASE }),
       };
-      let at = -1, moving = false, done = 0;
+      let at = -1, moving = false, done = 0, reveal = null;
       const snap = (s) => {   // exactly on the letter, no tween
         ["x", "y", "w", "h"].forEach((k) => go[k].tween.pause());
         gsap.set(mark, { x: s.x, y: s.y }); gsap.set(box, { width: s.w, height: s.h });
       };
+      // landing: the heading's own marks take over in the same frame the travelling set hides, so
+      // the two never show doubled; once kept, a heading's marks stay
+      const keep = (k) => words[k].classList.add("is-in", "is-kept");
+      const land = () => {
+        moving = false; clearTimeout(done); reveal = null;
+        if (at === -1) return;
+        snap(stops[at]); keep(at);
+        gsap.killTweensOf(mark, "opacity"); gsap.set(mark, { opacity: 0 });
+      };
+      const near = () => {   // within half a pixel of the target letter
+        const s = stops[at];
+        return s && Math.abs(gsap.getProperty(mark, "x") - s.x) < 0.5 && Math.abs(gsap.getProperty(mark, "y") - s.y) < 0.5
+          && Math.abs(gsap.getProperty(box, "width") - s.w) < 0.5 && Math.abs(gsap.getProperty(box, "height") - s.h) < 0.5;
+      };
+      const tick = () => {
+        if (!moving) return;
+        if (near()) { reveal = null; return land(); }
+        if (reveal && (Math.abs(gsap.getProperty(mark, "x") - reveal.x) >= 0.5 || Math.abs(gsap.getProperty(mark, "y") - reveal.y) >= 0.5)) { reveal = null; gsap.set(mark, { opacity: 1 }); }
+      };
+      gsap.ticker.add(tick);
       const slide = (s) => {
-        moving = true; clearTimeout(done); done = setTimeout(() => { moving = false; }, D * 1000 + 40);
+        moving = true; clearTimeout(done); done = setTimeout(land, D * 1000 + 60);
         go.x(s.x); go.y(s.y); go.w(s.w); go.h(s.h);
       };
       const update = () => {
@@ -126,8 +150,8 @@ export default function Trail({ sections, start = 1 }) {
         const line = scrollY + vh * 0.55;
         let i = -1;
         stops.forEach((s, k) => { if (s.mid <= line) i = k; });
-        if (i === -1) {   // above the first heading: let go
-          if (at !== -1) { at = -1; gsap.to(mark, { opacity: 0, duration: 0.2, ease: EASE, overwrite: "auto" }); }
+        if (i === -1) {   // above the first heading: let go (any kept marks stay)
+          if (at !== -1) { at = -1; moving = false; clearTimeout(done); gsap.to(mark, { opacity: 0, duration: 0.2, ease: EASE, overwrite: "auto" }); }
           return;
         }
         const s = stops[i];
@@ -136,11 +160,18 @@ export default function Trail({ sections, start = 1 }) {
         const from = at; at = i;
         const lo = Math.min(from, i), hi = Math.max(from, i);
         const clear = from !== -1 && !stops.slice(lo, hi).some((t) => t.open) && Math.abs(s.mid - stops[from].mid) <= vh * 0.9;
-        if (clear) { gsap.to(mark, { opacity: 1, duration: 0.15, overwrite: "auto" }); return slide(s); }
-        // lock straight on: placed on the letter, closing in from wide
+        if (clear) {
+          gsap.killTweensOf(box, "scale"); gsap.set(box, { scale: 1 }); gsap.killTweensOf(mark, "opacity");
+          // leaving a heading it rests on: it shows only once it has moved off that heading's own marks
+          if (gsap.getProperty(mark, "opacity") < 0.5) { gsap.set(mark, { opacity: 0 }); reveal = { x: gsap.getProperty(mark, "x"), y: gsap.getProperty(mark, "y") }; }
+          else gsap.set(mark, { opacity: 1 });
+          return slide(s);
+        }
+        // lock straight on. A heading that already has its marks needs nothing more.
         moving = false; clearTimeout(done); snap(s);
+        if (words[i].classList.contains("is-kept")) { gsap.killTweensOf(mark, "opacity"); gsap.killTweensOf(box, "scale"); gsap.set(mark, { opacity: 0 }); gsap.set(box, { scale: 1 }); return; }
         gsap.fromTo(mark, { opacity: 0 }, { opacity: 1, duration: D, ease: EASE, overwrite: "auto" });
-        gsap.fromTo(box, { scale: 1.9 }, { scale: 1, duration: D, ease: EASE, overwrite: "auto" });
+        gsap.fromTo(box, { scale: 1.9 }, { scale: 1, duration: D, ease: EASE, overwrite: "auto", onComplete: () => { if (at === i) land(); } });
       };
       const st = ScrollTrigger.create({ trigger: wrap, start: "top bottom", end: "bottom top", onUpdate: update, onRefresh: measure });
       let q = 0;
@@ -150,7 +181,8 @@ export default function Trail({ sections, start = 1 }) {
       document.fonts?.ready?.then(measure);
       measure();
       return () => {
-        st.kill(); ro.disconnect(); cancelAnimationFrame(q); clearTimeout(done); probe.remove();
+        st.kill(); ro.disconnect(); cancelAnimationFrame(q); clearTimeout(done); gsap.ticker.remove(tick); probe.remove();
+        words.forEach((w) => w.classList.remove("is-in", "is-kept"));
         gsap.killTweensOf([mark, box]);
         wrap.classList.remove("has-mark");
         gsap.set([mark, box], { clearProps: "all" });

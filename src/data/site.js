@@ -64,7 +64,7 @@ export const navItems = [
   { id: "portfolio", label: "Portfolio", kicker: "the portfolio", ready: false },
   { id: "projects", label: "Projects", kicker: "the work", ready: true },
   { id: "skills", label: "Skills", kicker: "the craft", ready: true },
-  { id: "certifications", label: "Certifications", kicker: "the credentials", ready: true },
+  { id: "certifications", label: "Credentials", kicker: "the credentials", ready: true },
   { id: "community", label: "Community", kicker: "the network", ready: true },
   { id: "volunteer", label: "Volunteer", kicker: "giving back", ready: false },
   { id: "resume", label: "Resume", kicker: "the record", ready: true },

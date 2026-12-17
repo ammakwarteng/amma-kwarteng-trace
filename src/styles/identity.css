@@ -92,8 +92,11 @@
 }
 .trail__sec.is-right .trail__node { margin-left: 0; margin-right: -32px; }
 .trail__sec.is-reached .trail__node { box-shadow: none; outline-color: var(--line); }
+/* gap = -(margin + width), so the section number starts exactly on the heading's left edge */
+:root .trail__head-row { gap: 21px; }
 @media (max-width: 700px) {
   .trail__node { margin-left: -20px; width: 10px; height: 10px; outline-offset: 3px; }
+  :root .trail__head-row { gap: 10px; }
   .trail__sec.is-right .trail__node { margin-right: -20px; }
 }
 .road__dot { border-radius: 0; width: 11px; height: 11px; }

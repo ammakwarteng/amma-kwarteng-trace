@@ -73,7 +73,7 @@
 .trail__sec.is-open .trail__panel { grid-template-rows: 1fr; }
 .trail__sec.is-open .trail__panel-inner { padding-top: 8px; }
 
-.trail__head-row { display: flex; align-items: center; gap: 14px; }
+.trail__head-row { display: flex; align-items: center; gap: 14px; }   /* the exact gap is set in styles/identity.css */
 .trail__sec.is-right .trail__head-row { flex-direction: row-reverse; }
 
 .trail__node {
@@ -127,8 +127,8 @@
   .trail { padding: 12px 0 48px; }
   .trail__sec { min-height: 0; padding-top: 26px; padding-bottom: 26px; }
   .trail__sec.is-open { min-height: 0; padding-bottom: 40px; }
-  .trail__node { margin-left: -19px; width: 12px; height: 12px; }
-  .trail__sec.is-right .trail__node { margin-right: -19px; }
+  .trail__node { margin-left: -21px; width: 12px; height: 12px; }
+  .trail__sec.is-right .trail__node { margin-right: -21px; }
   /* a smaller moving crosshair, so it stays on screen and clear of the text beside the line */
   .trail__head > * { transform: scale(0.75); }
   .trail__head-row { gap: 8px; }

@@ -250,7 +250,7 @@ export default function Trail({ sections, start = 1 }) {
           <section
             key={s.id}
             id={s.id}
-            className={`trail__sec ${(i + start - 1) % 2 ? "is-right" : ""} ${i <= reached ? "is-reached" : ""} ${isOpen ? "is-open" : ""}`}
+            className={`trail__sec ${i <= reached ? "is-reached" : ""} ${isOpen ? "is-open" : ""}`}
             aria-labelledby={`${s.id}-title`}
           >
             <div className="trail__head-row">

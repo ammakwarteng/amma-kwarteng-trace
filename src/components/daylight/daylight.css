@@ -351,6 +351,10 @@
 :root .about__lede { display: none; }
 @media (max-width: 760px) {
   :root:root:root .dhero__lede { display: none; }
-  :root:root .dhero { padding-bottom: clamp(56px, 12svh, 112px); }
+  /* a little closer under the menu, and about a third less room down to About */
+  :root:root .dhero { padding-top: calc(clamp(116px, 20svh, 144px) + env(safe-area-inset-top, 0px)); padding-bottom: clamp(30px, 6.8svh, 56px); }
+  /* collapsed headings sit about 30% closer together (open sections keep their full room below) */
+  :root:root .trail__sec { padding-top: clamp(16px, 3svh, 24px); padding-bottom: clamp(8px, 1.8svh, 14px); }
+  :root:root .trail__sec.is-open { padding-bottom: 40px; }
   :root .about__lede { display: block; }
 }

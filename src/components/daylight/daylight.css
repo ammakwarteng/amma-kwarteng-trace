@@ -20,6 +20,12 @@
 .lockword.is-in .lock > i { opacity: 1; transform: none; }
 .lockword.is-in .lock::before, .lockword.is-in .lock::after { opacity: 0.9; }
 @media (prefers-reduced-motion: reduce) { .lock > i, .lock::before, .lock::after { transition: none; } }
+/* section headings: GSAP (Trail.jsx) draws the same marks into formation as the heading comes into
+   view. --lk-o and --lk-s bring the brackets in from wide and faint; --lk-t then draws the ticks
+   in from twice their length to meet them. */
+.lockword.is-traced .lock > i { opacity: var(--lk-o, 1); transform: scale(var(--lk-s, 1)); transition: none; }
+.lockword.is-traced .lock::before { opacity: calc(var(--lk-t, 1) * 0.9); transform: translateX(-50%) scaleY(calc(2 - var(--lk-t, 1))); transition: none; }
+.lockword.is-traced .lock::after { opacity: calc(var(--lk-t, 1) * 0.9); transform: scaleX(calc(2 - var(--lk-t, 1))); transition: none; }
 
 /* ---------- hero ---------- */
 .dhero {

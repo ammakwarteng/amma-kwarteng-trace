@@ -4,30 +4,21 @@
   overflow-x: clip; /* scrambled glyphs can be wider than the final word */
 }
 
-.trail__svg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: visible;
-}
-.trail__ghost { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 1; stroke-dasharray: 2 6; }
-.trail__path { fill: none; stroke: var(--white); stroke-width: 1.2; stroke-linejoin: round; }
-.trail__head { transition: opacity 0.2s; }
-.trail__head circle { fill: var(--black); stroke: var(--white); stroke-width: 1.2; }
-.trail__head path { stroke: var(--white); stroke-width: 1.2; }
-
-/* Sections: each one is a hop on the route */
+/* Sections: one column on the left */
 .trail__sec {
   position: relative;
   min-height: 34vh;
   transition: min-height 0.5s var(--ease);
   padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px));
   display: grid;
-  align-content: center;
+  /* content starts at the same height whether the section is open or closed, so a heading never
+     shifts when its section opens (the top room equals what centring gave a closed section) */
+  align-content: start;
+  padding-top: max(24px, calc(17vh - 76px));
   gap: 18px;
   scroll-margin-top: 10vh;
 }
-.trail__sec.is-open { min-height: 72vh; padding-bottom: 56px; } /* room for the route to cross below the content */
+.trail__sec.is-open { min-height: 72vh; padding-bottom: 56px; }
 .trail__sec.is-right { justify-items: end; text-align: right; }
 
 /* the title is the open / close button */
@@ -73,29 +64,9 @@
 .trail__sec.is-open .trail__panel { grid-template-rows: 1fr; }
 .trail__sec.is-open .trail__panel-inner { padding-top: 8px; }
 
-.trail__head-row { display: flex; align-items: center; gap: 14px; }   /* the exact gap is set in styles/identity.css */
-.trail__sec.is-right .trail__head-row { flex-direction: row-reverse; }
+.trail__head-row { display: flex; align-items: center; }
 
-.trail__node {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1.2px solid var(--white-faint);
-  background: var(--black);
-  position: relative;
-  z-index: 1;
-  flex: none;
-  margin-left: -34px; /* sit in the margin so the route runs beside the text */
-  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
-}
-.trail__sec.is-right .trail__node { margin-left: 0; margin-right: -34px; }
-.trail__sec.is-reached .trail__node {
-  background: var(--white);
-  border-color: var(--white);
-  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.12);
-}
 .trail__hop { color: var(--white-faint); transition: color 0.3s; }
-.trail__sec.is-reached .trail__hop { color: var(--white); }
 
 .trail__title {
   margin: 0;
@@ -107,7 +78,6 @@
   opacity: 0.35;
   transition: opacity 0.5s;
 }
-.trail__sec.is-reached .trail__title { opacity: 1; }
 
 .trail__body { width: 100%; color: var(--white-dim); font-size: 17px; letter-spacing: -0.02em; }
 .trail__body > p { max-width: 34rem; }
@@ -127,11 +97,6 @@
   .trail { padding: 12px 0 48px; }
   .trail__sec { min-height: 0; padding-top: 26px; padding-bottom: 26px; }
   .trail__sec.is-open { min-height: 0; padding-bottom: 40px; }
-  .trail__node { margin-left: -21px; width: 12px; height: 12px; }
-  .trail__sec.is-right .trail__node { margin-right: -21px; }
-  /* a smaller moving crosshair, so it stays on screen and clear of the text beside the line */
-  .trail__head > * { transform: scale(0.75); }
-  .trail__head-row { gap: 8px; }
 }
 
 /* laptop: About sits closer under the hero (Amma's call); phones keep their spacing */

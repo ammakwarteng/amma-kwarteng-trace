@@ -72,7 +72,6 @@
 /* ---------- Section headings: hop labels as records ---------- */
 .trail__hop { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
 .trail__hop .st { color: var(--white-faint); transition: color 0.3s, opacity 0.3s; }
-.trail__sec.is-reached .trail__hop .st { color: var(--white); }
 /* opening a section locks a frame onto its heading */
 .trail__h.tf { --tf-inset: -6px -18px -10px -18px; --tf-from: -22px -34px -26px -34px; }
 .trail__sec.is-open .trail__h.tf-lock::before { inset: var(--tf-inset); opacity: 1; }
@@ -80,25 +79,6 @@
   .trail__h.tf { --tf-inset: -4px -10px -8px -10px; --tf-from: -16px -22px -20px -22px; }
 }
 
-/* ---------- Squares instead of decorative circles ---------- */
-.trail__node {
-  border-radius: 0;
-  width: 11px;
-  height: 11px;
-  margin-left: -32px;
-  outline: 1px solid transparent;
-  outline-offset: 4px;
-  transition: background 0.3s, border-color 0.3s, outline-color 0.3s;
-}
-.trail__sec.is-right .trail__node { margin-left: 0; margin-right: -32px; }
-.trail__sec.is-reached .trail__node { box-shadow: none; outline-color: var(--line); }
-/* gap = -(margin + width), so the section number starts exactly on the heading's left edge */
-:root .trail__head-row { gap: 21px; }
-@media (max-width: 700px) {
-  .trail__node { margin-left: -20px; width: 10px; height: 10px; outline-offset: 3px; }
-  :root .trail__head-row { gap: 10px; }
-  .trail__sec.is-right .trail__node { margin-right: -20px; }
-}
 .road__dot { border-radius: 0; width: 11px; height: 11px; }
 .hero__scroll::before { border-radius: 0; width: 9px; height: 9px; }
 .status__dot { border-radius: 0; width: 6px; height: 6px; }

@@ -24,6 +24,7 @@
    the headings' own marks stand down while it runs (their outlined letters stay) */
 .trail__mark { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; will-change: transform, opacity; }
 .trail__mark .lock { display: block; padding: 0; }
+.trail__mark .lock > i, .trail__mark .lock::before, .trail__mark .lock::after { transition: none; }
 .trail.has-mark .trail__title .lock > i, .trail.has-mark .trail__title .lock::before, .trail.has-mark .trail__title .lock::after { display: none; }
 
 /* ---------- hero ---------- */

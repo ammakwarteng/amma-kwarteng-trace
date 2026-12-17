@@ -64,12 +64,13 @@ export default function Trail({ sections, start = 1 }) {
     return () => mm.revert();
   }, []);
 
-  // The travelling crosshair. Each heading's outlined letter is a stop. The crosshair rests on a
-  // stop while that heading is being read, and moves to the next one during the last stretch of
-  // scroll before the next heading reaches the reading line (55% down a steady screen height).
-  // Neighbouring closed headings: it glides across. After an open section (or a long gap): it lets
-  // go of the first and locks onto the next, closing in from wide, rather than flying across the
-  // text. Stops are measured again whenever a section opens, closes or the screen changes size.
+  // The travelling crosshair. Each heading's outlined letter is a stop. Whichever heading has most
+  // recently crossed the reading line (55% down a steady screen height) is the target, and the
+  // crosshair moves to it in a quick 0.3s power2.out tween as soon as the target changes. A new
+  // target mid-move retargets the same tween (nothing queues), so fast scrolling keeps up.
+  // Neighbouring closed headings: it slides across. Across an open section (or a long jump): it
+  // locks straight onto the new letter, closing in from wide, rather than flying over the text.
+  // Stops are measured again whenever a section opens, closes or the screen changes size.
   // Reduced motion: no travelling; each heading keeps its own marks.
   const markRef = useRef(null);
   useEffect(() => {
@@ -103,32 +104,43 @@ export default function Trail({ sections, start = 1 }) {
             open: l.closest(".trail__sec").classList.contains("is-open") };
         });
       };
-      const lerp = (a, b, k) => a + (b - a) * k;
-      const ease = (k) => k * k * (3 - 2 * k);
-      const place = (s, o, sc) => {
-        box.style.width = `${s.w}px`; box.style.height = `${s.h}px`; box.style.fontSize = s.fs;
-        gsap.set(mark, { x: s.x, y: s.y, opacity: o });
-        gsap.set(box, { scale: sc });
+      const D = 0.3, EASE = "power2.out";
+      const go = {
+        x: gsap.quickTo(mark, "x", { duration: D, ease: EASE }),
+        y: gsap.quickTo(mark, "y", { duration: D, ease: EASE }),
+        w: gsap.quickTo(box, "width", { duration: D, ease: EASE }),
+        h: gsap.quickTo(box, "height", { duration: D, ease: EASE }),
+      };
+      let at = -1, moving = false, done = 0;
+      const snap = (s) => {   // exactly on the letter, no tween
+        ["x", "y", "w", "h"].forEach((k) => go[k].tween.pause());
+        gsap.set(mark, { x: s.x, y: s.y }); gsap.set(box, { width: s.w, height: s.h });
+      };
+      const slide = (s) => {
+        moving = true; clearTimeout(done); done = setTimeout(() => { moving = false; }, D * 1000 + 40);
+        go.x(s.x); go.y(s.y); go.w(s.w); go.h(s.h);
       };
       const update = () => {
         read();
         if (!stops.length) return;
-        const line = scrollY + vh * 0.55, span = vh * 0.45;
-        let i = stops.findIndex((s) => s.mid > line);   // the next stop not yet reached
-        if (i === -1) return place(stops[stops.length - 1], 1, 1);
-        const next = stops[i], prev = stops[i - 1];
-        // it rests on each letter for the first 40% of the way to the next heading, then moves
-        const run = prev ? Math.min(span, (next.mid - prev.mid) * 0.6) : span;
-        const k = Math.min(1, Math.max(0, (line - (next.mid - run)) / run));   // 0..1 over the last stretch
-        if (!prev) return place(next, ease(k), lerp(1.9, 1, ease(k)));   // first lock-on (About)
-        // glide only across empty space: past an open section's content it locks off and on instead
-        if (!prev.open && next.mid - prev.mid <= vh * 0.9) {
-          const e = ease(k);
-          return place({ x: lerp(prev.x, next.x, e), y: lerp(prev.y, next.y, e), w: lerp(prev.w, next.w, e), h: lerp(prev.h, next.h, e), fs: next.fs }, 1, 1);
+        const line = scrollY + vh * 0.55;
+        let i = -1;
+        stops.forEach((s, k) => { if (s.mid <= line) i = k; });
+        if (i === -1) {   // above the first heading: let go
+          if (at !== -1) { at = -1; gsap.to(mark, { opacity: 0, duration: 0.2, ease: EASE, overwrite: "auto" }); }
+          return;
         }
-        if (k < 0.5) return place(prev, 1 - ease(k * 2), 1);
-        const e = ease(k * 2 - 1);
-        place(next, e, lerp(1.9, 1, e));
+        const s = stops[i];
+        box.style.fontSize = s.fs;
+        if (i === at) { moving ? slide(s) : snap(s); return; }   // same stop: stay aligned with it
+        const from = at; at = i;
+        const lo = Math.min(from, i), hi = Math.max(from, i);
+        const clear = from !== -1 && !stops.slice(lo, hi).some((t) => t.open) && Math.abs(s.mid - stops[from].mid) <= vh * 0.9;
+        if (clear) { gsap.to(mark, { opacity: 1, duration: 0.15, overwrite: "auto" }); return slide(s); }
+        // lock straight on: placed on the letter, closing in from wide
+        moving = false; clearTimeout(done); snap(s);
+        gsap.fromTo(mark, { opacity: 0 }, { opacity: 1, duration: D, ease: EASE, overwrite: "auto" });
+        gsap.fromTo(box, { scale: 1.9 }, { scale: 1, duration: D, ease: EASE, overwrite: "auto" });
       };
       const st = ScrollTrigger.create({ trigger: wrap, start: "top bottom", end: "bottom top", onUpdate: update, onRefresh: measure });
       let q = 0;
@@ -138,7 +150,8 @@ export default function Trail({ sections, start = 1 }) {
       document.fonts?.ready?.then(measure);
       measure();
       return () => {
-        st.kill(); ro.disconnect(); cancelAnimationFrame(q); probe.remove();
+        st.kill(); ro.disconnect(); cancelAnimationFrame(q); clearTimeout(done); probe.remove();
+        gsap.killTweensOf([mark, box]);
         wrap.classList.remove("has-mark");
         gsap.set([mark, box], { clearProps: "all" });
       };

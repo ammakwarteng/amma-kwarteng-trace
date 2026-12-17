@@ -147,7 +147,13 @@ export default function Trail({ sections, start = 1 }) {
       const update = () => {
         read();
         if (!stops.length) return;
-        const line = scrollY + vh * 0.55;
+        // over the last screen of scrolling the reading line slides down just enough that
+        // the last heading (Contact) is reached even when the page can't scroll it up to 55%;
+        // scrollY is clamped so the bounce at the bottom (iPhone) doesn't pull it back to the one before
+        const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+        const y = Math.min(Math.max(scrollY, 0), max), left = max - y, ramp = vh;
+        const need = Math.max(0, stops[stops.length - 1].mid + 2 - (max - 40 + vh * 0.55));   // only as much as Contact needs
+        const line = y + vh * 0.55 + Math.min(1, Math.max(0, (ramp - left) / (ramp - 40))) * need;   // all of it in the last 40px
         let i = -1;
         stops.forEach((s, k) => { if (s.mid <= line) i = k; });
         if (i === -1) {   // above the first heading: let go (any kept marks stay)

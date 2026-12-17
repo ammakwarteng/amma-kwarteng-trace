@@ -13,6 +13,13 @@ function Mark() {
   );
 }
 
+// the menu: the homepage sections, with the CTF log (its own page, so the homepage stays about
+// IAM) just above Contact
+const sectionLinks = navItems.map((item) => ({ href: `#${item.id}`, label: item.label }));
+const contactAt = sectionLinks.findIndex((l) => l.href === "#contact");
+const menuItems = [...sectionLinks];
+menuItems.splice(contactAt === -1 ? menuItems.length : contactAt, 0, { href: "/ctf", label: "CTF Log" });
+
 export default function Header() {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef(null);
@@ -59,24 +66,17 @@ export default function Header() {
       {/* sections menu: a full-screen sheet on phones, a side panel on laptops */}
       <div className="menu-scrim" hidden={!open} onClick={() => setOpen(false)} aria-hidden="true" />
       <div id="site-menu" ref={panelRef} className="menu" hidden={!open}>
-        <p className="menu__label mono" aria-hidden="true">sections · {String(navItems.length + 1).padStart(2, "0")}</p>
+        <p className="menu__label mono" aria-hidden="true">sections · {String(menuItems.length).padStart(2, "0")}</p>
         <nav aria-label="Main">
           <ol>
-            {navItems.map((item, i) => (
-              <li key={item.id}>
-                <a href={`#${item.id}`} onClick={() => setOpen(false)}>
+            {menuItems.map((item, i) => (
+              <li key={item.href}>
+                <a href={item.href} onClick={() => setOpen(false)}>
                   <span className="menu__no mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                   {item.label}
                 </a>
               </li>
             ))}
-            {/* the CTF log lives on its own page, so the homepage stays about IAM */}
-            <li>
-              <a href="/ctf" onClick={() => setOpen(false)}>
-                <span className="menu__no mono" aria-hidden="true">{String(navItems.length + 1).padStart(2, "0")}</span>
-                CTF Log
-              </a>
-            </li>
           </ol>
         </nav>
         {/* when the site last changed: tucked at the foot of the menu, out of the way */}

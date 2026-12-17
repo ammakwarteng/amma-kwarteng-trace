@@ -75,13 +75,13 @@ export default function Trail({ sections, start = 1 }) {
       // svg had grown (sections open) it kept the page tall after they closed, leaving a blank
       // stretch below the footer
       const w = wrap.clientWidth, h = wrap.offsetHeight;
-      // The line starts under the hero, straight below the crosshair on TRACE's A, just beneath
-      // the intro line (which sits under TRACE).
+      // The line starts under the hero, just beneath the intro line, in the first section's
+      // column, so it runs straight down into the first marker.
       const lede = document.querySelector(".dhero__lede")?.getBoundingClientRect();
       const lockR = document.querySelector(".dhero__word .lock")?.getBoundingClientRect();
       const below = Math.max(lede?.bottom ?? 0, lockR?.bottom ?? 0);
       const startY = below ? below - box.top + 28 : 0;
-      let x = snap(lockR ? lockR.left + lockR.width / 2 - box.left : w / 2);
+      let x = pts[0]?.x ?? snap(w / 2);
       let y = Math.min(startY, (pts[0]?.y ?? 0) - 40);
       let d = `M ${x} ${y}`;
       const maxR = window.matchMedia("(min-width: 761px)").matches ? 40 : 22;

@@ -25,6 +25,7 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
+  margin-left: -3px;   /* the mark's drawing starts 3px inside its box; this lines it up with the page's left edge */
 }
 
 

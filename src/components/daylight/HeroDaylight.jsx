@@ -56,7 +56,9 @@ export default function HeroDaylight() {
     const play = () => {
       if (tl) return;
       tl = gsap.timeline({ defaults: { ease: "power3.out" }, onComplete: done });
-      tl.to(letters, { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: 0.8, stagger: 0.08 }, 0)
+      // the letters rise together, so the word stays level; only the reveal runs letter by letter
+      tl.to(letters, { yPercent: 0, duration: 0.8 }, 0)
+        .to(letters, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, stagger: 0.08 }, 0)
         .to(lock, { opacity: 1, duration: 0.5 }, 0.16)
         .to(letters, { color: "rgba(255,255,255,1)", duration: 0.5, stagger: 0.08, ease: "power1.inOut" }, 0.55)
         .set(letters, { webkitTextStroke: "0px #fff" }, ">")

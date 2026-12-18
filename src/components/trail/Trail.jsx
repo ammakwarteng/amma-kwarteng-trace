@@ -8,9 +8,14 @@ import "./Trail.css";
 /*
   The sections below the hero, set on one grid with equal outer margins. Headings alternate sides
   (About on the right, Projects on the left, and so on); opened content always reads from the left.
-  One registration crosshair travels from the outlined letter of one heading to the next as you
-  scroll: the alternating headings are its invisible path. No line is drawn.
+  A fine trace line runs from heading to heading as you scroll, locking each heading's crosshair
+  as it arrives (LINE below). The earlier travelling crosshair is kept, switched off.
 */
+
+// The trace line (Amma's choice) replaces the travelling crosshair; set to false to bring the
+// travelling crosshair back exactly as it was.
+const LINE = true;
+const SVGNS = "http://www.w3.org/2000/svg";
 
 export default function Trail({ sections, start = 1 }) {
   const wrapRef = useRef(null);
@@ -75,6 +80,7 @@ export default function Trail({ sections, start = 1 }) {
   // Reduced motion: no travelling; each heading keeps its own marks.
   const markRef = useRef(null);
   useEffect(() => {
+    if (LINE) return;
     const wrap = wrapRef.current, mark = markRef.current;
     gsap.registerPlugin(ScrollTrigger);
     const words = [...wrap.querySelectorAll(".trail__title .lockword")];
@@ -204,8 +210,172 @@ export default function Trail({ sections, start = 1 }) {
     return () => mm.revert();
   }, [sections.length]);
 
+  // The trace line. One fine line leaves the A of TRACE and is drawn down the page as you scroll:
+  // out of each marked letter's lower tick, along the side margin (past anything open), across the
+  // gap above the next heading and down into its letter's upper tick. When the line reaches a
+  // heading, that heading's brackets lock on and stay. A small dot marks where the line has got to.
+  // Its route is measured again whenever a section opens, closes or the screen changes size.
+  // Reduced motion: the whole line is drawn and every heading has its marks.
+  const lineRef = useRef(null);
+  useEffect(() => {
+    if (!LINE) return;
+    const wrap = wrapRef.current, svg = lineRef.current;
+    const dot = svg.querySelector("circle");
+    let runs = [];   // the unbroken stretches of the line, each its own path (a dash pattern restarts at every break)
+    const words = [...wrap.querySelectorAll(".trail__title .lockword")];
+    const locks = words.map((w) => w.querySelector(".lock"));
+    const heroLock = document.querySelector(".dhero__word .lock");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    wrap.classList.add("has-line");
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+    document.body.appendChild(probe);
+    let vh = probe.offsetHeight || innerHeight, lastW = innerWidth;
+    let pts = [], cum = [], total = 0, nodes = [], top0 = 0, jumps = new Set(), nodeIdxLast = 0;   // nodes: path length at each heading
+    const st = { len: 0 };
+    let ready = still || !document.documentElement.classList.contains("hero-entering");
+
+    const measure = () => {
+      if (innerWidth !== lastW) { lastW = innerWidth; vh = probe.offsetHeight || innerHeight; }
+      const t = wrap.getBoundingClientRect();
+      top0 = t.top + scrollY;
+      const W = t.width;
+      const sec = (l) => l.closest(".trail__sec");
+      const csGut = getComputedStyle(sec(locks[0]));
+      const gl = parseFloat(csGut.paddingLeft) || 24, gr = parseFloat(csGut.paddingRight) || 24;
+      const mL = Math.round(gl * 0.5), mR = Math.round(W - gr * 0.5);
+      const tick = (l) => {   // a letter's crosshair: its centre x, and the outer ends of its vertical ticks
+        const r = l.getBoundingClientRect(), fs = parseFloat(getComputedStyle(l).fontSize);
+        return { x: Math.round(r.left + r.width / 2 - t.left) + 0.5, top: r.top - t.top - 0.06 * fs, bot: r.bottom - t.top + 0.06 * fs, b: r.bottom - t.top + 0.1 * fs };
+      };
+      const P = [], jump = new Set(), nodeIdx = [];
+      let prev = heroLock ? tick(heroLock) : null, prevBottom = prev ? prev.b : 0, prevOpen = false;
+      if (prev) P.push([prev.x, prev.bot]);
+      locks.forEach((l, k) => {
+        const n = tick(l), s = sec(l);
+        const hop = s.querySelector(".trail__hop").getBoundingClientRect();
+        const hopTop = hop.top - t.top;
+        if (prev) {
+          const top = n.top - 6;
+          if (prevOpen) {
+            // round the open content: out to the side margin just under the heading, down past
+            // the content, then across above the next heading's label
+            const yA = Math.min(prevBottom + 14, hopTop - 20);
+            const side = prev.x < W / 2 ? mL : mR;
+            const yB = Math.max(yA + 8, hopTop - Math.min(22, (hopTop - yA) / 2));
+            P.push([prev.x, yA], [side, yA], [side, yB], [n.x, yB]);
+          } else {
+            // straight on: down out of the letter, across in the open gap, down into the next letter
+            const free = hopTop - 8 - (prevBottom + 8) >= 0;
+            const yH = free ? Math.round((prevBottom + hopTop) / 2) : Math.round((prevBottom + top) / 2);
+            P.push([prev.x, yH], [n.x, yH]);
+          }
+        } else P.push([n.x, n.top - 40]);
+        // the small label above the heading: the line breaks around it rather than crossing the words
+        if (n.x > hop.left - t.left - 8 && n.x < hop.right - t.left + 8 && hop.bottom - t.top < n.top) {
+          P.push([n.x, hopTop - 7]);
+          P.push([n.x, Math.min(hop.bottom - t.top + 7, n.top)]); jump.add(P.length - 1);
+        }
+        P.push([n.x, n.top]);
+        nodeIdx.push(P.length - 1);
+        P.push([n.x, n.bot]); jump.add(P.length - 1);
+        prev = n;
+        prevBottom = n.b;
+        prevOpen = s.classList.contains("is-open");
+      });
+      // measure the route; the step from a letter's upper tick to its lower one is a jump (no line is
+      // drawn through the letter: the crosshair's own ticks carry it)
+      pts = P; jumps = jump;
+      cum = [0]; total = 0;
+      for (let i = 1; i < pts.length; i++) {
+        if (!jump.has(i)) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        cum.push(total);
+      }
+      nodes = nodeIdx.map((i) => cum[i]); nodeIdxLast = nodeIdx[nodeIdx.length - 1] || 0;
+      runs.forEach((r) => r.el.remove());
+      runs = [];
+      let cur = null;
+      pts.forEach((p, i) => {
+        if (!i || jump.has(i)) { cur = { from: cum[i], d: "M" + p[0].toFixed(1) + " " + p[1].toFixed(1) }; runs.push(cur); }
+        else cur.d += "L" + p[0].toFixed(1) + " " + p[1].toFixed(1);
+        cur.to = cum[i];
+      });
+      runs = runs.filter((r) => r.to - r.from > 0.5);
+      runs.forEach((r) => {
+        r.el = document.createElementNS(SVGNS, "path");
+        r.el.setAttribute("d", r.d);
+        r.len = r.to - r.from;
+        r.el.style.strokeDasharray = `${r.len} ${r.len + 10}`;
+        svg.insertBefore(r.el, dot);
+      });
+      update(true);
+    };
+    // where the reading line is, as a length along the route
+    const lenAt = (y) => {
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+        if (y1 <= y) continue;
+        if (y0 === y1 || jumps.has(i)) return cum[i - 1];
+        return cum[i - 1] + Math.max(0, Math.min(1, (y - y0) / (y1 - y0))) * (cum[i] - cum[i - 1]);
+      }
+      return total;
+    };
+    const pointAt = (L) => {
+      for (let i = 1; i < pts.length; i++) {
+        if (cum[i] < L || jumps.has(i)) continue;
+        const f = (L - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+        return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+      }
+      return pts[pts.length - 1] || [0, 0];
+    };
+    const paint = () => {
+      const L = st.len;
+      runs.forEach((r) => { r.el.style.strokeDashoffset = `${r.len - Math.max(0, Math.min(r.len, L - r.from))}`; });
+      const [x, y] = pointAt(L);
+      dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+      dot.style.opacity = L > 1 && L < total - 1 ? 1 : 0;
+      nodes.forEach((n, k) => { if (L >= n - 0.5) words[k].classList.add("is-in"); });
+    };
+    const update = (now) => {
+      if (!pts.length) return;
+      if (still) { st.len = total; return paint(); }
+      if (!ready) { st.len = 0; return paint(); }
+      // the reading line: 55% down a steady screen; over the last screen it slides down just
+      // enough that the line reaches the last heading (Contact) before the page ends
+      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const y = Math.min(Math.max(scrollY, 0), max), left = max - y;
+      const lastTop = top0 + pts[nodeIdxLast][1];
+      const need = Math.max(0, lastTop + 2 - (max - 40 + vh * 0.55));
+      const ramp = Math.max(80, Math.min(vh, max));   // a short page ramps over what scrolling it has
+      const line = y + vh * 0.55 + Math.min(1, Math.max(0, (ramp - left) / (ramp - 40))) * need - top0;
+      const L = lenAt(line);
+      if (now === true) { gsap.killTweensOf(st); st.len = L; paint(); }
+      else gsap.to(st, { len: L, duration: 0.45, ease: "power2.out", overwrite: true, onUpdate: paint });
+    };
+    const onScroll = () => update();
+    const heroDone = () => { ready = true; update(); };
+    addEventListener("trace:hero-done", heroDone);
+    addEventListener("scroll", onScroll, { passive: true });
+    let q = 0;
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(q); q = requestAnimationFrame(measure); });
+    ro.observe(wrap);
+    wrap.querySelectorAll(".trail__sec, .trail__panel-inner").forEach((el) => ro.observe(el));
+    if (heroLock) ro.observe(heroLock);
+    document.fonts?.ready?.then(measure);
+    measure();
+    return () => {
+      removeEventListener("trace:hero-done", heroDone); removeEventListener("scroll", onScroll);
+      ro.disconnect(); cancelAnimationFrame(q); probe.remove(); gsap.killTweensOf(st);
+      runs.forEach((r) => r.el.remove());
+      wrap.classList.remove("has-line");
+      words.forEach((w) => w.classList.remove("is-in"));
+    };
+  }, [sections.length]);
+
   return (
     <div className="trail" ref={wrapRef}>
+      {/* the trace line, drawn as you scroll (decorative) */}
+      {LINE && <svg className="trail__line" ref={lineRef} aria-hidden="true"><circle r="2.5" /></svg>}
       {/* the travelling crosshair: the same brackets and ticks as on each heading's letter */}
       <span className="trail__mark lockword is-in" ref={markRef} aria-hidden="true"><span className="lock"><i /></span></span>
 

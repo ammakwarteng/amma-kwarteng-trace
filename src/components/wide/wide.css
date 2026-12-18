@@ -40,6 +40,22 @@
   .wrows__all { margin-left: var(--pad-l); }
 }
 
+/* ---- the moving line of tools (full bleed) ---- */
+.wtools { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: clamp(60px, 10vh, 120px); }
+.wtools__track { display: flex; width: max-content; animation: wtools 40s linear infinite; }
+.wtools__t { padding: clamp(16px, 2.4vh, 24px) 0; font-size: clamp(13px, 1.25vw, 18px); letter-spacing: 0.16em; text-transform: uppercase; color: var(--white); white-space: nowrap; }
+.wtools__t::after { content: "·"; margin: 0 clamp(18px, 2.4vw, 36px); }
+@keyframes wtools { to { transform: translateX(-50%); } }
+
+/* ---- laptops: the projects side by side, sliding across while the section holds still ---- */
+.wsec--projects.is-h { height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-left: 0; padding-right: 0; padding-bottom: 0; overflow: hidden; }
+.is-h .wrows { display: flex; gap: clamp(28px, 4vw, 64px); width: max-content; border-top: 0; padding: 0 var(--pad-r) 0 var(--pad-l); will-change: transform; }
+.is-h .wrow { flex: 0 0 min(56vw, calc((100svh - 280px) * 1.6)); border-bottom: 0; border-top: 1px solid var(--line); }
+.is-h .wrow__link { grid-template-columns: minmax(0, 1fr) auto; padding: 18px 0 0; }
+.is-h .wrow__name { font-size: clamp(30px, 3.4vw, 60px); }
+.is-h .wrow__pic { order: -1; aspect-ratio: 16 / 10; margin: 0 0 6px; }
+.is-h .wrows__all { margin-left: var(--pad-l); align-self: flex-start; }
+
 /* ---- Contact: one big line ---- */
 .wsec--contact { padding-top: clamp(40px, 8vh, 100px); padding-bottom: clamp(80px, 16vh, 180px); }
 .wmail .email { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; }
@@ -54,4 +70,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wrow__name, .wrow__pic img { transition: none !important; }
+  .wtools__track { animation: none; flex-wrap: wrap; width: auto; padding: 0 var(--pad-r) 0 var(--pad-l); }
+  .wtools__t.is-copy { display: none; }
 }

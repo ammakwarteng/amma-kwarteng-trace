@@ -35,7 +35,7 @@
 .h2-word .lock::after { height: var(--h2-sw, max(1px, 0.012em)); }
 .h2-word .lock > i { --b: var(--h2-sw, max(1px, 0.012em)); }
 
-/* ---- menu: full-screen black overlay, large left-aligned links, thin lines between ---- */
+/* ---- menu: full-screen black overlay, large left-aligned links ---- */
 .nv-menu {
   position: fixed; inset: 0; z-index: -1; background: var(--black); color: #fff;
   overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
@@ -45,11 +45,7 @@
 .nv-menu[hidden] { display: none; }
 .nv-menu ul { list-style: none; margin: 0; padding: 0; }
 .nv-menu nav { margin-top: auto; }
-.nv-menu__links li { position: relative; overflow: hidden; --rule: 1; }
-.nv-menu__links li::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line);
-  transform: scaleX(var(--rule)); transform-origin: 0 50%;
-}
+.nv-menu__links li { position: relative; overflow: hidden; }
 .nv-menu__links a {
   display: block; padding: 0.08em 0 0.1em; text-decoration: none; color: #fff; text-align: left;
   font-size: clamp(38px, min(12vw, 6.6vh), 120px); font-weight: 400; line-height: 1.02; letter-spacing: -0.05em;

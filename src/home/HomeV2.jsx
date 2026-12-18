@@ -16,7 +16,7 @@ gsap.registerPlugin(ScrollTrigger);
     black lifts away with TRACE riding up into the upper left.
   - The hero: "Exploring cybersecurity through" stays still; every few seconds the next colour
     (warm off-white, black) rises from the bottom carrying the next word.
-  - Menu: a full-screen black overlay, large left-aligned links with thin lines between them,
+  - Menu: a full-screen black overlay, large left-aligned links,
     LinkedIn and GitHub beneath, opening and closing smoothly.
   No opening screen on this homepage (App.jsx). Reduced motion: TRACE sits in the corner with
   its marks on, and the sentence shows its first word without turning over.
@@ -56,7 +56,6 @@ function Nav({ wordRef }) {
     if (!shown || !panel) return;
     const still = matchMedia(REDUCE).matches;
     const rows = panel.querySelectorAll(".nv-menu__line");
-    const rules = panel.querySelectorAll(".nv-menu__links li");
     const foot = panel.querySelectorAll(".nv-menu__foot > *");
     tlRef.current?.kill();
     if (open) {
@@ -66,7 +65,6 @@ function Nav({ wordRef }) {
       if (still) return;
       tlRef.current = gsap.timeline({ defaults: { ease: "power3.out" } })
         .fromTo(panel, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.6, ease: "power3.inOut" }, 0)
-        .fromTo(rules, { "--rule": 0 }, { "--rule": 1, duration: 0.7, stagger: 0.04, ease: "power2.out" }, 0.25)
         .fromTo(rows, { yPercent: 110 }, { yPercent: 0, duration: 0.7, stagger: 0.04 }, 0.28)
         .fromTo(foot, { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.05 }, 0.55);
     } else {

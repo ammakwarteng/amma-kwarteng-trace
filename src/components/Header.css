@@ -118,3 +118,7 @@
   .header__brand { font-size: 22px; }
   .header__mark { width: 26px; height: 26px; }
 }
+
+/* the open menu covers the whole screen, including the strip behind Safari's bottom toolbar on
+   iPhones (it reaches past the bottom edge; the extra room is added to its padding) */
+.menu { bottom: -160px; padding-bottom: calc(188px + env(safe-area-inset-bottom, 0px)); min-height: calc(100lvh + 160px); }

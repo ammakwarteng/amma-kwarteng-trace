@@ -348,11 +348,3 @@ export const projects = [
   },
 ];
 
-// Skills: 4 groups, 5 skills each (Amma's choice, to keep it short). Only skills she has used
-// (a project, lab, certification or job); things still being learned stay in the roadmap.
-export const skills = [
-  { group: "Identity & Access", items: ["Active Directory", "Okta", "Keycloak", "MFA and SSO", "RBAC and least privilege"] },
-  { group: "Audit & Governance", items: ["ISO/IEC 27001", "control testing", "access reviews", "risk assessment", "audit reporting"] },
-  { group: "Systems & Cloud", items: ["Windows Server", "Linux", "PowerShell", "Microsoft Azure", "Docker"] },
-  { group: "Web & Design", items: ["HTML and CSS", "React", "GSAP", "DNS and HTTPS", "UX/UI"] },
-];

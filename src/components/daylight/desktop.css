@@ -142,3 +142,14 @@
 @media (min-width: 1024px) {
   :root:root .dhero__side { grid-column: 7 / -1; grid-row: 4; justify-self: start; align-self: start; margin-top: clamp(64px, 10svh, 104px); }   /* clear of the marks under the A */
 }
+
+/* the hero centred (Amma): TRACE and the intro line under it, centred across the page; on
+   laptops the pair also sits in the middle of the first screen */
+:root:root:root:root .dhero__side { grid-column: 1 / -1; justify-self: center; text-align: center; margin-left: auto; margin-right: auto; }
+:root:root:root:root .dhero__word { justify-self: center; }
+@media (min-width: 1024px) {
+  :root:root:root:root .dhero { min-height: 100svh; align-content: center; grid-template-rows: auto auto; row-gap: 0;
+    padding-top: calc(96px + env(safe-area-inset-top, 0px)); padding-bottom: 48px; }
+  :root:root:root:root .dhero__word { grid-row: 1; }
+  :root:root:root:root .dhero__side { grid-row: 2; margin-top: clamp(56px, 8svh, 88px); }
+}

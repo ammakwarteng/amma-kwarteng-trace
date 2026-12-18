@@ -125,3 +125,39 @@
 :root:root #projects .projects > .project > .project__no { order: -4; }
 :root:root #projects .projects > .project > .project__meta { order: -3; }
 :root:root #projects .projects > .project > .project__name { order: -2; margin-bottom: 8px; }
+
+/* ---------- projects as framed panels: one lab per panel, stacked, "+" marks on the corners ---------- */
+:root:root:root #projects .projects.projects--panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2.4vw, 28px);
+  overflow: visible; padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)); scroll-snap-type: none; }
+:root:root:root #projects .projects--panels > .project { flex: none; width: auto; box-sizing: border-box; margin: 0;
+  padding: clamp(28px, 4vw, 52px) clamp(20px, 3.4vw, 48px); border: 1px solid var(--line); border-radius: 0; background: none; }
+:root:root:root #projects .projects--panels > .project + .project { border-left: 1px solid var(--line); }
+:root:root:root #projects .projects--panels .project__rule { display: none; }
+:root:root:root #projects .projects--panels .project__lead figcaption,
+:root:root:root #projects .projects--panels .project__name,
+:root:root:root #projects .projects--panels .project__summary,
+:root:root:root #projects .projects--panels .project__tags { min-height: 0; }
+:root:root:root #projects .projects--panels .project__lead img { aspect-ratio: auto; object-fit: contain; }
+:root:root:root #projects .projects--panels .project__name { font-size: clamp(30px, 3.4vw, 52px); }
+:root:root:root #projects .projects--panels .project__summary { max-width: 42ch; }
+
+.project__plus { position: absolute; inset: 0; pointer-events: none; z-index: 2; display: none; }
+.projects--panels .project__plus { display: block; }
+.project__plus i { position: absolute; width: 11px; height: 11px; }
+.project__plus i::before, .project__plus i::after { content: ""; position: absolute; background: var(--white); }
+.project__plus i::before { left: 5px; top: 0; width: 1px; height: 11px; }
+.project__plus i::after { top: 5px; left: 0; width: 11px; height: 1px; }
+.project__plus i:nth-child(1) { top: 12px; left: 12px; }
+.project__plus i:nth-child(2) { top: 12px; right: 12px; }
+.project__plus i:nth-child(3) { bottom: 12px; left: 12px; }
+.project__plus i:nth-child(4) { bottom: 12px; right: 12px; }
+
+/* laptop: the words on the left, the screenshot large on the right */
+@media (min-width: 1024px) {
+  :root:root:root #projects .projects--panels > .project { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 4vw, 72px); row-gap: 12px; align-content: start; grid-auto-rows: min-content; }
+  :root:root:root #projects .projects--panels > .project > * { grid-column: 1; }
+  :root:root:root #projects .projects--panels > .project > .project__lead { grid-column: 2; grid-row: 1 / span 12; align-self: start; margin: 0; }
+  :root:root:root #projects .projects--panels > .project > .project__plus { grid-column: auto; }
+}
+:root:root:root #projects .projects--panels > .project > .project__plus { position: absolute; inset: 0; z-index: 2; }

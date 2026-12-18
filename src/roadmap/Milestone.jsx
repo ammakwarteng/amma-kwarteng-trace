@@ -74,7 +74,7 @@ export default function Milestone({ m, n, editing, edit, remove, projects, dates
               <div className="ar__block">
                 <p className="ar__label mono">projects</p>
                 {m.projects?.length
-                  ? <ul className="ar__topics">{m.projects.map((p) => <li key={p} className="ar__topic"><a href="/#projects">{projectName(p)}</a></li>)}</ul>
+                  ? <ul className="ar__topics">{m.projects.map((p) => <li key={p} className="ar__topic"><a href="/projects">{projectName(p)}</a></li>)}</ul>
                   : <p className="ar__certname">None linked yet</p>}
               </div>
             </>

@@ -19,8 +19,8 @@ const SVGNS = "http://www.w3.org/2000/svg";
 
 export default function Trail({ sections, start = 1 }) {
   const wrapRef = useRef(null);
-  // Every section starts closed; the visitor opens what they want to read.
-  const [open, setOpen] = useState(() => new Set());
+  // About starts open; every other section starts closed until the visitor opens it.
+  const [open, setOpen] = useState(() => new Set(sections.some((s) => s.id === "about") ? ["about"] : []));
   const toggle = (id) =>
     setOpen((prev) => {
       const next = new Set(prev);
@@ -28,8 +28,8 @@ export default function Trail({ sections, start = 1 }) {
       return next;
     });
 
-  // Jumping to a section (menu links, scroll arrow, a shared #link) opens it, except About,
-  // which stays closed until its own title is tapped.
+  // Jumping to a section (menu links, scroll arrow) opens it. Loading the page never opens
+  // anything else, even when the address ends in a #section.
   useEffect(() => {
     const autoOpens = (id) => id !== "about" && sections.some((s) => s.id === id);
     const openFromHash = () => {
@@ -42,7 +42,6 @@ export default function Trail({ sections, start = 1 }) {
       const id = a.getAttribute("href").slice(1);
       if (autoOpens(id)) { leaveTrace("access.read", id, "allow", "section"); setOpen((prev) => new Set(prev).add(id)); }
     };
-    openFromHash();
     window.addEventListener("hashchange", openFromHash);
     document.addEventListener("click", onClick);
     return () => {

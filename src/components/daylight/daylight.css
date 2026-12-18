@@ -221,19 +221,19 @@
 :root .resume__form { align-items: center; }
 :root .resume__form > .resume__btn { flex: none; margin-left: 8px; }
 :root .resume__form > .resume__btn, :root .email__copy, :root .project__more, :root .projects-wrap .project__more,
-:root .road__more, :root .site-footer__top, :root .dhero__replay, :root .cert__verify {
+:root .road__more, :root .site-footer__top, :root .dhero__replay, :root .cert__verify, :root .rx {
   position: relative; padding: 0; border: 0; border-radius: 0; background: none; color: var(--white); opacity: 1;
 }
 :root .resume__form > .resume__btn:hover, :root .resume__form > .resume__btn:disabled,
 :root .email__copy:hover, :root .project__more:hover, :root .road__more:hover, :root .site-footer__top:hover, :root .dhero__replay:hover { background: none; opacity: 1; }
 :root .resume__form > .resume__btn:disabled { cursor: default; }
 :root .resume__form > .resume__btn::after, :root .email__copy::after, :root .project__more::after,
-:root .road__more::after, :root .site-footer__top::after, :root .dhero__replay::after, :root .cert__verify::after {
+:root .road__more::after, :root .site-footer__top::after, :root .dhero__replay::after, :root .cert__verify::after, :root .rx::after {
   content: ""; position: absolute; left: -7px; top: 50%; top: 0.5lh; width: 1px; height: 0.95em; background: var(--white); transform: translateY(-50%);
 }
 /* (0.5lh: the line sits beside the first line of text, even when a label wraps onto two lines) */
 :root .resume__form > .resume__btn::before, :root .email__copy::before, :root .project__more::before,
-:root .road__more::before, :root .site-footer__top::before, :root .dhero__replay::before, :root .cert__verify::before {
+:root .road__more::before, :root .site-footer__top::before, :root .dhero__replay::before, :root .cert__verify::before, :root .rx::before {
   content: ""; position: absolute; inset: -12px -8px;
 }
 /* the projects row clips anything past a card's edge, so "read more" sits 7px in, leaving room for its line */
@@ -399,3 +399,44 @@
 @media (min-width: 1024px) {
   :root:root:root:root .dhero__word { font-size: min(calc((100vw - 2 * max(var(--gutter), env(safe-area-inset-left, 0px))) / 2.81), 54svh); }
 }
+
+/* ---------- resume: a locked document, opened with a code ----------
+   No card, frame or status labels: the document, one text action, and (once the document is
+   selected) an underline-only code field with "unlock" and "request access". Granted: the padlock
+   opens and the document's two actions take the place of the field. */
+:root:root .resume { display: grid; justify-items: start; gap: 0; max-width: none; }
+:root:root .trail__sec.is-right .resume { justify-items: end; margin-left: auto; }
+.resume__doc { display: block; padding: 0; margin: 0 0 18px; border: 0; background: none; color: var(--white); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.resume__doc:focus-visible { outline: 1px solid var(--white); outline-offset: 8px; }
+.rdoc { display: block; width: 76px; height: auto; overflow: visible; transition: transform 0.35s var(--ease, ease); }
+.resume__doc:hover .rdoc { transform: translateY(-3px); }
+.rdoc__back { fill: var(--black); stroke: rgba(255, 255, 255, 0.38); stroke-width: 1.2; stroke-linejoin: round; }
+.rdoc__page { fill: #151515; stroke: var(--white); stroke-width: 1.3; stroke-linejoin: round; }
+.rdoc__fold { fill: rgba(255, 255, 255, 0.16); stroke: var(--white); stroke-width: 1.3; stroke-linejoin: round; }
+.rdoc__lines { fill: none; stroke: rgba(255, 255, 255, 0.42); stroke-width: 1.2; stroke-linecap: round; }
+.rdoc__tag { fill: var(--white); font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.12em; }
+.rdoc__shackle { fill: none; stroke: var(--white); stroke-width: 2; }
+.rdoc__body { fill: var(--white); stroke: var(--black); stroke-width: 2.5; paint-order: stroke; }
+.rdoc__hole { stroke: var(--black); stroke-width: 1.8; stroke-linecap: round; }
+@media (prefers-reduced-motion: reduce) { .rdoc { transition: none; } .resume__doc:hover .rdoc { transform: none; } }
+
+:root:root .rx { margin-left: 7px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; cursor: pointer; font-family: var(--font-mono); }
+:root:root .rx:disabled { cursor: default; }
+:root:root .resume__access { display: grid; justify-items: start; gap: 14px; width: min(100%, 22rem); margin-top: 22px; overflow: hidden; }
+:root:root .resume__access[hidden] { display: none; }
+:root:root .trail__sec.is-right .resume__access { justify-items: end; }
+:root:root .resume__form { display: flex; align-items: flex-end; gap: 22px; width: 100%; margin: 0; flex-wrap: nowrap; }
+:root:root .resume__field { flex: 1 1 auto; min-width: 0; display: block; }
+:root:root .resume__field input { display: block; width: 100%; height: 40px; padding: 0 0 4px; margin: 0; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; background: transparent; color: var(--white); font-family: var(--font-ui); font-size: 18px; letter-spacing: 0.18em; outline: none; box-shadow: none;
+  transition: border-color 0.25s; }
+:root:root .resume__field input:focus, :root:root .resume__field input:focus-visible { border-bottom-color: var(--white); background: transparent; outline: none; }
+:root:root .resume__field input.is-denied { animation: resume-deny 0.9s steps(1, end) both; }
+@keyframes resume-deny { 0%, 50% { border-bottom-color: var(--threat); } 25%, 75% { border-bottom-color: var(--line); } 100% { border-bottom-color: var(--threat); } }
+:root:root .resume__form > .resume__btn { margin: 0 0 12px 7px; flex: none; }
+:root:root .resume__msg { margin: 0; min-height: 0; font-size: 15px; }
+:root:root .resume__msg:empty { display: none; }
+:root:root .resume__request { margin: 0 0 4px 7px; }
+:root:root .resume__actions { display: flex; flex-wrap: wrap; gap: 14px 36px; }
+@media (prefers-reduced-motion: reduce) { :root:root .resume__field input.is-denied { animation: none; border-bottom-color: var(--threat); } }
+@media (max-width: 760px) { .rdoc { width: 64px; } }

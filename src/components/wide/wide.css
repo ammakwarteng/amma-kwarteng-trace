@@ -24,12 +24,20 @@
   text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 4px; transition: border-color 0.2s; }
 .wrows__all:hover, .wrows__all:focus-visible { border-bottom-color: var(--white); outline: none; }
 
-/* phones: name and tools stacked, the picture a little taller */
+/* phones: the projects sit side by side and you swipe through them; the next one peeks in from
+   the right edge so it is clear there is more */
 @media (max-width: 760px) {
-  .wrow__link { grid-template-columns: 1fr; }
+  .wsec--projects { padding-left: 0; padding-right: 0; }
+  .wrows { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    border-top: 0; padding: 0 var(--pad-r) 4px var(--pad-l); scroll-padding-left: var(--pad-l); }
+  .wrows::-webkit-scrollbar { display: none; }
+  .wrow { flex: 0 0 84%; scroll-snap-align: start; border-bottom: 0; border-top: 1px solid var(--line); }
+  .wrow__link { grid-template-columns: 1fr; padding: 18px 0 0; gap: 10px; }
+  .wrow__name { font-size: clamp(28px, 8.4vw, 40px); }
   .wrow__tags { text-align: left; max-width: none; }
-  .wrow__pic { aspect-ratio: 16 / 10; margin-top: 6px; }
+  .wrow__pic { aspect-ratio: 16 / 10; margin-top: 6px; order: -1; }
   .wrow__link:hover .wrow__name { transform: none; }
+  .wrows__all { margin-left: var(--pad-l); }
 }
 
 /* ---- Contact: one big line ---- */

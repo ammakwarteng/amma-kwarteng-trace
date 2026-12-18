@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { about, projects } from "../../data/content.js";
@@ -11,11 +11,11 @@ const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /*
   The front page below TRACE, everything running the full width of the screen (Amma's choice,
   so no side is ever left empty):
+  Each section opens with a huge title that rises into view (after fine acts).
   About    the rest of the introduction as one statement; its words rise in as it comes into view.
   (The scrolling line of tools was removed at Amma's request; Tools() is kept but unused.)
-  Projects the labs side by side: on laptops the section holds still while they slide across as
-           you scroll; on phones you swipe through them. The pictures open from the bottom up as
-           they come into view. Reduced motion: stacked rows, no movement.
+  Projects the labs as a list beside one big picture; pointing at a name opens its picture from
+           the bottom up (after fine acts). Phones: each lab's picture with its name under it.
   Contact  lives in the footer (Footer.jsx).
 */
 
@@ -53,49 +53,54 @@ function Tools() {
   );
 }
 
-// one full-width row per lab: the name, the tools, and the lab's picture under them (every size)
-function Rows() {
+// a huge section title (after fine acts): the word rises into view from behind its own edge
+export function BigTitle({ id, children }) {
   const ref = useRef(null);
   useEffect(() => {
-    const sec = ref.current?.closest(".wsec--projects");
-    const track = ref.current;
-    if (!sec || !track) return;
-    // each picture opens from the bottom up as it comes into view
-    const pics = [...track.querySelectorAll(".wrow__pic")];
-    let reveal = [];
-    if (!STILL()) {
-      gsap.set(pics, { clipPath: "inset(100% 0 0 0)" });
-      reveal = pics.map((pic, k) => ScrollTrigger.create({
-        trigger: matchMedia("(min-width: 761px)").matches ? sec : pic,
-        start: "top 75%", once: true,
-        onEnter: () => gsap.to(pic, { clipPath: "inset(0% 0 0 0)", duration: 1.2, ease: "power4.inOut", delay: matchMedia("(min-width: 761px)").matches ? k * 0.12 : 0 }),
-      }));
-    }
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 761px) and (prefers-reduced-motion: no-preference)", () => {
-      sec.classList.add("is-h");
-      const dist = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
-      const tw = gsap.to(track, { x: () => -dist(), ease: "none",
-        scrollTrigger: { trigger: sec, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true } });
-      return () => { tw.scrollTrigger?.kill(); tw.kill(); gsap.set(track, { clearProps: "transform" }); sec.classList.remove("is-h"); };
+    const el = ref.current?.firstElementChild;
+    if (!el || STILL()) return;
+    gsap.set(el, { yPercent: 105 });
+    const st = ScrollTrigger.create({
+      trigger: ref.current, start: "top 88%", once: true,
+      onEnter: () => gsap.to(el, { yPercent: 0, duration: 1.2, ease: "expo.out" }),
     });
-    return () => { mm.revert(); reveal.forEach((t) => t.kill()); gsap.set(pics, { clearProps: "clipPath" }); };
+    return () => { st.kill(); gsap.set(el, { clearProps: "all" }); };
   }, []);
+  return <h2 id={id} className="wtitle" ref={ref}><span>{children}</span></h2>;
+}
+
+// the labs as a list beside one big picture (after fine acts): pointing at a name opens its
+// picture from the bottom up. On phones each lab is its picture with its name under it.
+function Work() {
+  const [on, setOn] = useState(0);
+  const picsRef = useRef(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const pic = picsRef.current?.children[on];
+    if (!pic || STILL()) return;
+    gsap.fromTo(pic, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.8, ease: "power3.inOut", overwrite: true });
+  }, [on]);
   return (
-    <>
-      <ol className="wrows" ref={ref}>
-        {projects.map((p) => (
-          <li key={p.slug} className="wrow">
-            <a href={`/projects/${p.slug}`} className="wrow__link">
-              <span className="wrow__name">{p.name}</span>
-              <span className="wrow__tags mono">{p.tags.join(" · ")}</span>
-              <span className="wrow__pic" aria-hidden="true"><img src={url(p.gallery[0].src)} alt="" loading="lazy" width="1120" height="700" /></span>
+    <div className="wwork">
+      <ol className="wwork__list">
+        {projects.map((p, k) => (
+          <li key={p.slug} className={k === on ? "is-on" : ""}>
+            <a href={`/projects/${p.slug}`} className="wwork__link" onMouseEnter={() => setOn(k)} onFocus={() => setOn(k)}>
+              <span className="wwork__pic wwork__pic--inline" aria-hidden="true"><img src={url(p.gallery[0].src)} alt="" loading="lazy" width="1120" height="700" /></span>
+              <span className="wwork__name">{p.name}</span>
+              <span className="wwork__tags mono">{p.tags.join(" · ")}</span>
             </a>
           </li>
         ))}
+        <li className="wwork__all"><a className="mono" href="/projects">All projects →</a></li>
       </ol>
-      <a className="wrows__all mono" href="/projects">All projects →</a>
-    </>
+      <div className="wwork__pics" ref={picsRef} aria-hidden="true">
+        {projects.map((p, k) => (
+          <span key={p.slug} className={`wwork__pic ${k === on ? "is-on" : ""}`}><img src={url(p.gallery[0].src)} alt="" loading="lazy" width="1120" height="700" /></span>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -103,12 +108,12 @@ export default function Wide() {
   return (
     <div className="wide">
       <section id="about" className="wsec wsec--about" aria-labelledby="h-about">
-        <h2 id="h-about" className="visually-hidden">About</h2>
+        <BigTitle id="h-about">About</BigTitle>
         <Statement />
       </section>
       <section id="projects" className="wsec wsec--projects" aria-labelledby="h-projects">
-        <h2 id="h-projects" className="visually-hidden">Projects</h2>
-        <Rows />
+        <BigTitle id="h-projects">Projects</BigTitle>
+        <Work />
       </section>
     </div>
   );

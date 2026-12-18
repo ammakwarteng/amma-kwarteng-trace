@@ -66,6 +66,6 @@ export const navItems = [
   { id: "certifications", label: "Certifications", kicker: "the credentials", ready: false },
   { id: "community", label: "Community", kicker: "the network", ready: false },
   { id: "volunteer", label: "Volunteer", kicker: "giving back", ready: false },
-  { id: "resume", label: "Resume", kicker: "the record", ready: true },
+  { id: "resume", label: "Resume", kicker: "the record", ready: false },
   { id: "contact", label: "Contact", kicker: "get in touch", ready: true },
 ].filter((item) => item.ready);

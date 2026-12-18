@@ -44,5 +44,5 @@ Amma's standing preferences. Follow them for every change, including new pages a
   drawing and intro, Projects, Skills, Certifications, Community, Resume and Contact, in the original fonts.
 - To look at it: `git checkout 944749c`. To bring it back, ask; it can be restored onto the working branch.
 - Checkpoint before the narrative redesign (December 2026): commit `ab26f86` (hero, typographic
-- The narrative/cubes homepage experiments are saved at commit `334c66b` (not in use).
   PROJECTS/RESUME scroll, /projects page).
+- The narrative/cubes homepage experiments are saved at commit `334c66b` (not in use).

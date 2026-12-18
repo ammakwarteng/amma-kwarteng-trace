@@ -19,8 +19,8 @@ const SVGNS = "http://www.w3.org/2000/svg";
 
 export default function Trail({ sections, start = 1 }) {
   const wrapRef = useRef(null);
-  // Every section starts open, so all the work is in view (Amma's request); a title still closes it.
-  const [open, setOpen] = useState(() => new Set(sections.map((s) => s.id)));
+  // Every section starts closed; the visitor opens what they want to read.
+  const [open, setOpen] = useState(() => new Set());
   const toggle = (id) =>
     setOpen((prev) => {
       const next = new Set(prev);
@@ -392,7 +392,7 @@ export default function Trail({ sections, start = 1 }) {
       {sections.map((s, i) => {
         const isOpen = open.has(s.id);
         const panelId = `${s.id}-panel`;
-        return [(
+        return (
           <section
             key={s.id}
             id={s.id}
@@ -401,7 +401,6 @@ export default function Trail({ sections, start = 1 }) {
           >
             <div className="trail__head-row">
               <span className="trail__hop mono">{s.kicker || s.label}</span>
-              {s.note}
             </div>
             <h2 className="trail__h" id={`${s.id}-title`}>
               <button
@@ -422,7 +421,7 @@ export default function Trail({ sections, start = 1 }) {
               </div>
             </div>
           </section>
-        )].concat(s.after ? [<div key={`${s.id}-after`} className="trail__after">{s.after}</div>] : []);
+        );
       })}
     </div>
   );

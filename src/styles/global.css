@@ -29,7 +29,8 @@
   --font-display: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-ui: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-hero: "Bodoni Moda Variable", "Bodoni 72", Didot, "Didot LT STD", serif;   /* hero title and magazine headings */
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* labels used the typewriter face (JetBrains Mono) until Amma asked for her own font everywhere */
+  --font-mono: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
   --gutter: clamp(16px, 7.5vw, 148px);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);

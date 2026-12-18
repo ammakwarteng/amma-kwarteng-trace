@@ -71,7 +71,7 @@
 @media (max-width: 760px) { .dhero .hero__player { position: static; order: 0; } }
 
 /* ---------- reading text inside the opened sections ----------
-   Same fonts (Inter Tight for reading, JetBrains Mono for labels); only the setting changes:
+   Same fonts (Inter Tight for reading and, since December 2026, for labels too); only the setting changes:
    sentences get a little more air than the giant titles, long text in the right-hand sections
    reads left-aligned, and the contact email sits a step below the section title. */
 /* (":root" keeps these ahead of the section stylesheets, which load after this one) */

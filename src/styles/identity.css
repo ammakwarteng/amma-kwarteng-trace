@@ -57,7 +57,7 @@
 
 /* ---------- Identification label ---------- */
 .idl {
-  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;

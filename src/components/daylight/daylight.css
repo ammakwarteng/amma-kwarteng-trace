@@ -461,3 +461,10 @@
 
 /* the small labels above section titles ("the profile", "the work" …) are off (Amma's request) */
 :root:root:root .trail__hop { display: none; }
+
+/* no small line beside the buttons (Amma): UNLOCK RESUME, UNLOCK, REQUEST ACCESS, COPY and the rest */
+:root:root .resume__form > .resume__btn::after, :root:root .email__copy::after, :root:root .project__more::after,
+:root:root .road__more::after, :root:root .site-footer__top::after, :root:root .dhero__replay::after, :root:root .cert__verify::after, :root:root .rx::after { content: none; }
+/* with the line gone, the buttons start right on the left edge */
+:root:root:root .rx, :root:root .project__more, :root:root .road__more, :root:root .cert__verify { margin-left: 0; }
+:root:root .resume__form > .resume__btn { margin-left: 16px; }

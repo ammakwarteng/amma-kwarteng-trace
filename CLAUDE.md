@@ -38,3 +38,8 @@ Amma's standing preferences. Follow them for every change, including new pages a
   intro storyline): UPPERCASE.
 - Your name is written "Amma Kwarteng" everywhere it appears (footer). The top of each page shows only
   the crosshair mark, no name (Amma's choice). Only email addresses stay lowercase.
+
+## Original design (saved)
+- Amma's original full design is commit `944749c` (live until December 2026): About with the identity
+  drawing and intro, Projects, Skills, Certifications, Community, Resume and Contact, in the original fonts.
+- To look at it: `git checkout 944749c`. To bring it back, ask; it can be restored onto the working branch.

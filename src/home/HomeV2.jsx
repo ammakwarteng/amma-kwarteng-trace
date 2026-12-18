@@ -12,8 +12,10 @@ gsap.registerPlugin(ScrollTrigger);
   Homepage experiment (see flags.js), confined to the homepage:
   - TRACE (the real wordmark, outlined A and its marks) starts oversized near the bottom of the
     first screen; the marks lock onto the A, then it glides into the upper left, where it stays.
-  - The hero: "Exploring cybersecurity through" stays still while the last word turns over
-    (governance, identity, authentication, authorization); the hero stays black.
+  - Opening: TRACE sits big at the bottom of a black screen, the marks lock onto the A, then the
+    black lifts away with TRACE riding up into the upper left.
+  - The hero: "Exploring cybersecurity through" stays still; every few seconds the next colour
+    (warm off-white, black) rises from the bottom carrying the next word.
   - Menu: a full-screen black overlay, large left-aligned links with thin lines between them,
     LinkedIn and GitHub beneath, opening and closing smoothly.
   No opening screen on this homepage (App.jsx). Reduced motion: TRACE sits in the corner with
@@ -23,14 +25,10 @@ gsap.registerPlugin(ScrollTrigger);
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const LEAD = "Exploring cybersecurity through";
 const PHRASES = ["governance.", "identity.", "authentication.", "authorization."];
-// black only (Amma's choice): the background stays black while the word changes; to bring the
-// black and white flips back, alternate { bg: "#ffffff", ink: "#0a0a0a" } in here
-const PHASES = [
-  { bg: "#0a0a0a", ink: "#ffffff" },
-  { bg: "#0a0a0a", ink: "#ffffff" },
-  { bg: "#0a0a0a", ink: "#ffffff" },
-  { bg: "#0a0a0a", ink: "#ffffff" },
-];
+// warm off-white and black, taking turns (Amma's choice); each new colour rises from the bottom
+const OFF = { bg: "#FAF7F8", ink: "#0a0a0a" };
+const BLACK = { bg: "#0a0a0a", ink: "#ffffff" };
+const PHASES = [OFF, BLACK, OFF, BLACK];
 const HOLD = 2.8;   // seconds each phrase stays
 
 const LOGOS = {
@@ -137,93 +135,120 @@ export default function HomeV2() {
   const heroRef = useRef(null);
   const wordRef = useRef(null);
   const rotRef = useRef(null);
+  const wipeRef = useRef(null);
+  const curtainRef = useRef(null);
 
-  // the phrases turn over, each with its background; resting at the top of the page only
   useEffect(() => {
-    const hero = heroRef.current, rot = rotRef.current;
-    if (!hero || !rot || matchMedia(REDUCE).matches) return;
-    const items = [...rot.querySelectorAll(".h2-rot__item")];
+    const hero = heroRef.current, word = wordRef.current, rot = rotRef.current;
+    const wipe = wipeRef.current, curtain = curtainRef.current;
+    if (!hero || !word || !rot || !wipe || !curtain) return;
     const root = document.documentElement;
-    let i = 0, timer = null, atTop = true;
-    gsap.set(items, { yPercent: 110 });
-    gsap.set(items[0], { yPercent: 0 });
-    const paint = () => {
-      const ph = atTop ? PHASES[i] : PHASES[0];
-      root.style.setProperty("--h2-bg", ph.bg);
-      root.style.setProperty("--h2-ink", ph.ink);
-    };
-    const next = () => {
-      const cur = items[i];
-      i = (i + 1) % items.length;
-      gsap.to(cur, { yPercent: -110, duration: 0.9, ease: "power3.inOut" });
-      gsap.fromTo(items[i], { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "power3.inOut" });
-      paint();
-      timer = gsap.delayedCall(HOLD, next);
-    };
-    const start = () => { if (!timer) timer = gsap.delayedCall(HOLD, next); };
-    const stop = () => { timer?.kill(); timer = null; };
-    paint();
-    const st = ScrollTrigger.create({
-      trigger: hero, start: "top top", end: "+=24",
-      onLeave: () => { atTop = false; stop(); paint(); },
-      onEnterBack: () => { atTop = true; paint(); start(); },
-    });
-    if (root.classList.contains("is-loading")) addEventListener("trace:intro-done", start, { once: true });
-    else start();
-    return () => { stop(); st.kill(); removeEventListener("trace:intro-done", start); root.style.removeProperty("--h2-bg"); root.style.removeProperty("--h2-ink"); };
-  }, []);
-
-  // TRACE: starts oversized near the bottom of the first screen, then glides into the upper left
-  // once the page has loaded, and stays there
-  useEffect(() => {
-    const word = wordRef.current, hero = heroRef.current;
-    if (!word || !hero) return;
-    const root = document.documentElement;
+    const header = word.closest(".header");
     const copy = hero.querySelector(".h2__copy");
     const lockOn = () => word.querySelector(".lockword")?.classList.add("is-in");
-    if (matchMedia(REDUCE).matches) { lockOn(); return; }
+    const paint = (ph) => { root.style.setProperty("--h2-bg", ph.bg); root.style.setProperty("--h2-ink", ph.ink); };
+
+    if (matchMedia(REDUCE).matches) { lockOn(); curtain.hidden = true; paint(PHASES[0]); return () => { root.style.removeProperty("--h2-bg"); root.style.removeProperty("--h2-ink"); }; }
+
+    // ---- the phrases: every few seconds the next colour rises from the bottom, carrying the next phrase
+    const items = [...rot.querySelectorAll(".h2-rot__item")];
+    const wipeItems = [...wipe.querySelectorAll(".h2-rot__item")];
+    let i = 0, timer = null, atTop = true, wiping = null;
+    const show = (k) => {
+      items.forEach((el, n) => { el.style.visibility = n === k ? "visible" : "hidden"; });
+    };
+    const next = () => {
+      const k = (i + 1) % items.length, ph = PHASES[k];
+      wipe.style.setProperty("--h2-bg", ph.bg);
+      wipe.style.setProperty("--h2-ink", ph.ink);
+      wipeItems.forEach((el, n) => { el.style.visibility = n === k ? "visible" : "hidden"; });
+      wiping = gsap.fromTo(wipe, { clipPath: "inset(100% 0 0 0)" }, {
+        clipPath: "inset(0% 0 0 0)", duration: 1.1, ease: "power3.inOut",
+        onComplete: () => {
+          i = k; show(i); paint(ph);
+          gsap.set(wipe, { clipPath: "inset(100% 0 0 0)" });
+          wiping = null;
+          timer = gsap.delayedCall(HOLD, next);
+        },
+      });
+    };
+    const start = () => { if (!timer && !wiping) timer = gsap.delayedCall(HOLD, next); };
+    const stop = () => { timer?.kill(); timer = null; };
+    show(0); paint(PHASES[0]);
+    gsap.set(wipe, { clipPath: "inset(100% 0 0 0)" });
+    let ready = false;
+    const st = ScrollTrigger.create({
+      trigger: hero, start: "top top", end: "+=24",
+      onLeave: () => { atTop = false; stop(); },
+      onEnterBack: () => { atTop = true; if (ready) start(); },
+    });
+
+    // ---- the opening: TRACE sits big at the bottom of a black screen; the marks lock onto the A,
+    // then the black lifts away, TRACE riding up with it into the upper left
     const fs = parseFloat(getComputedStyle(word).fontSize);
     const gutter = word.getBoundingClientRect().left;
     const big = Math.min((innerWidth - 2 * gutter) / 2.81, innerHeight * 0.5);
     const s0 = big / fs;
     const r = word.getBoundingClientRect();
     const y0 = innerHeight - r.height * s0 - big * 0.16 - 24 - r.top;
-    // the fine lines of the A keep their proper weight at every size
     const lines = () => {
       const sc = gsap.getProperty(word, "scaleX") || 1;
       word.style.setProperty("--h2-sw", Math.max(1, 0.012 * fs * sc) / sc + "px");
     };
+    // the black's lower edge follows just under TRACE as it rises
+    const pad = big * 0.16 + 24;
+    const follow = () => {
+      lines();
+      const b = word.getBoundingClientRect().bottom;
+      const p = gsap.getProperty(word, "scaleX") === 1 ? 1 : (s0 - gsap.getProperty(word, "scaleX")) / (s0 - 1);
+      const edge = Math.min(innerHeight, b + pad * (1 - p) + 20 * p);
+      gsap.set(curtain, { clipPath: `inset(0 0 ${Math.max(0, innerHeight - edge)}px 0)` });
+    };
+    header.style.setProperty("--h2-ink", "#ffffff");
     gsap.set(word, { transformOrigin: "0 0", x: 0, y: y0, scale: s0 });
     gsap.set(copy, { autoAlpha: 0, y: 24 });
+    gsap.set(curtain, { clipPath: "inset(0 0 0px 0)" });
     lines();
-    let tl = null;
-    const go = () => {
-      // the marks lock onto the A while TRACE is still big, then it rises with them on
-      tl = gsap.timeline({ delay: 0.3 })
-        .add(lockOn, 0)
-        .to(word, { y: 0, scale: 1, duration: 1.6, ease: "expo.inOut", onUpdate: lines }, 1.2)
-        .to(copy, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, 2.5);
+    window.__lenis?.stop?.();
+    const tl = gsap.timeline({ delay: 0.3, onComplete: () => { window.__lenis?.start?.(); ready = true; if (atTop) start(); } })
+      .add(lockOn, 0)
+      .to(word, { y: 0, scale: 1, duration: 1.6, ease: "expo.inOut", onUpdate: follow }, 1.2)
+      .to(curtain, { clipPath: "inset(0 0 100% 0)", duration: 0.6, ease: "power3.inOut" }, 2.8)
+      .to(header, { "--h2-ink": PHASES[0].ink, duration: 0.3, ease: "none" }, 2.95)
+      .set(curtain, { display: "none" })
+      .to(copy, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, 2.95);
+
+    return () => {
+      tl.kill(); stop(); wiping?.kill(); st.kill(); lockOn();
+      window.__lenis?.start?.();
+      gsap.set([word, copy, curtain, wipe], { clearProps: "all" });
+      word.style.removeProperty("--h2-sw"); header.style.removeProperty("--h2-ink");
+      items.forEach((el) => { el.style.visibility = ""; });
+      root.style.removeProperty("--h2-bg"); root.style.removeProperty("--h2-ink");
     };
-    if (root.classList.contains("is-loading")) addEventListener("trace:intro-done", go, { once: true });
-    else go();
-    return () => { removeEventListener("trace:intro-done", go); tl?.kill(); lockOn(); gsap.set([word, copy], { clearProps: "all" }); word.style.removeProperty("--h2-sw"); };
   }, []);
+
+  const statement = (withRef) => (
+    <div className="h2__copy">
+      <p className="h2-rot" ref={withRef ? rotRef : undefined}>
+        <span className="h2-rot__lead">{LEAD}</span>
+        {withRef && <span className="visually-hidden"> {PHRASES.join(" ").replace(/\./g, ",").replace(/,$/, ".")}</span>}
+        <span className="h2-rot__win" aria-hidden="true">
+          {PHRASES.map((p) => <span key={p} className="h2-rot__item">{p}</span>)}
+        </span>
+        <span className="h2-rot__all" aria-hidden="true">{PHRASES[0]}</span>
+      </p>
+    </div>
+  );
 
   return (
     <>
       <Nav wordRef={wordRef} />
       <section className="h2" id="top" ref={heroRef} aria-label={`TRACE, the portfolio of ${owner.name}`}>
         <h1 className="visually-hidden">TRACE, the portfolio of {owner.name}</h1>
-        <div className="h2__copy">
-          <p className="h2-rot" ref={rotRef}>
-            <span className="h2-rot__lead">{LEAD}</span>
-            <span className="visually-hidden"> {PHRASES.join(" ").replace(/\./g, ",").replace(/,$/, ".")}</span>
-            <span className="h2-rot__win" aria-hidden="true">
-              {PHRASES.map((p) => <span key={p} className="h2-rot__item">{p}</span>)}
-            </span>
-            <span className="h2-rot__all" aria-hidden="true">{PHRASES[0]}</span>
-          </p>
-        </div>
+        {statement(true)}
+        <div className="h2__wipe" ref={wipeRef} aria-hidden="true">{statement(false)}</div>
+        <div className="h2__curtain" ref={curtainRef} aria-hidden="true" />
       </section>
     </>
   );

@@ -10,7 +10,7 @@ import Community from "./components/sections/Community.jsx";
 import Volunteer from "./components/sections/Volunteer.jsx";
 import { navItems, links } from "./data/site.js";
 import { Statement } from "./components/story/Story.jsx";
-import Cinema from "./components/cinema/Cinema.jsx";
+import Narrative from "./components/narrative/Narrative.jsx";
 
 // Each section that is ready (see navItems in site.js). About is part of the hero stage
 // (Hero.jsx), so the numbered sections below it start at 02.
@@ -59,9 +59,8 @@ export default function App() {
           <Header />
           <HeroDaylight />
         </div>
-        {/* the opening and intro, then the typographic shot (PROJECTS, RESUME), then the resume and contact (Projects itself lives at /projects) */}
-        <Trail sections={sections.filter((s) => s.id === "about")} />
-        <Cinema />
+        {/* the opening and intro, then the story (Narrative.jsx, which opens the projects), then the resume and contact (Projects itself lives at /projects) */}
+        <Narrative />
         <Trail sections={sections.filter((s) => s.id !== "about" && s.id !== "projects")} start={3} />
       </main>
       <footer className="site-footer mono">

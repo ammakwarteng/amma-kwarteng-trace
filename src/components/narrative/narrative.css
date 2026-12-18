@@ -1,0 +1,91 @@
+/* The homepage story (Narrative.jsx): cubes on a stage that holds still, words scrolling past. */
+.nv { position: relative; --cx: 71%; --cy: 52%; }
+.nv__stage {
+  --u: clamp(26px, 2.5vw, 42px);
+  position: sticky; top: 0; height: 100vh; height: 100svh; pointer-events: none; z-index: 0;
+}
+.nv__flow { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+
+/* the cubes, in one 3D scene seen from above at an angle */
+.nv__view { position: absolute; left: var(--cx); top: var(--cy); width: 0; height: 0; perspective: 1400px; }
+.nv__scene { position: absolute; transform-style: preserve-3d; transform: rotateX(-26deg) rotateY(-38deg); }
+.nv__cube {
+  position: absolute; width: var(--u); height: var(--u); margin: calc(var(--u) / -2) 0 0 calc(var(--u) / -2);
+  transform-style: preserve-3d; will-change: transform;
+}
+.nv__f {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+}
+/* fixed light from above and to the left: light top, mid front, dark side */
+.nv__f--front  { transform: translateZ(calc(var(--u) / 2)); background: #cfcfcc; }
+.nv__f--back   { transform: rotateY(180deg) translateZ(calc(var(--u) / 2)); background: #8d8d8a; }
+.nv__f--right  { transform: rotateY(90deg) translateZ(calc(var(--u) / 2)); background: #a4a4a1; }
+.nv__f--left   { transform: rotateY(-90deg) translateZ(calc(var(--u) / 2)); background: #e4e4e1; }
+.nv__f--top    { transform: rotateX(90deg) translateZ(calc(var(--u) / 2)); background: #f6f6f4; }
+.nv__f--bottom { transform: rotateX(-90deg) translateZ(calc(var(--u) / 2)); background: #6f6f6c; }
+
+/* access lines: fine, drawn from the crosshair */
+.nv__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nv__line { stroke: var(--white); stroke-width: 1; stroke-dasharray: 1; fill: none; }
+
+/* the crosshair: a dot and ring while asking, opening wide to lock onto the block */
+.nv__hub {
+  --lock: 0;
+  position: absolute; left: var(--cx); top: var(--cy); width: 120px; height: 120px; margin: -60px 0 0 -60px;
+  overflow: visible; fill: none; stroke: var(--white); stroke-width: 1px;
+  transform: scale(calc(0.42 + var(--lock) * var(--hub-grow, 2.3)));
+}
+.nv__hub * { vector-effect: non-scaling-stroke; }
+.nv__hub-dot { fill: var(--white); stroke: none; opacity: calc(1 - var(--lock)); }
+.nv__hub-ring { transform: scale(calc(1 + var(--lock) * 1.4)); }
+.nv__hub-ticks { opacity: var(--lock); }
+
+/* the way into the projects: the block itself, named beneath it */
+.nv__enter {
+  position: absolute; left: var(--cx); top: var(--cy);
+  width: calc(var(--u) * 6); height: calc(var(--u) * 6); margin: calc(var(--u) * -3) 0 0 calc(var(--u) * -3);
+  pointer-events: auto; color: var(--white); text-decoration: none; border-radius: 50%;
+}
+.nv__enter span {
+  position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
+  font-family: var(--font-display); font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -0.04em; line-height: 1;
+  white-space: nowrap; padding-bottom: 4px; border-bottom: 1px solid var(--line); transition: border-color 0.3s var(--ease);
+}
+.nv__enter:hover span, .nv__enter:focus-visible span { border-bottom-color: var(--white); }
+.nv__enter:focus-visible { outline: 1px solid var(--white); outline-offset: 6px; }
+
+/* the words: staggered lines, each word revealed as it is read */
+.nv__beat {
+  min-height: 118vh; display: flex; align-items: center;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px));
+}
+.nv__beat--end { min-height: 75vh; }
+.nv__say {
+  margin: 0; max-width: 60vw; perspective: 900px;
+  font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 5.4vw, 92px);
+  line-height: 1.02; letter-spacing: -0.05em; color: var(--white);
+}
+.nv__ln { display: block; }
+.nv__ln--1 { margin-left: 1.3em; }
+.nv__ln--2 { margin-left: 0.45em; }
+.nv__ln--3 { margin-left: 2.4em; }
+.nv__w { display: inline; }
+
+/* phones: the cubes keep the top of the screen, the words are read beneath them */
+@media (max-width: 760px) {
+  .nv { --cx: 50%; --cy: 25%; }
+  .nv__stage { --u: 24px; z-index: 2; }
+  .nv__hub { --hub-grow: 1.35; }
+  .nv__stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 47%; background: var(--black, #0a0a0a); }
+  .nv__beat { align-items: flex-end; padding-bottom: 14vh; min-height: 105vh; }
+  .nv__beat--end { min-height: 60vh; }
+  .nv__say { max-width: none; font-size: 10.4vw; }
+  .nv__ln--1 { margin-left: 0.8em; }
+  .nv__ln--2 { margin-left: 0.25em; }
+  .nv__ln--3 { margin-left: 1.5em; }
+  .nv__enter span { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nv__stage { position: relative; }
+}

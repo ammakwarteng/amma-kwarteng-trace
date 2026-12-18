@@ -43,3 +43,5 @@ Amma's standing preferences. Follow them for every change, including new pages a
 - Amma's original full design is commit `944749c` (live until December 2026): About with the identity
   drawing and intro, Projects, Skills, Certifications, Community, Resume and Contact, in the original fonts.
 - To look at it: `git checkout 944749c`. To bring it back, ask; it can be restored onto the working branch.
+- Checkpoint before the narrative redesign (December 2026): commit `ab26f86` (hero, typographic
+  PROJECTS/RESUME scroll, /projects page).

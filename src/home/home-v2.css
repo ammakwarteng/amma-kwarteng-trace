@@ -11,12 +11,6 @@
     calc(120px + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px));
   background: var(--h2-bg); color: var(--h2-ink);
 }
-/* the opening black, lifting away from the bottom up */
-.h2__curtain { position: absolute; inset: 0; z-index: 30; background: #0a0a0a; height: 100vh; height: 100lvh; }
-.h2-word.h2-big {
-  position: absolute; left: max(var(--gutter), env(safe-area-inset-left, 0px)); bottom: 0.16em; margin-bottom: 24px;
-  --white: #fff; color: #fff; font-size: min(calc((100vw - 2 * var(--gutter)) / 2.81), 50vh);
-}
 /* each word of the statement rises in from behind its own edge */
 .h2-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
 .h2-w > span { display: inline-block; }
@@ -74,7 +68,6 @@
 
 /* ---- reduced motion: TRACE in the corner, the phrases as one still sentence ---- */
 @media (prefers-reduced-motion: reduce) {
-  .h2__curtain { display: none; }
   .h2-rot__win { display: none; }
   .h2-rot__all { display: block; }
   .nv-menu__line { transition: none; }

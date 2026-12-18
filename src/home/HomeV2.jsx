@@ -10,11 +10,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 /*
   Homepage experiment (see flags.js), confined to the homepage:
-  - TRACE (the real wordmark, outlined A and its marks) starts oversized near the bottom of the
-    first screen; the marks lock onto the A, then it glides into the upper left, where it stays.
-  - Opening (after fine acts): a black screen; TRACE rises into view near its bottom, the marks
-    lock onto the A, then the whole black screen slides up and away with TRACE, and the statement
-    rises in word by word. The small TRACE waits in the upper left underneath.
+  - On load TRACE sits in the upper left and the statement rises in word by word (the big
+    black opening was removed at Amma's request; it is in git history, commit 2de7174).
   - The hero, black: "Exploring cybersecurity / through ___." stays still; every few seconds the
     last word changes letter by letter.
   - Menu: a full-screen black overlay, large left-aligned links,
@@ -133,17 +130,15 @@ export default function HomeV2() {
   const heroRef = useRef(null);
   const wordRef = useRef(null);
   const rotRef = useRef(null);
-  const curtainRef = useRef(null);
 
   useEffect(() => {
     const hero = heroRef.current, word = wordRef.current, rot = rotRef.current;
-    const curtain = curtainRef.current;
-    if (!hero || !word || !rot || !curtain) return;
+    if (!hero || !word || !rot) return;
     const root = document.documentElement;
     const lockOn = () => word.querySelector(".lockword")?.classList.add("is-in");
     const paint = (ph) => { root.style.setProperty("--h2-bg", ph.bg); root.style.setProperty("--h2-ink", ph.ink); };
 
-    if (matchMedia(REDUCE).matches) { lockOn(); curtain.hidden = true; paint(PHASES[0]); return () => { root.style.removeProperty("--h2-bg"); root.style.removeProperty("--h2-ink"); }; }
+    if (matchMedia(REDUCE).matches) { lockOn(); paint(PHASES[0]); return () => { root.style.removeProperty("--h2-bg"); root.style.removeProperty("--h2-ink"); }; }
 
     // ---- the phrases: every few seconds the last word changes, letter by letter: the old letters
     // slide up and out, the new ones rise in after them (black only, Amma's choice)
@@ -168,30 +163,17 @@ export default function HomeV2() {
       onEnterBack: () => { atTop = true; if (ready) start(); },
     });
 
-    // ---- the opening (after fine acts): a black screen; TRACE rises up into view near its bottom,
-    // the marks lock onto the A, then the whole black screen slides up and away, TRACE with it,
-    // and the statement rises in line by line
-    const big = curtain.querySelector(".h2-big");
-    const bigLine = big.querySelector(".lockword > span");
-    const bigLock = () => big.querySelector(".lockword")?.classList.add("is-in");
+    // ---- on load: TRACE is already in the upper left; the statement rises in word by word
+    // (the big black opening was removed at Amma's request)
     const risers = [...hero.querySelectorAll(".h2-w > span"), ...chars[0]];
     lockOn();
-    gsap.set(bigLine, { clipPath: "inset(-40% -20% 0 -20%)" });
-    gsap.set(big.querySelector(".lockword"), { yPercent: 105 });
     gsap.set(risers, { yPercent: 110 });
-    window.__lenis?.stop?.();
-    const tl = gsap.timeline({ delay: 0.3, onComplete: () => { window.__lenis?.start?.(); ready = true; if (atTop) start(); } })
-      .to(big.querySelector(".lockword"), { yPercent: 0, duration: 1.1, ease: "expo.out" }, 0)
-      .set(bigLine, { clearProps: "clipPath" }, 1.0)
-      .add(bigLock, 1.0)
-      .to(curtain, { yPercent: -100, duration: 1.2, ease: "power4.inOut" }, 2.5)
-      .to(risers, { yPercent: 0, duration: 1.0, ease: "power3.out", stagger: 0.03 }, 3.05)
-      .set(curtain, { display: "none" });
+    const tl = gsap.timeline({ delay: 0.3, onComplete: () => { ready = true; if (atTop) start(); } })
+      .to(risers, { yPercent: 0, duration: 1.0, ease: "power3.out", stagger: 0.03 }, 0);
 
     return () => {
       tl.kill(); stop(); turning?.kill(); st.kill(); lockOn();
-      window.__lenis?.start?.();
-      gsap.set([curtain, ...risers, ...chars.flat()], { clearProps: "all" });
+      gsap.set([...risers, ...chars.flat()], { clearProps: "all" });
       root.style.removeProperty("--h2-bg"); root.style.removeProperty("--h2-ink");
     };
   }, []);
@@ -218,9 +200,6 @@ export default function HomeV2() {
               <span className="h2-rot__all" aria-hidden="true">{PHRASES[0]}</span>
             </span>
           </p>
-        </div>
-        <div className="h2__curtain" ref={curtainRef} aria-hidden="true">
-          <span className="h2-word h2-big"><LockWord text="trace" at={2} manual /></span>
         </div>
       </section>
     </>

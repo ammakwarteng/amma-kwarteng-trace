@@ -6,29 +6,32 @@ import "./narrative.css";
 gsap.registerPlugin(ScrollTrigger);
 
 /*
-  The homepage story. Amma's two sentences, set in staggered lines, and a small set of cubes that
-  live in the empty space beside the words and act them out as each word is read.
+  The homepage story: Amma's words in staggered lines, alternating sides, and a small set of cubes
+  living in the space beside them that act out each sentence as it is read.
 
-    "I like knowing who has access to what, and why."
-        who         the crosshair appears, tied by a fine line to the word: an identity
-        has access  lines reach out from it
-        to what,    the cubes settle at the ends of the lines: the resources
-        and why.    corner marks close around the whole group: governance
-    "I break my own labs so I learn how to fix them."
-        the group travels down with the reader; on "break" the lines cut and the cubes tumble apart
-    Projects
-        they assemble into one block; the crosshair locks onto it, and the block opens the projects.
+    I like knowing who has access to what, and why.
+        the crosshair (an identity) appears by "who"; lines reach out; the cubes settle as
+        resources; corner marks close round the group (governance)
+    How identities are created, how access is granted, and when it should be taken away.
+        identities come out of the crosshair one by one; lines grant each one access to a
+        resource; one grant is withdrawn and that identity is taken back
+    That's what draws me to Identity & Access Management.
+        everything joins into one network and is drawn in close
+    I'm exploring the systems behind these decisions, one project at a time.
+        the cubes build a block, one at a time
+    Explore my projects.
+        the crosshair locks onto the finished block; the words and the block open the projects
 
-  The art lives in the page itself (not a fixed layer), placed from where the words actually are,
-  so it is part of the same composition on every screen size. Each moment is one scrubbed GSAP
-  timeline that also reveals the words, so text and art move together and play back when
-  scrolling up. Reduced motion: the block, the crosshair and all the words are shown still.
+  The art lives in the page and is placed from where the words actually are, so it belongs to
+  the same composition on every screen. Each sentence has one scrubbed GSAP timeline that also
+  reveals its words, so text and art move together and play back when scrolling up.
+  Reduced motion: the finished block and all the words, still.
 */
 
 const N = 12;
 const RX = -26, RY = -38;   // the view every cube is seen from when at rest
 const rad = (d) => (d * Math.PI) / 180;
-// where a point of a resting block lands on screen (the same rotation the cubes use)
+// where a point of a resting block lands on screen (turned about the vertical first, then tilted)
 function iso(x, y, z) {
   const b = rad(RY), a = rad(RX);
   const x1 = x * Math.cos(b) + z * Math.sin(b), z1 = -x * Math.sin(b) + z * Math.cos(b);
@@ -38,6 +41,17 @@ function iso(x, y, z) {
 const seq = (() => { let s = 11; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; })();
 const JIT = Array.from({ length: N }, () => ({ a: seq(), b: seq(), c: seq(), d: seq() }));
 
+const IDS = [8, 9, 10, 11];          // the identities in the second sentence
+const REVOKED = 10;                  // the one whose access is taken away
+const NET = [0, 8, 2, 9, 4, 11, 6, 1, 3]; // the order the network joins in (the revoked one is absent)
+
+const TEXT = {
+  a: ["I like knowing", "who has access", "to what,", "and why."],
+  b: ["How identities are created,", "how access is granted,", "and when it should", "be taken away."],
+  c: ["That’s what draws me to", "Identity & Access Management."],
+  d: ["I’m exploring the systems", "behind these decisions,", "one project at a time."],
+};
+
 export default function Narrative() {
   const rootRef = useRef(null);
 
@@ -45,166 +59,220 @@ export default function Narrative() {
     const root = rootRef.current;
     const q = gsap.utils.selector(root);
     const cubes = q(".nv__cube"), boxes = q(".nv__box"), spins = q(".nv__spin");
-    const lines = q(".nv__line"), tie = root.querySelector(".nv__tie"), frame = root.querySelector(".nv__frame");
-    const hub = root.querySelector(".nv__hub"), enter = root.querySelector(".nv__enter");
-    const [sayA, sayB] = q(".nv__say");
+    const hubLines = q(".nv__line--hub"), grants = q(".nv__line--grant"), nets = q(".nv__line--net");
+    const tie = root.querySelector(".nv__tie"), frame = root.querySelector(".nv__frame");
+    const art = root.querySelector(".nv__art"), hub = root.querySelector(".nv__hub"), go = root.querySelector(".nv__go"), hot = root.querySelector(".nv__hot");
+    const says = Object.fromEntries(["a", "b", "c", "d"].map((k) => [k, root.querySelector(`.nv__say--${k}`)]));
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const phone = () => matchMedia("(max-width: 760px)").matches;
-    const L = {};   // layout, measured from the words
+    const L = {};
 
-    // the free space that belongs to a sentence: beside its short lines, or below it on phones
-    function region(say) {
+    // the free space that belongs to a sentence: beside its lines (on the side away from the text),
+    // or below it on phones
+    function region(say, below) {
       const o = root.getBoundingClientRect(), r = say.getBoundingClientRect();
-      const lns = [...say.querySelectorAll(".nv__ln")].map((l) => l.getBoundingClientRect());
-      const right = innerWidth - (parseFloat(getComputedStyle(say.parentElement).paddingRight) || 24);
+      const lns = [...say.querySelectorAll(".nv__ln")].map((l) => l.firstElementChild.getBoundingClientRect());
+      const beat = say.parentElement, pad = parseFloat(getComputedStyle(beat).paddingLeft) || 24;
       if (phone()) {
-        const top = r.bottom - o.top + 18;
-        return { x0: r.left - o.left, x1: right - o.left, y0: top, y1: top + innerHeight * 0.3 };
+        const top = r.bottom - o.top + 14;
+        const bottom = below ? below.getBoundingClientRect().top - o.top - 14 : top + innerHeight * 0.26;
+        return { x0: pad, x1: innerWidth - pad, y0: top, y1: bottom };
       }
-      const from = Math.max(...lns.slice(1).map((l) => l.right)) - o.left + 48;
-      return { x0: from, x1: right - o.left, y0: lns[0].top - o.top, y1: r.bottom - o.top };
+      const right = beat.classList.contains("nv__beat--r");
+      const lefts = lns.map((l) => l.left - o.left), rights = lns.map((l) => l.right - o.left);
+      const y0 = r.top - o.top, y1 = Math.max(r.bottom - o.top, y0 + L.u * 6);
+      return right ? { x0: pad, x1: Math.min(...lefts) - 56, y0, y1 } : { x0: Math.max(...rights) + 56, x1: innerWidth - pad, y0, y1 };
     }
     function measure() {
       const o = root.getBoundingClientRect();
       L.u = phone() ? 20 : Math.max(24, Math.min(40, innerWidth * 0.024));
-      L.A = region(sayA); L.B = region(sayB);
-      const who = sayA.querySelector('[data-w="who"]').getBoundingClientRect();
+      L.A = region(says.a); L.B = region(says.b); L.C = region(says.c); L.D = region(says.d, go);
+      const who = says.a.querySelector('[data-w="who"]').getBoundingClientRect();
       L.who = { x: who.right - o.left + 6, y: who.top - o.top + who.height * 0.62 };
-      const e = enter.getBoundingClientRect();
-      L.E = { x: e.left - o.left + e.width / 2, y: e.top - o.top + e.height / 2 };
+      const m = mid(L.D);
+      L.E = { x: phone() ? m.x : L.D.x0 + m.w * 0.55, y: m.y };
+      const s = L.u * 3.4;
+      Object.assign(hot.style, { left: `${L.E.x - s}px`, top: `${L.E.y - s}px`, width: `${s * 2}px`, height: `${s * 2}px` });
     }
     const mid = (R) => ({ x: (R.x0 + R.x1) / 2, y: (R.y0 + R.y1) / 2, w: R.x1 - R.x0, h: R.y1 - R.y0 });
-    // the hub of a group: left of centre beside the words, centred below them on phones
-    const hubAt = (R) => { const m = mid(R); return { x: phone() ? m.x : R.x0 + m.w * 0.3, y: m.y }; };
+    const hubA = () => { const m = mid(L.A); return { x: phone() ? m.x : L.A.x0 + m.w * 0.3, y: m.y }; };
+    const hubB = () => { const m = mid(L.B); return { x: L.B.x0 + Math.min(m.w * 0.1, L.u * 2), y: m.y }; };
+    const hubC = () => { const m = mid(L.C); return { x: m.x, y: m.y }; };
 
-    // the arrangements, as gsap vars for each cube (outer: place and size; inner: turn)
     const base = { rotationX: RX, rotationY: RY, rotationZ: 0 };
-    const scatter = (R, i) => {
-      const m = mid(R), j = JIT[i];
+    const at = (p, s = 1, r = base, z = 20) => ({ o: { x: p.x, y: p.y, scale: s, zIndex: z }, i: r });
+
+    // 1. loose, then six pairs round the crosshair (nearer ones larger, for depth)
+    const scatter = (i) => {
+      const m = mid(L.A), j = JIT[i];
       return { o: { x: m.x + (j.a - 0.5) * m.w * 1.1, y: m.y + (j.b - 0.5) * m.h * 1.3, scale: 0.45 + j.c * 0.45 },
         i: { rotationX: RX + j.a * 160, rotationY: RY + j.b * 200, rotationZ: j.c * 90 } };
     };
-    // six pairs on an ellipse round the hub: nearer ones larger, so the group has depth
-    const pairs = (R, i) => {
-      const m = mid(R), h = hubAt(R), g = Math.floor(i / 2), a = (g / 6) * Math.PI * 2 + 0.5;
+    const pairs = (i) => {
+      const m = mid(L.A), h = hubA(), g = Math.floor(i / 2), a = (g / 6) * Math.PI * 2 + 0.5;
       const rx = Math.min(m.w * 0.42, L.u * 6.5), ry = Math.min(m.h * 0.42, L.u * 3.6);
-      const near = (Math.sin(a) + 1) / 2, s = 0.72 + near * 0.42;
-      const off = i % 2 ? iso(1.04, 0, 0) : { x: 0, y: 0 };
-      return { o: { x: h.x + Math.cos(a) * rx + off.x * L.u * s, y: h.y + Math.sin(a) * ry + off.y * L.u * s, scale: s, zIndex: 20 + Math.round(near * 40) },
-        i: { ...base, rotationY: RY + (g % 3 - 1) * 8 } };
+      const near = (Math.sin(a) + 1) / 2, s = 0.72 + near * 0.42, off = i % 2 ? iso(1.04, 0, 0) : { x: 0, y: 0 };
+      return at({ x: h.x + Math.cos(a) * rx + off.x * L.u * s, y: h.y + Math.sin(a) * ry + off.y * L.u * s }, s, { ...base, rotationY: RY + (g % 3 - 1) * 8 }, 20 + Math.round(near * 40));
     };
-    const broken = (R, i) => {
-      const p = pairs(R, i).o, h = hubAt(R), j = JIT[i];
-      const x = h.x + (p.x - h.x) * 1.3 + (j.a - 0.5) * L.u * 1.6;
-      return { o: { x: Math.min(R.x1 - L.u, Math.max(R.x0 + L.u, x)), y: h.y + (p.y - h.y) * 1.45 + (j.b - 0.5) * L.u * 2.4, scale: p.scale * 0.9 },
-        i: { rotationX: RX + 90 + j.c * 180, rotationY: RY + 120 + j.d * 160, rotationZ: j.a * 140 } };
+    // 2. identities in a column, resources in pairs opposite them
+    const row = (k) => { const m = mid(L.B); return m.y + (k - 1.5) * Math.min(m.h / 4.2, L.u * 1.9); };
+    const idAt = (k) => at({ x: L.B.x0 + mid(L.B).w * 0.38, y: row(k) }, 0.9);
+    const resAt = (i) => {
+      const k = Math.floor(i / 2), off = i % 2 ? iso(1.04, 0, 0) : { x: 0, y: 0 };
+      return at({ x: L.B.x0 + mid(L.B).w * 0.78 + off.x * L.u, y: row(k) + off.y * L.u }, 1, { ...base, rotationY: RY + (k % 2 ? 6 : -6) });
     };
+    const inHub = () => at(hubB(), 0);
+    const bStart = (i) => (IDS.includes(i) ? inHub() : resAt(i));
+    const bGrant = (i) => (IDS.includes(i) ? idAt(IDS.indexOf(i)) : resAt(i));
+    const bEnd = (i) => (i === REVOKED ? inHub() : bGrant(i));
+    // 3. one network round the crosshair: wide, then drawn in close
+    const ring = (i, f) => {
+      if (i === REVOKED) return at(hubC(), 0);
+      const k = NET.indexOf(i) >= 0 ? NET.indexOf(i) : NET.length + [5, 7].indexOf(i);
+      const m = mid(L.C), h = hubC(), a = (k / 11) * Math.PI * 2 + 0.3, j = JIT[i];
+      const rx = Math.min(m.w * 0.44, L.u * 7) * f * (0.85 + j.a * 0.3), ry = Math.min(m.h * 0.46, L.u * 3.4) * f * (0.85 + j.b * 0.3);
+      const near = (Math.sin(a) + 1) / 2;
+      return at({ x: h.x + Math.cos(a) * rx, y: h.y + Math.sin(a) * ry }, 0.7 + near * 0.4, { ...base, rotationY: RY + (j.c - 0.5) * 30 }, 20 + Math.round(near * 40));
+    };
+    const wide = (i) => ring(i, 1), close = (i) => ring(i, 0.62);
+    // 4. the block, 3 wide, 2 high, 2 deep
     const block = (i) => {
-      const s = phone() ? 1.25 : 1.15, p = iso((i % 3) - 1, Math.floor(i / 6) - 0.5, (Math.floor(i / 3) % 2) - 0.5);   // screen y runs down
-      return { o: { x: L.E.x + p.x * L.u * s, y: L.E.y + p.y * L.u * s, scale: s, zIndex: 100 + Math.round(p.d * 40) }, i: base };
+      const s = phone() ? 1.25 : 1.15, p = iso((i % 3) - 1, Math.floor(i / 6) - 0.5, (Math.floor(i / 3) % 2) - 0.5);
+      return at({ x: L.E.x + p.x * L.u * s, y: L.E.y + p.y * L.u * s }, s, base, 100 + Math.round(p.d * 40));
     };
 
-    // the lines follow the cubes as they move
+    // a turn is split over two layers so the cube turns about its vertical axis, then tilts
+    const tilt = (r) => ({ rotationX: r.rotationX, rotationZ: r.rotationZ });
+    const turn = (r) => ({ rotationY: r.rotationY });
+    const place = (i, s) => { gsap.set(cubes[i], s.o); gsap.set(boxes[i], tilt(s.i)); gsap.set(spins[i], turn(s.i)); };
+
+    const pos = (el) => [gsap.getProperty(el, "x"), gsap.getProperty(el, "y")];
+    const set = (l, [x1, y1], [x2, y2]) => { l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2); };
     const draw = () => {
-      const hx = gsap.getProperty(hub, "x"), hy = gsap.getProperty(hub, "y");
-      lines.forEach((l, g) => {
-        const c = cubes[g * 2];
-        l.setAttribute("x1", hx); l.setAttribute("y1", hy);
-        l.setAttribute("x2", gsap.getProperty(c, "x")); l.setAttribute("y2", gsap.getProperty(c, "y"));
-      });
-      if (L.who) { tie.setAttribute("x1", L.who.x); tie.setAttribute("y1", L.who.y); tie.setAttribute("x2", hx - 10); tie.setAttribute("y2", hy); }
+      const h = pos(hub);
+      hubLines.forEach((l, g) => set(l, h, pos(cubes[g * 2])));
+      grants.forEach((l, k) => set(l, pos(cubes[IDS[k]]), pos(cubes[k * 2])));
+      nets.forEach((l, j) => set(l, pos(cubes[NET[j]]), pos(cubes[NET[j + 1]])));
+      if (L.who) set(tie, [L.who.x, L.who.y], [h[0] - 10, h[1]]);
     };
-    // corner marks round the group: what oversight looks like
-    const frameAt = (R) => {
-      const h = hubAt(R), m = mid(R), w = Math.min(m.w * 0.5, L.u * 8.2), ht = Math.min(m.h * 0.5, L.u * 5), a = L.u * 0.9;
+    const frameAt = () => {
+      const h = hubA(), m = mid(L.A), w = Math.min(m.w * 0.5, L.u * 8.2), ht = Math.min(m.h * 0.5, L.u * 5), a = L.u * 0.9;
       const [l, r, t, b] = [h.x - w, h.x + w, h.y - ht, h.y + ht];
       frame.setAttribute("d", `M${l} ${t + a}V${t}H${l + a}M${r - a} ${t}H${r}V${t + a}M${r} ${b - a}V${b}H${r - a}M${l + a} ${b}H${l}V${b - a}`);
     };
-
-    // a turn is split over two layers so the cube turns about its own vertical axis first, then
-    // tilts toward the viewer (the order the block placement above assumes)
-    const tilt = (r) => ({ rotationX: r.rotationX, rotationZ: r.rotationZ });
-    const turn = (r) => ({ rotationY: r.rotationY });
-    const setTurn = (i, r) => { gsap.set(boxes[i], tilt(r)); gsap.set(spins[i], turn(r)); };
 
     let ctx;
     const build = () => {
       ctx && ctx.revert();
       measure();
       ctx = gsap.context(() => {
-        gsap.set(cubes, { xPercent: -50, yPercent: -50 });
-        gsap.set(hub, { xPercent: -50, yPercent: -50 });
+        gsap.set([cubes, hub], { xPercent: -50, yPercent: -50 });
+        const words = q(".nv__w");
         if (still) {
-          cubes.forEach((c, i) => { const s = block(i); gsap.set(c, s.o); setTurn(i, s.i); });
+          cubes.forEach((c, i) => place(i, block(i)));
+          gsap.set(art, { "--r": 0 });
           gsap.set(hub, { ...L.E, "--lock": 1 });
-          gsap.set([lines, tie, frame], { opacity: 0 });
+          gsap.set([hubLines, grants, nets, tie, frame], { opacity: 0 });
           return;
         }
-        const wordsA = sayA.querySelectorAll(".nv__w"), wordsB = sayB.querySelectorAll(".nv__w");
-        gsap.set([wordsA, wordsB], { opacity: 0.12 });
-        cubes.forEach((c, i) => { const s = scatter(L.A, i); gsap.set(c, { ...s.o, opacity: 0 }); setTurn(i, s.i); });
-        const hA = hubAt(L.A);
+        gsap.set(words, { opacity: 0.12 });
+        cubes.forEach((c, i) => { place(i, scatter(i)); gsap.set(c, { opacity: 0 }); });
+        const hA = hubA(), hB = hubB(), hC = hubC();
         gsap.set(hub, { x: hA.x, y: hA.y, scale: 0, "--lock": 0 });
-        gsap.set(lines, { strokeDashoffset: 1, opacity: 1 });
-        gsap.set(tie, { strokeDashoffset: 1, opacity: 1 });
-        frameAt(L.A); gsap.set(frame, { strokeDashoffset: 1, opacity: 1 });
-        gsap.set(enter.querySelector("span"), { autoAlpha: 0 });
+        gsap.set([hubLines, grants, nets, tie, frame], { strokeDashoffset: 1, opacity: 1 });
+        frameAt();
         draw();
-        // each move states where it starts, so the timelines never pick up stale positions
-        const move = (tl, to, R, at, dur, ease, from) => cubes.forEach((c, i) => {
-          const s = to(R, i), t = at + i * 0.012;
-          if (!from) {
-            tl.to(c, { ...s.o, opacity: 1, duration: dur, ease }, t).to(boxes[i], { ...tilt(s.i), duration: dur, ease }, t).to(spins[i], { ...turn(s.i), duration: dur, ease }, t);
-            return;
-          }
-          const f = from(i), no = { duration: dur, ease, immediateRender: false };
-          tl.fromTo(c, { ...f.o, opacity: 1 }, { ...s.o, opacity: 1, ...no }, t)
-            .fromTo(boxes[i], tilt(f.i), { ...tilt(s.i), ...no }, t).fromTo(spins[i], turn(f.i), { ...turn(s.i), ...no }, t);
-        });
-        const reveal = (tl, words, from, step) => words.forEach((w, k) => tl.to(w, { opacity: 1, duration: 0.18, ease: "none" }, from + k * step));
 
-        // 1. "I like knowing who has access to what, and why."
-        const a = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: draw,
-          scrollTrigger: { trigger: sayA, start: "top 85%", end: "bottom 45%", scrub: 0.7 } });
-        reveal(a, wordsA, 0, 0.1);
-        move(a, scatter, L.A, 0, 0.3, "power1.out");                                   // they drift in
-        a.to(hub, { scale: 1, duration: 0.15, ease: "back.out(2)" }, 0.3)               // who
-          .to(tie, { strokeDashoffset: 0, duration: 0.15 }, 0.32)
-          .to(lines, { strokeDashoffset: 0, duration: 0.28, stagger: 0.03 }, 0.42);    // has access
-        move(a, pairs, L.A, 0.5, 0.35);                                                 // to what,
-        a.to(frame, { strokeDashoffset: 0, duration: 0.22 }, 0.86)                       // and why.
-          .to({}, { duration: 0.1 });
-
-        // 2. the group travels with the reader, then breaks on "break"
-        const hB = hubAt(L.B);
-        const b = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: draw,
-          scrollTrigger: { trigger: sayB, start: "top 72%", end: "bottom 40%", scrub: 0.7 } });
         const no = { immediateRender: false };
-        b.fromTo(frame, { opacity: 1 }, { opacity: 0, duration: 0.15, ...no }, 0).fromTo(tie, { opacity: 1 }, { opacity: 0, duration: 0.15, ...no }, 0)
-          .fromTo(hub, { x: hA.x, y: hA.y }, { x: hB.x, y: hB.y, duration: 0.35, ...no }, 0);
-        move(b, pairs, L.B, 0, 0.35, undefined, (i) => pairs(L.A, i));
-        reveal(b, wordsB, 0.3, 0.07);
-        b.fromTo(lines, { opacity: 1 }, { opacity: 0, duration: 0.05, stagger: 0.02, ...no }, 0.4);   // break
-        move(b, broken, L.B, 0.4, 0.3, "power2.out", (i) => pairs(L.B, i));
-        b.to({}, { duration: 0.25 });
-
-        // 3. how to fix them: one block, and the way into the projects
-        const c = gsap.timeline({ defaults: { ease: "power3.inOut" },
-          scrollTrigger: { trigger: enter, start: "top 95%", end: "center 55%", scrub: 0.7 } });
-        cubes.forEach((cu, i) => {
-          const s = block(i), f = broken(L.B, i);
-          c.fromTo(cu, f.o, { ...s.o, duration: 0.7, ...no }, i * 0.02)
-            .fromTo(boxes[i], tilt(f.i), { ...tilt(s.i), duration: 0.7, ...no }, i * 0.02)
-            .fromTo(spins[i], turn(f.i), { ...turn(s.i), duration: 0.7, ...no }, i * 0.02);
+        // move every cube from one arrangement to another (each move states where it starts)
+        const move = (tl, from, to, t0, dur, ease = "power2.inOut", step = 0.012, only) => cubes.forEach((c, i) => {
+          if (only && !only(i)) return;
+          const f = from && from(i), s = to(i), t = t0 + (only ? 0 : i * step);
+          const v = { duration: dur, ease, ...(f ? no : {}) };
+          if (f) {
+            tl.fromTo(c, { ...f.o, opacity: 1 }, { ...s.o, opacity: 1, ...v }, t)
+              .fromTo(boxes[i], tilt(f.i), { ...tilt(s.i), ...v }, t).fromTo(spins[i], turn(f.i), { ...turn(s.i), ...v }, t);
+          } else {
+            tl.to(c, { ...s.o, opacity: 1, ...v }, t).to(boxes[i], { ...tilt(s.i), ...v }, t).to(spins[i], { ...turn(s.i), ...v }, t);
+          }
         });
-        c.fromTo(hub, { x: hB.x, y: hB.y }, { x: L.E.x, y: L.E.y, duration: 0.6, ...no }, 0.1)
-          .to(hub, { "--lock": 1, duration: 0.3 }, 0.6)
-          .to(enter.querySelector("span"), { autoAlpha: 1, duration: 0.25 }, 0.75);
+        const reveal = (tl, say, t0, span) => {
+          const ws = say.querySelectorAll(".nv__w"), step = span / ws.length;
+          ws.forEach((w, k) => tl.to(w, { opacity: 1, duration: step * 1.6, ease: "none" }, t0 + k * step));
+        };
+        const line = (tl, ls, t0, dur, stagger = 0.03, on = true) =>
+          tl.fromTo(ls, { strokeDashoffset: on ? 1 : 0 }, { strokeDashoffset: on ? 0 : 1, duration: dur, stagger, ...no }, t0);
+        const fade = (tl, els, t0, dur = 0.12) => tl.fromTo(els, { opacity: 1 }, { opacity: 0, duration: dur, ...no }, t0);
+        // each sentence's timeline covers its own stretch of scroll; they are joined end to end
+        // in one scrubbed timeline below, so two sentences never move the same cube at once
+        const wins = [];
+        const T = (say, start = "top 78%", end = "bottom 42%", endTrigger = say) => {
+          const st = ScrollTrigger.create({ trigger: say, start, end, endTrigger });
+          const tl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
+          wins.push({ tl, start: st.start, end: st.end });
+          st.kill();
+          return tl;
+        };
+
+        // I like knowing who has access to what, and why.
+        const a = T(says.a, "top 85%", "bottom 45%");
+        reveal(a, says.a, 0, 1);
+        move(a, null, scatter, 0, 0.3, "power1.out");
+        a.to(hub, { scale: 1, duration: 0.15, ease: "back.out(2)" }, 0.3);            // who
+        line(a, tie, 0.32, 0.15);
+        line(a, hubLines, 0.42, 0.28);                                                  // has access
+        move(a, null, pairs, 0.5, 0.35);                                                // to what,
+        line(a, frame, 0.86, 0.22);                                                     // and why.
+        a.to({}, { duration: 0.1 });
+
+        // How identities are created, how access is granted, and when it should be taken away.
+        const b = T(says.b);
+        fade(b, [frame, tie, ...hubLines], 0);
+        b.fromTo(hub, { x: hA.x, y: hA.y }, { x: hB.x, y: hB.y, duration: 0.25, ...no }, 0);
+        move(b, pairs, bStart, 0, 0.25);
+        reveal(b, says.b, 0.1, 0.85);
+        IDS.forEach((id, k) => move(b, inHub, () => idAt(k), 0.22 + k * 0.06, 0.18, "power2.out", 0, (i) => i === id));   // created
+        line(b, grants, 0.47, 0.16, 0.04);                                              // granted
+        line(b, grants[IDS.indexOf(REVOKED)], 0.76, 0.1, 0, false);                     // taken away
+        move(b, () => idAt(IDS.indexOf(REVOKED)), inHub, 0.8, 0.15, "power2.in", 0, (i) => i === REVOKED);
+        b.to({}, { duration: 0.08 });
+
+        // That's what draws me to Identity & Access Management.
+        const c = T(says.c);
+        fade(c, grants, 0);
+        c.fromTo(hub, { x: hB.x, y: hB.y }, { x: hC.x, y: hC.y, duration: 0.35, ...no }, 0);
+        move(c, bEnd, wide, 0, 0.38);
+        reveal(c, says.c, 0.1, 0.8);
+        line(c, nets, 0.36, 0.22, 0.025);                                               // one network
+        move(c, wide, close, 0.62, 0.36, "power2.inOut", 0.01);                         // drawn in
+
+        // I'm exploring the systems behind these decisions, one project at a time.  Explore my projects.
+        const d = T(says.d, "top 80%", "bottom 90%", go);   // finished while the link is on screen
+        fade(d, nets, 0, 0.1);
+        d.fromTo(hub, { x: hC.x, y: hC.y }, { x: L.E.x, y: L.E.y, duration: 0.3, ...no }, 0.05);
+        reveal(d, says.d, 0.05, 0.6);
+        // one at a time, bottom layer first
+        [...cubes.keys()].sort((x, y) => Math.floor(y / 6) - Math.floor(x / 6) || x - y).forEach((i, k) =>
+          move(d, close, block, 0.12 + k * 0.05, 0.2, "power3.inOut", 0, (n) => n === i));
+        d.fromTo(art, { "--r": 1 }, { "--r": 0, duration: 0.12, ...no }, 0.74)          // the seams close
+          .to(hub, { "--lock": 1, duration: 0.15 }, 0.76);
+        reveal(d, go, 0.8, 0.12);
+        d.to({}, { duration: 0.05 });
+
+        const from = wins[0].start;
+        const all = gsap.timeline({ onUpdate: draw });
+        let cur = from;
+        wins.forEach((w) => {
+          const s0 = Math.max(w.start, cur), s1 = Math.max(w.end, s0 + 120);
+          all.add(w.tl, s0 - from);
+          w.tl.duration(s1 - s0);
+          cur = s1;
+        });
+        ScrollTrigger.create({ animation: all, start: from, end: cur, scrub: 0.7 });
       }, root);
     };
 
     build();
-    // re-place everything from the words whenever the layout changes
     let t = 0;
     const onResize = () => { clearTimeout(t); t = setTimeout(() => { build(); ScrollTrigger.refresh(); }, 150); };
     addEventListener("resize", onResize);
@@ -213,11 +281,11 @@ export default function Narrative() {
   }, []);
 
   // a sentence in staggered lines; every word reveals on its own
-  const say = (lines) => (
-    <p className="nv__say">
-      {lines.map((ln, i) => (
+  const say = (key) => (
+    <p className={`nv__say nv__say--${key}`}>
+      {TEXT[key].map((ln, i) => (
         <span key={i} className={`nv__ln nv__ln--${i}`}>
-          {ln.split(" ").map((w, j) => <span key={j} className="nv__w" data-w={w.replace(/[^a-z]/gi, "")}>{w} </span>)}
+          <span>{ln.split(" ").map((w, j) => <span key={j} className="nv__w" data-w={w.replace(/[^a-z]/gi, "")}>{w} </span>)}</span>
         </span>
       ))}
     </p>
@@ -228,7 +296,9 @@ export default function Narrative() {
       <div className="nv__art" aria-hidden="true">
         <svg className="nv__lines">
           <line className="nv__tie" pathLength="1" />
-          {Array.from({ length: 6 }, (_, g) => <line key={g} className="nv__line" pathLength="1" />)}
+          {Array.from({ length: 6 }, (_, g) => <line key={`h${g}`} className="nv__line nv__line--hub" pathLength="1" />)}
+          {IDS.map((id) => <line key={`g${id}`} className="nv__line nv__line--grant" pathLength="1" />)}
+          {NET.slice(1).map((n) => <line key={`n${n}`} className="nv__line nv__line--net" pathLength="1" />)}
           <path className="nv__frame" pathLength="1" />
         </svg>
         {Array.from({ length: N }, (_, i) => (
@@ -247,14 +317,14 @@ export default function Narrative() {
         </svg>
       </div>
 
-      <section className="nv__beat" id="about" aria-label="About">
-        {say(["I like knowing", "who has access", "to what,", "and why."])}
-      </section>
-      <section className="nv__beat">
-        {say(["I break my own labs", "so I learn", "how to fix them."])}
-      </section>
-      <section className="nv__beat nv__beat--end" id="projects" aria-label="Projects">
-        <a className="nv__enter" href="/projects"><span>Projects</span></a>
+      <section className="nv__beat" id="about" aria-label="About">{say("a")}</section>
+      <section className="nv__beat nv__beat--r">{say("b")}</section>
+      <section className="nv__beat">{say("c")}</section>
+      <section className="nv__beat nv__beat--r nv__beat--end" id="projects" aria-label="Projects">
+        {say("d")}
+        <a className="nv__go" href="/projects">{"Explore my projects.".split(" ").map((w, j) => <span key={j} className="nv__w">{w} </span>)}</a>
+        {/* the finished block opens the projects too (the words above are the link for keyboards and screen readers) */}
+        <a className="nv__hot" href="/projects" tabIndex={-1} aria-hidden="true" />
       </section>
     </div>
   );

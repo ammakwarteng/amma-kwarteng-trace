@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import EmailLink from "../EmailLink.jsx";
+import { email } from "../../data/site.js";
 import { track } from "../../track.js";
 import { leaveTrace } from "../../trace.js";
 import "./sections.css";
@@ -33,6 +33,57 @@ async function unlock(code) {
   } catch {
     throw new Error("denied");
   }
+}
+
+/*
+  Request access: a visitor without a code leaves their name, email and a reason. Amma is told,
+  and only if she approves is the resume emailed to them. REQUEST_URL is the service that does
+  this; until it is set up, sending opens the visitor's own email app with the request written
+  out, so nothing reaches anyone without Amma's say.
+*/
+const REQUEST_URL = "";
+async function sendRequest(form) {
+  if (REQUEST_URL) {
+    const res = await fetch(REQUEST_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+    if (!res.ok) throw new Error("failed");
+    return;
+  }
+  const body = `Name: ${form.name}\nEmail: ${form.email}\n\n${form.reason}`;
+  location.href = `mailto:${email.user}@${email.domain}?subject=${encodeURIComponent("Resume access request")}&body=${encodeURIComponent(body)}`;
+}
+
+function RequestForm() {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", reason: "" });
+  const [state, setState] = useState("idle"); // idle | sending | sent | failed
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const ready = form.name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim()) && form.reason.trim();
+  async function submit(e) {
+    e.preventDefault();
+    if (!ready || state === "sending") return;
+    setState("sending");
+    try { await sendRequest({ name: form.name.trim(), email: form.email.trim(), reason: form.reason.trim() }); setState("sent"); track("resume-requested", "Resume: access requested"); }
+    catch { setState("failed"); }
+  }
+  if (state === "sent") return <p className="resume__msg resume__sent" role="status">Thank you. If your request is approved, the resume will be sent to your email.</p>;
+  return (
+    <div className="rreq">
+      {!open ? (
+        <p className="rreq__ask">No code? <button type="button" className="rx mono" onClick={() => setOpen(true)} aria-expanded="false" aria-controls="resume-request">request access</button></p>
+      ) : (
+        <form id="resume-request" className="rreq__form" onSubmit={submit}>
+          <label className="resume__field"><span className="mono">Name</span><input value={form.name} onChange={set("name")} autoComplete="name" required /></label>
+          <label className="resume__field"><span className="mono">Email</span><input type="email" value={form.email} onChange={set("email")} autoComplete="email" required /></label>
+          <label className="resume__field rreq__wide"><span className="mono">Reason</span><input value={form.reason} onChange={set("reason")} required /></label>
+          <div className="rreq__end">
+            <button className="rx mono resume__btn" type="submit" disabled={!ready || state === "sending"}>send request</button>
+            <button type="button" className="rx mono" onClick={() => setOpen(false)}>cancel</button>
+          </div>
+          {state === "failed" && <p className="resume__msg is-denied" role="status">The request couldn't be sent. Please try again later.</p>}
+        </form>
+      )}
+    </div>
+  );
 }
 
 // the document: a page with a folded corner over a second sheet, and a small padlock on its corner
@@ -160,8 +211,8 @@ export default function Resume() {
             <p id="resume-msg" key={state === "denied" ? `m${tries}` : "m"} className={`resume__msg ${state === "denied" ? "is-denied" : ""}`} role="status" aria-live="polite">
               {state === "checking" ? <span className="visually-hidden">Checking</span> : msg || ""}
             </p>
-            <EmailLink variant="request" className="rx mono resume__request">request access</EmailLink>
           </div>
+          <RequestForm />
         </>
       )}
     </div>

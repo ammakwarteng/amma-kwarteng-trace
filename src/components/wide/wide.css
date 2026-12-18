@@ -120,6 +120,7 @@
 .wwork__pic { display: block; overflow: hidden; }
 .wwork__pics .wwork__pic { grid-area: 1 / 1; visibility: hidden; }
 .wwork__pics .wwork__pic.is-on { visibility: visible; z-index: 1; }
+.wwork__pics .wwork__pic.is-prev { visibility: visible; }
 .wwork__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
 .wwork__pic--inline { display: none; }
 @media (max-width: 760px) {

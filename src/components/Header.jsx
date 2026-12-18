@@ -22,7 +22,7 @@ const LOGOS = {
 
 // the menu: the homepage sections, with the CTF log (its own page, so the homepage stays about
 // IAM) just above Contact
-const sectionLinks = navItems.map((item) => ({ href: `#${item.id}`, label: item.label }));
+const sectionLinks = navItems.map((item) => ({ href: item.page ? `/${item.id}` : `#${item.id}`, label: item.label }));
 const contactAt = sectionLinks.findIndex((l) => l.href === "#contact");
 const menuItems = [...sectionLinks];
 menuItems.splice(contactAt === -1 ? menuItems.length : contactAt, 0, { href: "/ctf", label: "CTF Log" });

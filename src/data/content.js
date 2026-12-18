@@ -249,6 +249,9 @@ export const projects = [
       "Signed in again with a push: the browser showed a number, the phone asked which number it was and showed the app, device and time of the attempt, and matching it signed John in",
       "Kept secrets out of the evidence: no QR codes in the screenshots, and the admin email and sign-in location blurred",
     ],
+    // the lab page tells it step by step: each step is one point above with its screenshots
+    // (numbers are places in the gallery below, starting at 0)
+    steps: [[0, [3]], [1, [4, 5]], [2, [6]], [3, [7]], [4, [8, 9]], [5, [10]], [6, []], [7, [11]], [8, [12, 0, 1, 2]], [9, []]],
     next: "Shows the everyday MFA work of an IAM analyst in one of the most widely used identity providers: choosing authenticators, writing the policies that enforce them and checking the user experience.",
     gallery: [
       { src: "projects/okta-lab/okta-01.webp", caption: "Number challenge: the browser shows 19 and waits for the phone" },

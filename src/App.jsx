@@ -6,7 +6,7 @@ import Trail from "./components/trail/Trail.jsx";
 import EmailLink from "./components/EmailLink.jsx";
 import Certifications from "./components/sections/Certifications.jsx";
 import Resume from "./components/sections/Resume.jsx";
-import Projects from "./components/sections/Projects.jsx";
+import ProjectCards from "./components/sections/ProjectCards.jsx";
 import Skills from "./components/sections/Skills.jsx";
 import Community from "./components/sections/Community.jsx";
 import Volunteer from "./components/sections/Volunteer.jsx";
@@ -14,13 +14,14 @@ import { navItems, links } from "./data/site.js";
 
 // Each section that is ready (see navItems in site.js). About is part of the hero stage
 // (Hero.jsx), so the numbered sections below it start at 02.
-const sections = navItems.map((item) => ({
+// The front page keeps About, Projects (as pictures) and Contact; the rest have their own pages.
+const sections = navItems.filter((item) => !item.page).map((item) => ({
   ...item,
   body:
     item.id === "about" ? (
       <AboutSection />
     ) : item.id === "projects" ? (
-      <Projects />
+      <ProjectCards more />
     ) : item.id === "skills" ? (
       <Skills />
     ) : item.id === "certifications" ? (
@@ -55,7 +56,7 @@ export default function App() {
           <Header />
           <HeroDaylight />
         </div>
-        <Trail sections={sections} />
+        <Trail sections={sections} startOpen={["about", "projects"]} />
       </main>
       <footer className="site-footer mono">
         <span>© {new Date().getFullYear()} Amma Kwarteng</span>

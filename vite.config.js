@@ -19,7 +19,7 @@ export default defineConfig({
     name: "spa-pages",
     closeBundle() {
       copyFileSync("dist/index.html", "dist/404.html");
-      for (const page of [...ROADMAP_PAGES.map((s) => `roadmap/${s}`), "owner", "school", "ctf", ...PROJECT_PAGES.map((s) => `projects/${s}`)]) {
+      for (const page of [...ROADMAP_PAGES.map((s) => `roadmap/${s}`), "owner", "school", "ctf", "projects", "skills", "certifications", "community", "resume", ...PROJECT_PAGES.map((s) => `projects/${s}`)]) {
         mkdirSync(`dist/${page}`, { recursive: true });
         copyFileSync("dist/index.html", `dist/${page}/index.html`);
       }

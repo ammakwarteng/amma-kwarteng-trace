@@ -17,10 +17,10 @@ import "./Trail.css";
 const LINE = false;
 const SVGNS = "http://www.w3.org/2000/svg";
 
-export default function Trail({ sections, start = 1 }) {
+export default function Trail({ sections, start = 1, startOpen = ["about"] }) {
   const wrapRef = useRef(null);
-  // About starts open; every other section starts closed until the visitor opens it.
-  const [open, setOpen] = useState(() => new Set(sections.some((s) => s.id === "about") ? ["about"] : []));
+  // About (and the project pictures) start open; every other section starts closed until the visitor opens it.
+  const [open, setOpen] = useState(() => new Set(startOpen.filter((id) => sections.some((s) => s.id === id))));
   const toggle = (id) =>
     setOpen((prev) => {
       const next = new Set(prev);

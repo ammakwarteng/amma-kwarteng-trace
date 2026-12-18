@@ -11,6 +11,8 @@ export default function ProjectPage({ p }) {
   const dialogRef = useRef(null);
   const mainRef = useRef(null);
   const list = p.gallery || [];
+  // step by step: each step is one thing done, beside its screenshots (labs that have steps)
+  const steps = p.steps?.map(([pt, shots]) => ({ text: p.points[pt], shots }));
 
   useEffect(() => { document.title = `${p.name} · Amma Kwarteng`; }, [p.name]);
 
@@ -37,7 +39,7 @@ export default function ProjectPage({ p }) {
     const ctx = gsap.context(() => {
       gsap.from(".lab__intro > *", { opacity: 0, y: 16, duration: 0.8, ease: "power2.out", stagger: 0.07, delay: 0.15 });
     }, mainRef);
-    const figs = [...mainRef.current.querySelectorAll(".lab__shot")];
+    const figs = [...mainRef.current.querySelectorAll(".lab__shot, .lab__step")];
     gsap.set(figs, { opacity: 0, y: 24 });
     const io = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
       if (!isIntersecting) return;
@@ -61,7 +63,27 @@ export default function ProjectPage({ p }) {
         </ul>
       </header>
 
-      {list.length > 0 && (
+      {steps ? (
+        <ol className="lab__steps" aria-label="What I did, step by step">
+          {steps.map((st, k) => (
+            <li key={k} className={`lab__step ${st.shots.length ? "" : "is-text"}`}>
+              <p className="lab__step-text">{st.text}</p>
+              {st.shots.length > 0 && (
+                <div className={`lab__step-shots ${st.shots.length > 1 ? "is-many" : ""}`}>
+                  {st.shots.map((i) => (
+                    <figure key={i} className="lab__step-shot">
+                      <button type="button" onClick={() => setShot(i)} aria-label={`Open screenshot: ${list[i].caption}`}>
+                        <img src={url(list[i].src)} alt="" loading={k < 2 ? "eager" : "lazy"} />
+                      </button>
+                      <figcaption>{list[i].caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      ) : list.length > 0 && (
         <section className="lab__shots" aria-label="Screenshots">
           {list.map((g, i) => (
             <figure key={g.src} className="lab__shot">
@@ -74,12 +96,14 @@ export default function ProjectPage({ p }) {
         </section>
       )}
 
-      <section className="lab__done" aria-label="What I did">
-        <h2 className="lab__label mono">what I did</h2>
-        <ul className="lab__points">
-          {p.points.map((pt) => <li key={pt}>{pt}</li>)}
-        </ul>
-      </section>
+      {!steps && (
+        <section className="lab__done" aria-label="What I did">
+          <h2 className="lab__label mono">what I did</h2>
+          <ul className="lab__points">
+            {p.points.map((pt) => <li key={pt}>{pt}</li>)}
+          </ul>
+        </section>
+      )}
 
       {p.next && (
         <section className="lab__why" aria-label="Why it matters">
@@ -88,7 +112,7 @@ export default function ProjectPage({ p }) {
         </section>
       )}
 
-      <a className="lab__back mono" href="/#projects">← all projects</a>
+      <a className="lab__back mono" href="/projects">← all projects</a>
 
       <dialog
         ref={dialogRef}

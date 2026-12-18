@@ -431,3 +431,25 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 @media (max-width: 760px) { .lab__shots { columns: 1; } }
 /* the lab's name: a plain heading in the page, no big crosshair title */
 .lab__title { margin: 0; font-weight: 400; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.05; letter-spacing: -0.045em; color: var(--white); max-width: 22ch; }
+
+/* a lab told step by step: what was done on the left, its screenshots on the right, every row
+   the same width so the page reads evenly; on a phone the text sits above the pictures */
+.rm--lab:has(.lab__steps) { max-width: 1180px; }
+.lab__steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.lab__step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 3vw, 48px); align-items: start; padding: clamp(28px, 4vw, 44px) 0; border-top: 1px solid var(--line); }
+.lab__step.is-text { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.lab__step-text { margin: 0; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; letter-spacing: -0.01em; max-width: 40ch; }
+.lab__step-shots { display: grid; gap: 16px; }
+.lab__step-shots.is-many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lab__step-shot { margin: 0; display: grid; gap: 8px; align-content: start; }
+.lab__step-shot button { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: #141414; cursor: zoom-in; aspect-ratio: 16 / 10; overflow: hidden; }
+.lab__step-shot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lab__step-shot button:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
+.lab__step-shot figcaption { font-size: 13px; line-height: 1.45; letter-spacing: -0.01em; color: var(--white); }
+.lab__steps + .lab__why { margin-top: 0; }
+@media (max-width: 760px) {
+  .lab__step, .lab__step.is-text { grid-template-columns: 1fr; gap: 16px; }
+  .lab__step-shots.is-many { grid-template-columns: 1fr 1fr; gap: 10px; }
+}
+/* a section on its own page: the certifications ticker runs across the whole screen, as it did on the front page */
+.rm--section .certs-wrap .marquee { margin: 0 calc(50% - 50vw); }

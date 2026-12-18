@@ -15,8 +15,9 @@ const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   No big section titles (Amma's choice); BigTitle() is kept but unused.
   About    the rest of the introduction as one statement; its words rise in as it comes into view.
   (The scrolling line of tools was removed at Amma's request; Tools() is kept but unused.)
-  Projects the labs as a list beside one big picture; pointing at a name opens its picture from
-           the bottom up (after fine acts). Phones: each lab's picture with its name under it.
+  Projects the lab names stacked large beside one big picture (after fine acts): the chosen name
+           gets a dot and an arrow, and its picture opens from the bottom up. Laptops: pointing
+           at a name. Phones: the picture sits under the names and follows the scroll.
   Contact  lives in the footer (Footer.jsx).
 */
 
@@ -74,6 +75,7 @@ export function BigTitle({ id, children }) {
 // picture from the bottom up. On phones each lab is its picture with its name under it.
 function Work() {
   const [on, setOn] = useState(0);
+  const rootRef = useRef(null);
   const picsRef = useRef(null);
   const first = useRef(true);
   useEffect(() => {
@@ -82,25 +84,37 @@ function Work() {
     if (!pic || STILL()) return;
     gsap.fromTo(pic, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.8, ease: "power3.inOut", overwrite: true });
   }, [on]);
+  // phones (after fine acts): the names stacked, one picture under them; scrolling down the
+  // section moves the dot from name to name and the picture follows
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(max-width: 760px)", () => {
+      const st = ScrollTrigger.create({
+        trigger: rootRef.current, start: "top 55%", end: "bottom 85%",
+        onUpdate: (self) => setOn(Math.min(projects.length - 1, Math.floor(self.progress * projects.length))),
+      });
+      return () => st.kill();
+    });
+    return () => mm.revert();
+  }, []);
   return (
-    <div className="wwork">
+    <div className="wwork" ref={rootRef}>
       <ol className="wwork__list">
         {projects.map((p, k) => (
           <li key={p.slug} className={k === on ? "is-on" : ""}>
             <a href={`/projects/${p.slug}`} className="wwork__link" onMouseEnter={() => setOn(k)} onFocus={() => setOn(k)}>
-              <span className="wwork__pic wwork__pic--inline" aria-hidden="true"><img src={url(p.gallery[0].src)} alt="" loading="lazy" width="1120" height="700" /></span>
-              <span className="wwork__name">{p.name}</span>
-              <span className="wwork__tags mono">{p.tags.join(" · ")}</span>
+              <span className="wwork__dot" aria-hidden="true" />
+              <span className="wwork__name">{p.name}<span className="wwork__arrow" aria-hidden="true">↗</span></span>
             </a>
           </li>
         ))}
-        <li className="wwork__all"><a className="mono" href="/projects">All projects →</a></li>
       </ol>
       <div className="wwork__pics" ref={picsRef} aria-hidden="true">
         {projects.map((p, k) => (
           <span key={p.slug} className={`wwork__pic ${k === on ? "is-on" : ""}`}><img src={url(p.gallery[0].src)} alt="" loading="lazy" width="1120" height="700" /></span>
         ))}
       </div>
+      <p className="wwork__all"><a href="/projects">View all projects →</a></p>
     </div>
   );
 }

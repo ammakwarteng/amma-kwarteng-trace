@@ -104,40 +104,38 @@
 .wtitle > span { display: block; }
 
 .wsec--projects { padding-bottom: clamp(80px, 14vh, 160px); }
-.wwork { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 96px); align-items: start; }
-.wwork__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.wwork__list > li:not(.wwork__all) { border-bottom: 1px solid var(--line); }
-.wwork__link { display: grid; gap: 10px; padding: clamp(18px, 3vh, 30px) 0; color: var(--white); text-decoration: none; }
+.wwork { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); column-gap: clamp(32px, 5vw, 96px); row-gap: 36px; align-items: start; }
+.wwork__list { list-style: none; margin: 0; padding: 0; grid-column: 1; grid-row: 1; }
+.wwork__link { position: relative; display: block; padding: 0.1em 0; color: var(--white); text-decoration: none;
+  font-size: clamp(30px, 3.4vw, 60px); line-height: 1.05; letter-spacing: -0.04em; }
 .wwork__link:focus-visible { outline: none; }
-.wwork__name { font-size: clamp(26px, 2.6vw, 48px); line-height: 1; letter-spacing: -0.04em; transition: transform 0.5s var(--ease); }
-.is-on .wwork__name { transform: translateX(clamp(10px, 1.2vw, 22px)); }
-.wwork__tags { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
-.wwork__all { padding-top: 28px; }
-.wwork__all a { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--white); text-decoration: none;
-  border-bottom: 1px solid var(--line); padding-bottom: 4px; transition: border-color 0.2s; }
-.wwork__all a:hover, .wwork__all a:focus-visible { border-bottom-color: var(--white); outline: none; }
-.wwork__pics { position: relative; display: grid; aspect-ratio: 16 / 10; overflow: hidden; }
+.wwork__name { display: inline-block; transition: transform 0.5s var(--ease); }
+.wwork__dot { position: absolute; left: 0; top: 0.36em; width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--white);
+  transform: scale(0); transition: transform 0.45s var(--ease); }
+.wwork__arrow { display: inline-block; margin-left: 0.18em; font-size: 0.7em; opacity: 0; transform: translate(-0.2em, 0.2em); transition: opacity 0.35s, transform 0.45s var(--ease); }
+.is-on .wwork__dot { transform: scale(1); }
+.is-on .wwork__name { transform: translateX(0.62em); }
+.is-on .wwork__arrow { opacity: 1; transform: none; }
+.wwork__pics { grid-column: 2; grid-row: 1 / span 2; position: relative; display: grid; aspect-ratio: 16 / 10; overflow: hidden; }
 .wwork__pic { display: block; overflow: hidden; }
 .wwork__pics .wwork__pic { grid-area: 1 / 1; visibility: hidden; }
 .wwork__pics .wwork__pic.is-on { visibility: visible; z-index: 1; }
 .wwork__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-.wwork__pic--inline { display: none; }
+.wwork__all { grid-column: 1; grid-row: 2; margin: 0; }
+.wwork__all a { font-size: clamp(20px, 1.8vw, 28px); letter-spacing: -0.02em; color: var(--white); text-decoration: none;
+  background: linear-gradient(var(--white), var(--white)) 0 100% / 0 1px no-repeat; transition: background-size 0.45s var(--ease); padding-bottom: 2px; }
+.wwork__all a:hover, .wwork__all a:focus-visible { background-size: 100% 1px; outline: none; }
 @media (max-width: 760px) {
-  .wwork { grid-template-columns: 1fr; }
-  .wwork__pics { display: none; }
-  .wwork__list { border-top: 0; }
-  .wwork__list > li:not(.wwork__all) { border-bottom: 0; margin-bottom: 36px; }
-  .wwork__link { padding: 0; }
-  .wwork__pic--inline { display: block; aspect-ratio: 16 / 10; margin-bottom: 6px; }
-  .is-on .wwork__name { transform: none; }
-  .wwork__all { padding-top: 0; }
+  .wwork { grid-template-columns: 1fr; row-gap: 40px; }
+  .wwork__list, .wwork__pics, .wwork__all { grid-column: 1; grid-row: auto; }
+  .wwork__link { font-size: clamp(30px, 9vw, 44px); }
   .wtitle { font-size: 15vw; }
   .wsec--projects { padding-left: var(--pad-l); padding-right: var(--pad-r); }
 }
 
 .foot__links { margin: 0; }
 .foot__copy { margin-top: clamp(20px, 3vh, 32px); }
-@media (prefers-reduced-motion: reduce) { .wwork__name { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .wwork__name, .wwork__dot, .wwork__arrow { transition: none; } }
 
 /* The ending: a typed message and two outlined choices (after reframed.online). */
 .wsec--access { min-height: 80vh; display: flex; align-items: center; justify-content: center; }

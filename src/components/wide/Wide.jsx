@@ -1,3 +1,4 @@
+import Access from "./Access.jsx";
 import { Fragment, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -114,6 +115,10 @@ export default function Wide() {
       <section id="projects" className="wsec wsec--projects" aria-labelledby="h-projects">
         <h2 id="h-projects" className="visually-hidden">Projects</h2>
         <Work />
+      </section>
+      <section id="access" className="wsec wsec--access" aria-labelledby="h-access">
+        <h2 id="h-access" className="visually-hidden">Resume</h2>
+        <Access />
       </section>
     </div>
   );

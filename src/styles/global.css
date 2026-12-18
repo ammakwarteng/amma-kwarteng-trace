@@ -108,6 +108,6 @@ a { color: inherit; }
 
 /* no scrollbars on the page (Amma's choice): it still scrolls with the wheel, trackpad, keys and
    touch; and nothing can push the page sideways, so no sideways scrollbar either */
-html, body { overflow-x: clip; }
+body { overflow-x: clip; }   /* on body only, so the menu can still hold the page still */
 html { scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }

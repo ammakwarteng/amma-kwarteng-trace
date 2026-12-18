@@ -9,11 +9,15 @@ import "./styles/global.css";
 import "./styles/identity.css";
 import "./styles/magazine.css";
 import "./styles/daylight-theme.css";
+import "lenis/dist/lenis.css";
+import { startSmoothScroll } from "./smooth.js";
 
 // The portfolio lives at "/". Every other address (the career roadmap pages under /roadmap/,
 // the owner's sign-in at /owner, and unknown links) loads the roadmap app, only when needed.
 const RoadmapApp = lazy(() => import("./roadmap/RoadmapApp.jsx"));
 const path = location.pathname.replace(/\/index\.html$/, "/");
+
+startSmoothScroll();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

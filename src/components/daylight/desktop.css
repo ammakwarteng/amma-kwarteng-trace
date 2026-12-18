@@ -129,3 +129,8 @@
 :root:root #projects .project__lead a { display: block; overflow: hidden; }
 :root:root #projects .project__lead a:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
 .project__open { text-decoration: none; color: var(--white); }
+
+/* no circle following the mouse over TRACE, and a regular arrow pointer over the hero (Amma's choice) */
+:root:root .dhero__reticle { display: none; }
+.dhero, .dhero * { cursor: default; }
+.dhero a, .dhero button, .dhero a *, .dhero button * { cursor: pointer; }

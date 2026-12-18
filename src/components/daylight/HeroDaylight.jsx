@@ -155,8 +155,7 @@ export default function HeroDaylight() {
     return () => ctx.revert();
   }, []);
 
-  // A reticle follows the pointer (mouse, large screens) and locks onto the A when it comes close;
-  // scrolling away lifts the intro line off.
+  // Scrolling away lifts the intro line off.
   useEffect(() => {
     const hero = heroRef.current;
     if (!hero) return;
@@ -166,27 +165,7 @@ export default function HeroDaylight() {
       const lede = hero.querySelector(".dhero__lede");
       // scrolling out of the hero: the intro line fades away
       gsap.to(lede, { opacity: 0, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
-      if (!c.desk || !c.fine) return;   // the reticle is for a mouse on a large screen
-      const ret = hero.querySelector(".dhero__reticle");
-      const lock = hero.querySelector(".dhero__word .lock");
-      const rx = gsap.quickTo(ret, "x", { duration: 0.45, ease: "power3.out" });
-      const ry = gsap.quickTo(ret, "y", { duration: 0.45, ease: "power3.out" });
-      const move = (e) => {
-        if (document.documentElement.classList.contains("hero-entering")) return;
-        const b = hero.getBoundingClientRect();
-        const px = e.clientX - b.left, py = e.clientY - b.top;
-        const l = lock.getBoundingClientRect();
-        const lx = l.left + l.width / 2 - b.left, ly = l.top + l.height / 2 - b.top;
-        const near = Math.hypot(px - lx, py - ly) < Math.max(l.width, l.height) * 0.75;
-        ret.classList.toggle("is-locked", near);
-        ret.style.setProperty("--s", near ? `${(l.height * 1.08) / 64}` : "1");
-        rx(near ? lx : px); ry(near ? ly : py);
-        ret.classList.add("is-on");
-      };
-      const leave = () => { ret.classList.remove("is-on", "is-locked"); };
-      hero.addEventListener("pointermove", move);
-      hero.addEventListener("pointerleave", leave);
-      return () => { hero.removeEventListener("pointermove", move); hero.removeEventListener("pointerleave", leave); };
+      // the circle that followed the mouse over TRACE is off (Amma's choice): a regular mouse pointer
     });
     return () => mm.revert();
   }, []);

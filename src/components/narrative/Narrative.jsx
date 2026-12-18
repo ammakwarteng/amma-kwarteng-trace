@@ -18,9 +18,9 @@ gsap.registerPlugin(ScrollTrigger);
     That's what draws me to Identity & Access Management.
         everything joins into one network and is drawn in close
     I'm exploring the systems behind these decisions, one project at a time.
-        the cubes build a block, one at a time
+        the keys go into a small deck (a base, three rows of keys, a screen), one at a time
     Explore my projects.
-        the crosshair fades away from the finished block; the words and the block open the projects
+        the crosshair fades away from the finished deck; the words and the deck open the projects
 
   The art lives in the page and is placed from where the words actually are, so it belongs to
   the same composition on every screen. Each sentence has one scrubbed GSAP timeline that also
@@ -45,6 +45,9 @@ const IDS = [8, 9, 10, 11];          // the identities in the second sentence
 const REVOKED = 10;                  // the one whose access is taken away
 const NET = [0, 8, 2, 9, 4, 11, 6, 1, 3]; // the order the network joins in (the revoked one is absent)
 
+const KEYS = ["Q", "W", "E", "R", "A", "S", "D", "F", "Z", "X", "C", "V"];
+const FACES = ["front", "back", "right", "left", "top", "bottom"];
+
 const TEXT = {
   a: ["I like knowing", "who has access", "to what,", "and why."],
   b: ["How identities are created,", "how access is granted,", "and when it should", "be taken away."],
@@ -58,7 +61,8 @@ export default function Narrative() {
   useEffect(() => {
     const root = rootRef.current;
     const q = gsap.utils.selector(root);
-    const cubes = q(".nv__cube"), boxes = q(".nv__box"), spins = q(".nv__spin");
+    const cubes = q(".nv__cube"), boxes = q(".nv__cube .nv__box"), spins = q(".nv__cube .nv__spin");
+    const parts = q(".nv__part"), pBoxes = q(".nv__part .nv__box"), pSpins = q(".nv__part .nv__spin");
     const hubLines = q(".nv__line--hub"), grants = q(".nv__line--grant"), nets = q(".nv__line--net");
     const tie = root.querySelector(".nv__tie"), frame = root.querySelector(".nv__frame");
     const art = root.querySelector(".nv__art"), hub = root.querySelector(".nv__hub"), go = root.querySelector(".nv__go"), hot = root.querySelector(".nv__hot");
@@ -85,13 +89,13 @@ export default function Narrative() {
     }
     function measure() {
       const o = root.getBoundingClientRect();
-      L.u = phone() ? 20 : Math.max(24, Math.min(40, innerWidth * 0.024));
+      L.u = phone() ? 22 : Math.max(24, Math.min(40, innerWidth * 0.024));
       L.A = region(says.a); L.B = region(says.b); L.C = region(says.c); L.D = region(says.d, go);
       const who = says.a.querySelector('[data-w="who"]').getBoundingClientRect();
       L.who = { x: who.right - o.left + 6, y: who.top - o.top + who.height * 0.62 };
       const m = mid(L.D);
-      L.E = { x: phone() ? m.x : L.D.x0 + m.w * 0.55, y: m.y };
-      const s = L.u * 3.4;
+      L.E = phone() ? { x: m.x + L.u * 0.3, y: m.y + L.u * 1.1 } : { x: L.D.x0 + m.w * 0.5, y: m.y + L.u * 0.6 };
+      const s = L.u * 4.2;
       Object.assign(hot.style, { left: `${L.E.x - s}px`, top: `${L.E.y - s}px`, width: `${s * 2}px`, height: `${s * 2}px` });
     }
     const mid = (R) => ({ x: (R.x0 + R.x1) / 2, y: (R.y0 + R.y1) / 2, w: R.x1 - R.x0, h: R.y1 - R.y0 });
@@ -135,11 +139,18 @@ export default function Narrative() {
       return at({ x: h.x + Math.cos(a) * rx, y: h.y + Math.sin(a) * ry }, 0.7 + near * 0.4, { ...base, rotationY: RY + (j.c - 0.5) * 30 }, 20 + Math.round(near * 40));
     };
     const wide = (i) => ring(i, 1), close = (i) => ring(i, 0.62);
-    // 4. the block, 3 wide, 2 high, 2 deep
-    const block = (i) => {
-      const s = phone() ? 1.25 : 1.15, p = iso((i % 3) - 1, Math.floor(i / 6) - 0.5, (Math.floor(i / 3) % 2) - 0.5);
-      return at({ x: L.E.x + p.x * L.u * s, y: L.E.y + p.y * L.u * s }, s, base, 100 + Math.round(p.d * 40));
+    // 4. the deck: the keys in three staggered rows on a base, a screen standing behind them
+    const deckS = () => (phone() ? 1 : 1.35);
+    const onDeck = (x, y, z, zi) => {
+      const s = deckS(), p = iso(x, y, z);
+      return at({ x: L.E.x + p.x * L.u * s, y: L.E.y + p.y * L.u * s }, s, base, zi + Math.round(p.d * 10));
     };
+    const block = (i) => {
+      const row = Math.floor(i / 4), col = i % 4;
+      return onDeck((col - 1.5) * 1.08 + [0, 0.25, 0.75][row] - 0.4, -0.25, (row - 1) * 1.08 + 0.3, 100 + row * 4 + col);
+    };
+    const deckBase = () => onDeck(0, 0.22, 0, 60);
+    const deckScreen = () => onDeck(0, -1.55, -1.98, 70);
 
     // a turn is split over two layers so the cube turns about its vertical axis, then tilts
     const tilt = (r) => ({ rotationX: r.rotationX, rotationZ: r.rotationZ });
@@ -166,16 +177,18 @@ export default function Narrative() {
       ctx && ctx.revert();
       measure();
       ctx = gsap.context(() => {
-        gsap.set([cubes, hub], { xPercent: -50, yPercent: -50 });
+        gsap.set([cubes, parts, hub], { xPercent: -50, yPercent: -50 });
+        const placePart = (k, st) => { gsap.set(parts[k], st.o); gsap.set(pBoxes[k], tilt(st.i)); gsap.set(pSpins[k], turn(st.i)); };
+        placePart(0, deckBase()); placePart(1, deckScreen());
         const words = q(".nv__w");
         if (still) {
           cubes.forEach((c, i) => place(i, block(i)));
-          gsap.set(art, { "--r": 0 });
           gsap.set(hub, { ...L.E, "--lock": 1 });
           gsap.set([hubLines, grants, nets, tie, frame], { opacity: 0 });
           return;
         }
         gsap.set(words, { opacity: 0.12 });
+        gsap.set(parts, { opacity: 0 });
         cubes.forEach((c, i) => { place(i, scatter(i)); gsap.set(c, { opacity: 0 }); });
         const hA = hubA(), hB = hubB(), hC = hubC();
         gsap.set(hub, { x: hA.x, y: hA.y, scale: 0, "--lock": 0 });
@@ -251,11 +264,11 @@ export default function Narrative() {
         fade(d, nets, 0, 0.1);
         d.fromTo(hub, { x: hC.x, y: hC.y }, { x: L.E.x, y: L.E.y, duration: 0.3, ...no }, 0.05);
         reveal(d, says.d, 0.05, 0.6);
-        // one at a time, bottom layer first
-        [...cubes.keys()].sort((x, y) => Math.floor(y / 6) - Math.floor(x / 6) || x - y).forEach((i, k) =>
-          move(d, close, block, 0.12 + k * 0.05, 0.2, "power3.inOut", 0, (n) => n === i));
-        d.fromTo(art, { "--r": 1 }, { "--r": 0, duration: 0.12, ...no }, 0.74)          // the seams close
-          .to(hub, { "--lock": 1, duration: 0.15 }, 0.76);
+        // the base comes up, the keys go in one at a time, back row first, then the screen
+        d.fromTo(parts[0], { opacity: 0, y: L.E.y + L.u * 1.2 }, { opacity: 1, y: deckBase().o.y, duration: 0.14, ...no }, 0.08);
+        [...cubes.keys()].forEach((i, k) => move(d, close, block, 0.16 + k * 0.045, 0.2, "power3.inOut", 0, (n) => n === i));
+        d.fromTo(parts[1], { opacity: 0, y: deckScreen().o.y + L.u * 0.8 }, { opacity: 1, y: deckScreen().o.y, duration: 0.14, ...no }, 0.7)
+          .to(hub, { "--lock": 1, duration: 0.12 }, 0.72);
         reveal(d, go, 0.8, 0.12);
         d.to({}, { duration: 0.05 });
 
@@ -301,13 +314,20 @@ export default function Narrative() {
           {NET.slice(1).map((n) => <line key={`n${n}`} className="nv__line nv__line--net" pathLength="1" />)}
           <path className="nv__frame" pathLength="1" />
         </svg>
-        {Array.from({ length: N }, (_, i) => (
-          <div key={i} className="nv__cube">
-            <div className="nv__box">
-              <div className="nv__spin">
-                {["front", "back", "right", "left", "top", "bottom"].map((f) => <i key={f} className={`nv__f nv__f--${f}`} />)}
-              </div>
-            </div>
+        {/* the deck the keys build: a base and a screen */}
+        {["base", "screen"].map((k) => (
+          <div key={k} className={`nv__solid nv__part nv__part--${k}`}>
+            <div className="nv__box"><div className="nv__spin">{FACES.map((f) => (
+              <i key={f} className={`nv__f nv__f--${f}`}>{k === "screen" && f === "front" ? <b className="nv__cursor" /> : null}</i>
+            ))}</div></div>
+          </div>
+        ))}
+        {/* the keys */}
+        {KEYS.map((ch, i) => (
+          <div key={i} className="nv__solid nv__cube">
+            <div className="nv__box"><div className="nv__spin">{FACES.map((f) => (
+              <i key={f} className={`nv__f nv__f--${f}`}>{f === "top" ? <b>{ch}</b> : null}</i>
+            ))}</div></div>
           </div>
         ))}
         <svg className="nv__hub" viewBox="-50 -50 100 100">
@@ -322,7 +342,7 @@ export default function Narrative() {
       <section className="nv__beat nv__beat--r nv__beat--end" id="projects" aria-label="Projects">
         {say("d")}
         <a className="nv__go" href="/projects">{"Explore my projects.".split(" ").map((w, j) => <span key={j} className="nv__w">{w} </span>)}</a>
-        {/* the finished block opens the projects too (the words above are the link for keyboards and screen readers) */}
+        {/* the finished deck opens the projects too (the words above are the link for keyboards and screen readers) */}
         <a className="nv__hot" href="/projects" tabIndex={-1} aria-hidden="true" />
       </section>
     </div>

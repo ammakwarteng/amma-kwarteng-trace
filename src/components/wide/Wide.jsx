@@ -29,7 +29,7 @@ const TOOLS = [...new Set(projects.flatMap((p) => p.tags))];
 function Tools() {
   const run = TOOLS.map((t) => <span key={t} className="wtools__t">{t}</span>);
   return (
-    <div className="wtools mono" aria-label={`Tools: ${TOOLS.join(", ")}`}>
+    <div className="wtools" aria-label={`Tools: ${TOOLS.join(", ")}`}>
       <div className="wtools__track" aria-hidden="true">{run}{run.map((el, i) => <span key={"b" + i} className="wtools__t is-copy">{TOOLS[i]}</span>)}</div>
     </div>
   );

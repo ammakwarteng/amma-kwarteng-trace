@@ -96,3 +96,11 @@
   .foot__mail { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .foot a { transition: none; } }
+
+/* phones: About follows the intro line closely, with no screen-high gap */
+@media (max-width: 760px) {
+  .wsec--about { padding-top: 40px; padding-bottom: 64px; }
+  .wtools { margin-bottom: 48px; }
+  .wsec--projects { padding-bottom: 56px; }
+  .foot { padding-top: 56px; }
+}

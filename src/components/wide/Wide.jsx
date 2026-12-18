@@ -13,16 +13,17 @@ const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /*
   The front page below TRACE, everything running the full width of the screen (Amma's choice,
   so no side is ever left empty):
-  About    one big statement.
+  About    the rest of the introduction as one big statement (its opening line sits beside TRACE).
   Tools    a slow, endless line of the tools from the labs, between About and Projects.
   Projects the labs side by side: on laptops the section holds still while they slide across as
            you scroll; on phones you swipe through them. Reduced motion: stacked rows.
   Contact  the email address, with the links under it.
 */
 
-// the statement stays solid white (Amma: no outlined words)
+// the statement: the rest of About in big lettering, solid white (the opening line sits in the
+// hero, beside TRACE)
 function Statement() {
-  return <p className="wsay">{about[0]}</p>;
+  return <p className="wsay">{about[1]}</p>;
 }
 
 // every tool named in the labs, once each, in the order they first appear
@@ -77,7 +78,6 @@ export default function Wide() {
       <section id="about" className="wsec wsec--about" aria-labelledby="h-about">
         <h2 id="h-about" className="visually-hidden">About</h2>
         <Statement />
-        <p className="wmore">{about[1]}</p>
       </section>
       <Tools />
       <section id="projects" className="wsec wsec--projects" aria-labelledby="h-projects">

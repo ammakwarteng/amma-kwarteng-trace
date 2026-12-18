@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createPortal } from "react-dom";
 import { owner } from "../../data/site.js";
+import { about } from "../../data/content.js";
 import DoodlePad from "../doodle/DoodlePad.jsx";
 import { track } from "../../track.js";
 import { leaveTrace } from "../../trace.js";
@@ -214,6 +215,8 @@ export default function HeroDaylight() {
         <LockWord text="trace" at={2} split={kinetic} manual /><span className="visually-hidden">, the portfolio of {owner.name}</span>
       </h1>
       <span className="dhero__reticle" aria-hidden="true" />
+      {/* the opening line of About, set beside the big word (Amma's choice, after the LED site) */}
+      <p className="dhero__side">{about[0]}</p>
       {LEAVE_TRACE && pinned && (
         <figure className="pinned">
           <img src={pinned} alt="Your pinned doodle" />

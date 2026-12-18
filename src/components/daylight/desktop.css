@@ -137,3 +137,8 @@
 
 /* TRACE fills the first screen on laptops; About starts when you scroll */
 @media (min-width: 1024px) { :root:root:root .dhero { min-height: 100svh; } }
+/* the opening line of About, tucked under TRACE on the right (laptops) or beneath it (phones) */
+.dhero__side { margin: clamp(22px, 3.4vh, 36px) 0 0; max-width: 30ch; font-size: clamp(19px, 1.9vw, 32px); line-height: 1.18; letter-spacing: -0.03em; color: var(--white); text-wrap: balance; }
+@media (min-width: 1024px) {
+  :root:root .dhero__side { grid-column: 7 / -1; grid-row: 4; justify-self: start; align-self: start; margin-top: clamp(64px, 10svh, 104px); }   /* clear of the marks under the A */
+}

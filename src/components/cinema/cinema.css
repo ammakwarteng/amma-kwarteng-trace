@@ -3,15 +3,13 @@
 .cine__anchor { position: absolute; top: 95vh; }
 .cine__stage {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
-  perspective: 900px; background: var(--black, #0a0a0a); isolation: isolate;
+  perspective: 900px; background: var(--black, #0a0a0a);
 }
-.cine__wash { position: absolute; inset: 0; background: #fff; clip-path: circle(0% at 50% 52%); }
 .cine__word {
   position: absolute; inset: 0; margin: auto; height: fit-content; text-align: center;
   font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
   font-size: clamp(56px, 13vw, 240px); letter-spacing: -0.055em; line-height: 0.9;
-  color: #fff; transform-origin: 50% 55%;
-  mix-blend-mode: difference;   /* white on black, black where the white page is behind it */
+  color: var(--white); transform-origin: 50% 55%;
 }
 .cine__word a { color: inherit; text-decoration: none; display: inline-block; padding: 0.05em 0.08em; }
 .cine__word a:focus-visible { outline: 1px solid currentColor; outline-offset: 0.1em; }
@@ -26,7 +24,5 @@
   .cine { height: auto; }
   .cine__stage { position: relative; height: auto; display: grid; gap: 8vh; padding: 16vh 0; }
   .cine__word { position: static; }
-  .cine__word { mix-blend-mode: normal; }
-  .cine__wash { display: none; }
   .cine + .trail { margin-top: 0; }
 }

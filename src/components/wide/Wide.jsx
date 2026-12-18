@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { about, projects } from "../../data/content.js";
@@ -11,17 +11,35 @@ const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /*
   The front page below TRACE, everything running the full width of the screen (Amma's choice,
   so no side is ever left empty):
-  About    the rest of the introduction as one big statement (its opening line sits beside TRACE).
+  About    the rest of the introduction as one statement; its words rise in as it comes into view.
   (The scrolling line of tools was removed at Amma's request; Tools() is kept but unused.)
   Projects the labs side by side: on laptops the section holds still while they slide across as
-           you scroll; on phones you swipe through them. Reduced motion: stacked rows.
+           you scroll; on phones you swipe through them. The pictures open from the bottom up as
+           they come into view. Reduced motion: stacked rows, no movement.
   Contact  lives in the footer (Footer.jsx).
 */
 
 // the statement: the rest of About in big lettering, solid white (the opening line sits in the
 // hero, beside TRACE)
 function Statement() {
-  return <p className="wsay">{about[1]}</p>;
+  const ref = useRef(null);
+  // the words rise in, one after another, as the statement comes into view
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || STILL()) return;
+    const w = el.querySelectorAll(".wsay-w > span");
+    gsap.set(w, { yPercent: 110 });
+    const st = ScrollTrigger.create({
+      trigger: el, start: "top 82%", once: true,
+      onEnter: () => gsap.to(w, { yPercent: 0, duration: 0.9, ease: "power3.out", stagger: 0.018 }),
+    });
+    return () => { st.kill(); gsap.set(w, { clearProps: "all" }); };
+  }, []);
+  return (
+    <p className="wsay" ref={ref}>
+      {about[1].split(" ").map((w, k) => <Fragment key={k}>{k > 0 && " "}<span className="wsay-w"><span>{w}</span></span></Fragment>)}
+    </p>
+  );
 }
 
 // every tool named in the labs, once each, in the order they first appear
@@ -42,6 +60,17 @@ function Rows() {
     const sec = ref.current?.closest(".wsec--projects");
     const track = ref.current;
     if (!sec || !track) return;
+    // each picture opens from the bottom up as it comes into view
+    const pics = [...track.querySelectorAll(".wrow__pic")];
+    let reveal = [];
+    if (!STILL()) {
+      gsap.set(pics, { clipPath: "inset(100% 0 0 0)" });
+      reveal = pics.map((pic, k) => ScrollTrigger.create({
+        trigger: matchMedia("(min-width: 761px)").matches ? sec : pic,
+        start: "top 75%", once: true,
+        onEnter: () => gsap.to(pic, { clipPath: "inset(0% 0 0 0)", duration: 1.2, ease: "power4.inOut", delay: matchMedia("(min-width: 761px)").matches ? k * 0.12 : 0 }),
+      }));
+    }
     const mm = gsap.matchMedia();
     mm.add("(min-width: 761px) and (prefers-reduced-motion: no-preference)", () => {
       sec.classList.add("is-h");
@@ -50,7 +79,7 @@ function Rows() {
         scrollTrigger: { trigger: sec, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true } });
       return () => { tw.scrollTrigger?.kill(); tw.kill(); gsap.set(track, { clearProps: "transform" }); sec.classList.remove("is-h"); };
     });
-    return () => mm.revert();
+    return () => { mm.revert(); reveal.forEach((t) => t.kill()); gsap.set(pics, { clearProps: "clipPath" }); };
   }, []);
   return (
     <>

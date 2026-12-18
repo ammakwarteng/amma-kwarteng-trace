@@ -12,7 +12,7 @@ const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   The front page below TRACE, everything running the full width of the screen (Amma's choice,
   so no side is ever left empty):
   About    the rest of the introduction as one big statement (its opening line sits beside TRACE).
-  Tools    a slow, endless line of the tools from the labs, between About and Projects.
+  (The scrolling line of tools was removed at Amma's request; Tools() is kept but unused.)
   Projects the labs side by side: on laptops the section holds still while they slide across as
            you scroll; on phones you swipe through them. Reduced motion: stacked rows.
   Contact  lives in the footer (Footer.jsx).
@@ -77,7 +77,6 @@ export default function Wide() {
         <h2 id="h-about" className="visually-hidden">About</h2>
         <Statement />
       </section>
-      <Tools />
       <section id="projects" className="wsec wsec--projects" aria-labelledby="h-projects">
         <h2 id="h-projects" className="visually-hidden">Projects</h2>
         <Rows />

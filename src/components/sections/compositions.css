@@ -26,16 +26,16 @@
 .idf__text { max-width: 38ch; font-size: 17px; line-height: 1.5; letter-spacing: -0.01em; color: var(--white); }
 
 @media (min-width: 1024px) {
-  /* an asymmetric spread across the About grid: the selectors low on the left, the artwork set
-     right of centre, its title and description hanging beneath it */
+  /* one left edge (Amma): the artwork starts on the page's left edge; the four words and the
+     title and description sit beside it, lined up with its top */
   :root:root .about > .idf { grid-column: 1 / -1; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(24px, 2.4vw, 44px);
-    row-gap: 30px; align-items: end; margin-top: clamp(80px, 13vh, 150px); }
-  :root:root .idf__art { grid-column: 6 / span 5; grid-row: 1; }
-  :root:root .idf__nav { grid-column: 1 / span 3; grid-row: 1; display: grid; grid-template-columns: 1fr; border-top: 0; align-self: end; }
+    row-gap: 40px; align-items: start; margin-top: clamp(80px, 13vh, 150px); }
+  :root:root .idf__art { grid-column: 1 / span 6; grid-row: 1 / span 2; }
+  :root:root .idf__nav { grid-column: 8 / span 4; grid-row: 1; display: grid; grid-template-columns: 1fr; border-top: 0; align-self: start; }
   :root:root .idf__btn { padding: 14px 0 14px 64px; font-size: 13px; border-top: 1px solid var(--line); }
   :root:root .idf__btn:last-child { border-bottom: 1px solid var(--line); }
   :root:root .idf__btn::before { top: 50%; left: 0; right: auto; width: 44px; }
-  :root:root .idf__cap { grid-column: 6 / span 4; grid-row: 2; }
+  :root:root .idf__cap { grid-column: 8 / span 4; grid-row: 2; align-self: start; }
 }
 
 /* phones and tablets: the same arrangement, fitted: the selectors stacked on the left with their

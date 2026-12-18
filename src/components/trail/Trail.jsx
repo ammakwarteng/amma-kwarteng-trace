@@ -6,8 +6,8 @@ import LockWord from "../daylight/LockWord.jsx";
 import "./Trail.css";
 
 /*
-  The sections below the hero, set on one grid with equal outer margins. Headings alternate sides
-  (About on the right, Projects on the left, and so on); opened content always reads from the left.
+  The sections below the hero, set on one grid with equal outer margins. Every heading and
+  its content start on the same left edge (Amma's choice: nothing switches sides).
   A fine trace line runs from heading to heading as you scroll, locking each heading's crosshair
   as it arrives (LINE below). The earlier travelling crosshair is kept, switched off.
 */
@@ -395,7 +395,7 @@ export default function Trail({ sections, start = 1, startOpen = ["about"] }) {
           <section
             key={s.id}
             id={s.id}
-            className={`trail__sec ${(i + start - 1) % 2 ? "" : "is-flip"} ${isOpen ? "is-open" : ""}`}
+            className={`trail__sec ${isOpen ? "is-open" : ""}`}
             aria-labelledby={`${s.id}-title`}
           >
             <div className="trail__head-row">

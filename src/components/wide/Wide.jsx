@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
+import Cards from "./Cards.jsx";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { about, projects } from "../../data/content.js";
@@ -124,6 +125,9 @@ export default function Wide() {
       <section id="about" className="wsec wsec--about" aria-labelledby="h-about">
         <h2 id="h-about" className="visually-hidden">About</h2>
         <Statement />
+      </section>
+      <section className="wsec--cards" aria-label="TRACE">
+        <Cards />
       </section>
       <section id="projects" className="wsec wsec--projects" aria-labelledby="h-projects">
         <h2 id="h-projects" className="visually-hidden">Projects</h2>

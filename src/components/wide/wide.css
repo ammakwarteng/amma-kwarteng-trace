@@ -160,3 +160,24 @@
 .acc__msg.is-denied { color: var(--threat); }
 .acc__req { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) { .wsec--access { min-height: 70vh; } }
+
+/* TRACE cards (after yassinecreative.dev, black and white): the stage holds the screen while the pile builds */
+.wcards { position: relative; height: calc((var(--n) * 70 + 60) * 1svh); }
+.wcards__stage { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.wcards__pile { list-style: none; margin: 0; padding: 0; position: relative; width: min(760px, 88vw); height: min(380px, 44vw);
+  transform: translateY(-9vh); }
+.wcard { position: absolute; inset: 0; background: #0a0a0a; border: 1px solid var(--white); color: var(--white);
+  padding: clamp(14px, 2vw, 22px) clamp(16px, 2.4vw, 28px); display: flex; flex-direction: column; justify-content: space-between; will-change: transform; }
+.wcard__text { font-size: clamp(15px, 1.5vw, 20px); letter-spacing: -0.01em; padding-left: clamp(90px, 15vw, 190px); }
+.wcard__letter { font-size: clamp(120px, 21vw, 300px); line-height: 0.74; letter-spacing: -0.05em; font-weight: 500; }
+@media (max-width: 760px) {
+  .wcards__pile { height: 62vw; }
+  .wcard__text { padding-left: 0; }
+  .wcard__letter { font-size: 40vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wcards { height: auto; }
+  .wcards__stage { position: static; height: auto; padding: 10vh 0; }
+  .wcards__pile { position: static; height: auto; transform: none; display: grid; gap: 16px; }
+  .wcard { position: relative; inset: auto; height: min(300px, 50vw); }
+}

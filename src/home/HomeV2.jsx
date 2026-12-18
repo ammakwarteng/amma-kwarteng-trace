@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { navItems, owner, links } from "../data/site.js";
@@ -12,8 +12,9 @@ gsap.registerPlugin(ScrollTrigger);
   Homepage experiment (see flags.js), confined to the homepage:
   - TRACE (the real wordmark, outlined A and its marks) starts oversized near the bottom of the
     first screen; the marks lock onto the A, then it glides into the upper left, where it stays.
-  - Opening: TRACE rises into view at the bottom of a black screen, the marks lock onto the A, then the
-    black lifts away with TRACE riding up into the upper left.
+  - Opening (after fine acts): a black screen; TRACE rises into view near its bottom, the marks
+    lock onto the A, then the whole black screen slides up and away with TRACE, and the statement
+    rises in word by word. The small TRACE waits in the upper left underneath.
   - The hero: "Exploring cybersecurity through" stays still; every few seconds the next colour
     (warm off-white, black) rises from the bottom carrying the next word.
   - Menu: a full-screen black overlay, large left-aligned links,
@@ -141,8 +142,6 @@ export default function HomeV2() {
     const wipe = wipeRef.current, curtain = curtainRef.current;
     if (!hero || !word || !rot || !wipe || !curtain) return;
     const root = document.documentElement;
-    const header = word.closest(".header");
-    const copy = hero.querySelector(".h2__copy");
     const lockOn = () => word.querySelector(".lockword")?.classList.add("is-in");
     const paint = (ph) => { root.style.setProperty("--h2-bg", ph.bg); root.style.setProperty("--h2-ink", ph.ink); };
 
@@ -181,50 +180,30 @@ export default function HomeV2() {
       onEnterBack: () => { atTop = true; if (ready) start(); },
     });
 
-    // ---- the opening: TRACE sits big at the bottom of a black screen; the marks lock onto the A,
-    // then the black lifts away, TRACE riding up with it into the upper left
-    const fs = parseFloat(getComputedStyle(word).fontSize);
-    const gutter = word.getBoundingClientRect().left;
-    const big = Math.min((innerWidth - 2 * gutter) / 2.81, innerHeight * 0.5);
-    const s0 = big / fs;
-    const r = word.getBoundingClientRect();
-    const y0 = innerHeight - r.height * s0 - big * 0.16 - 24 - r.top;
-    const lines = () => {
-      const sc = gsap.getProperty(word, "scaleX") || 1;
-      word.style.setProperty("--h2-sw", Math.max(1, 0.012 * fs * sc) / sc + "px");
-    };
-    // the black's lower edge follows just under TRACE as it rises
-    const pad = big * 0.16 + 24;
-    const follow = () => {
-      lines();
-      const b = word.getBoundingClientRect().bottom;
-      const p = gsap.getProperty(word, "scaleX") === 1 ? 1 : (s0 - gsap.getProperty(word, "scaleX")) / (s0 - 1);
-      const edge = Math.min(innerHeight, b + pad * (1 - p) + 20 * p);
-      gsap.set(curtain, { clipPath: `inset(0 0 ${Math.max(0, innerHeight - edge)}px 0)` });
-    };
-    header.style.setProperty("--h2-ink", "#ffffff");
-    gsap.set(word, { transformOrigin: "0 0", x: 0, y: y0, scale: s0 });
-    gsap.set(copy, { autoAlpha: 0, y: 24 });
-    gsap.set(curtain, { clipPath: "inset(0 0 0px 0)" });
-    lines();
+    // ---- the opening (after fine acts): a black screen; TRACE rises up into view near its bottom,
+    // the marks lock onto the A, then the whole black screen slides up and away, TRACE with it,
+    // and the statement rises in line by line
+    const big = curtain.querySelector(".h2-big");
+    const bigLine = big.querySelector(".lockword > span");
+    const bigLock = () => big.querySelector(".lockword")?.classList.add("is-in");
+    const risers = [...hero.querySelectorAll(".h2 > .h2__copy .h2-w > span"), items[0]];
+    lockOn();
+    gsap.set(bigLine, { clipPath: "inset(-40% -20% 0 -20%)" });
+    gsap.set(big.querySelector(".lockword"), { yPercent: 105 });
+    gsap.set(risers, { yPercent: 110 });
     window.__lenis?.stop?.();
-    // TRACE first rises into view from under the bottom edge of the black screen
-    gsap.set(word, { y: innerHeight - r.top + 8 });
-    const T = 1.1;   // everything after the rise waits this long
     const tl = gsap.timeline({ delay: 0.3, onComplete: () => { window.__lenis?.start?.(); ready = true; if (atTop) start(); } })
-      .to(word, { y: y0, duration: 1.1, ease: "expo.out" }, 0)
-      .add(lockOn, T - 0.2)
-      .to(word, { y: 0, scale: 1, duration: 1.6, ease: "expo.inOut", onUpdate: follow }, T + 1.2)
-      .to(curtain, { clipPath: "inset(0 0 100% 0)", duration: 0.6, ease: "power3.inOut" }, T + 2.8)
-      .to(header, { "--h2-ink": PHASES[0].ink, duration: 0.3, ease: "none" }, T + 2.95)
-      .set(curtain, { display: "none" })
-      .to(copy, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, T + 2.95);
+      .to(big.querySelector(".lockword"), { yPercent: 0, duration: 1.1, ease: "expo.out" }, 0)
+      .set(bigLine, { clearProps: "clipPath" }, 1.0)
+      .add(bigLock, 1.0)
+      .to(curtain, { yPercent: -100, duration: 1.15, ease: "power4.inOut" }, 2.0)
+      .to(risers, { yPercent: 0, duration: 1.0, ease: "power3.out", stagger: 0.07 }, 2.55)
+      .set(curtain, { display: "none" });
 
     return () => {
       tl.kill(); stop(); wiping?.kill(); st.kill(); lockOn();
       window.__lenis?.start?.();
-      gsap.set([word, copy, curtain, wipe], { clearProps: "all" });
-      word.style.removeProperty("--h2-sw"); header.style.removeProperty("--h2-ink");
+      gsap.set([curtain, wipe, ...risers], { clearProps: "all" });
       items.forEach((el) => { el.style.visibility = ""; });
       root.style.removeProperty("--h2-bg"); root.style.removeProperty("--h2-ink");
     };
@@ -233,7 +212,9 @@ export default function HomeV2() {
   const statement = (withRef) => (
     <div className="h2__copy">
       <p className="h2-rot" ref={withRef ? rotRef : undefined}>
-        <span className="h2-rot__lead">{LEAD}</span>
+        <span className="h2-rot__lead">
+          {LEAD.split(" ").map((w, k) => <Fragment key={k}>{k > 0 && " "}<span className="h2-w"><span>{w}</span></span></Fragment>)}
+        </span>
         {withRef && <span className="visually-hidden"> {PHRASES.join(" ").replace(/\./g, ",").replace(/,$/, ".")}</span>}
         <span className="h2-rot__win" aria-hidden="true">
           {PHRASES.map((p) => <span key={p} className="h2-rot__item">{p}</span>)}
@@ -250,7 +231,9 @@ export default function HomeV2() {
         <h1 className="visually-hidden">TRACE, the portfolio of {owner.name}</h1>
         {statement(true)}
         <div className="h2__wipe" ref={wipeRef} aria-hidden="true">{statement(false)}</div>
-        <div className="h2__curtain" ref={curtainRef} aria-hidden="true" />
+        <div className="h2__curtain" ref={curtainRef} aria-hidden="true">
+          <span className="h2-word h2-big"><LockWord text="trace" at={2} manual /></span>
+        </div>
       </section>
     </>
   );

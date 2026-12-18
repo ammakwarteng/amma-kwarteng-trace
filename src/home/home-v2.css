@@ -14,7 +14,14 @@
 /* the next colour, rising from the bottom with the next phrase in the same spot */
 .h2__wipe { position: absolute; inset: 0; z-index: 1; clip-path: inset(100% 0 0 0); }
 /* the opening black, lifting away from the bottom up */
-.h2__curtain { position: absolute; inset: 0; z-index: 2; background: #0a0a0a; }
+.h2__curtain { position: absolute; inset: 0; z-index: 30; background: #0a0a0a; height: 100vh; height: 100lvh; }
+.h2-word.h2-big {
+  position: absolute; left: max(var(--gutter), env(safe-area-inset-left, 0px)); bottom: 0.16em; margin-bottom: 24px;
+  --white: #fff; color: #fff; font-size: min(calc((100vw - 2 * var(--gutter)) / 2.81), 50vh);
+}
+/* each word of the statement rises in from behind its own edge */
+.h2-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.h2-w > span { display: inline-block; }
 .h2__copy { max-width: 18ch; font-size: clamp(44px, 6.4vw, 116px); }
 .h2-rot { margin: 0; font-size: inherit; font-weight: 400; line-height: 1.04; letter-spacing: -0.045em; }
 .h2-rot__lead { display: block; }

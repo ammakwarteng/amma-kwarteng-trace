@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { navItems, owner, links } from "../data/site.js";
-import { about } from "../data/content.js";
 import LockWord from "../components/daylight/LockWord.jsx";
 import "../components/Header.css";
 import "./home-v2.css";
@@ -10,37 +9,27 @@ import "./home-v2.css";
 gsap.registerPlugin(ScrollTrigger);
 
 /*
-  Homepage experiment (see flags.js). Three parts, all confined to the homepage:
-  - Hero: a full first screen. The existing line "Tracing my path through cybersecurity:" with
-    its four phrases turning over one by one; each phrase brings its own background (the black,
-    a light pink #F5E5EC, the black, a pink-tinted white #FAF7F8), and the ink follows.
-  - TRACE: the existing wordmark, oversized near the bottom of the first screen. Scrolling moves
-    and scales it into the upper left of the navigation; scrolling back reverses it.
+  Homepage experiment (see flags.js), confined to the homepage:
+  - TRACE (the real wordmark, outlined A and its marks) starts oversized near the bottom of the
+    first screen and glides into the upper left on load, where it stays as the brand.
+  - The hero: "Tracing my path through cybersecurity:" with its four phrases turning over, left
+    aligned and centred top to bottom; each phrase brings its own full-screen background (black,
+    pale pink, blush pink, warm off-white) and the ink follows.
   - Menu: a full-screen black overlay, large left-aligned links with thin lines between them,
     LinkedIn and GitHub beneath, opening and closing smoothly.
-  Reduced motion: the phrases sit as one sentence, TRACE stays put, the menu simply appears.
+  Reduced motion: TRACE sits in the corner, the phrases show as one still sentence.
 */
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const PHRASES = owner.subline.replace(/\.$/, "").split(/, (?:and )?/);   // what I build / what breaks / how I fix it / what I learn along the way
+// black, pale pink, blush pink, warm off-white (subtle, hero only)
 const PHASES = [
   { bg: "#0a0a0a", ink: "#ffffff" },
   { bg: "#F5E5EC", ink: "#0a0a0a" },
-  { bg: "#0a0a0a", ink: "#ffffff" },
-  { bg: "#FAF7F8", ink: "#0a0a0a" },
+  { bg: "#EBD3DD", ink: "#0a0a0a" },
+  { bg: "#F4F1EC", ink: "#0a0a0a" },
 ];
 const HOLD = 2.8;   // seconds each phrase stays
-
-// the existing crosshair mark (same drawing as Header.jsx)
-function Mark() {
-  return (
-    <svg className="header__mark" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="9" />
-      <path d="M16 3v7M16 22v7M3 16h7M22 16h7" />
-      <path d="M4 9V4h5M23 4h5v5M28 23v5h-5M9 28H4v-5" />
-    </svg>
-  );
-}
 
 const LOGOS = {
   LinkedIn: "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z",
@@ -53,7 +42,7 @@ const contactAt = sectionLinks.findIndex((l) => l.href === "#contact");
 const menuItems = [...sectionLinks];
 menuItems.splice(contactAt === -1 ? menuItems.length : contactAt, 0, { href: "/ctf", label: "CTF Log" });
 
-function Nav({ brandRef }) {
+function Nav({ wordRef }) {
   const [open, setOpen] = useState(false);     // the menu is wanted open
   const [shown, setShown] = useState(false);   // the menu is on screen (stays true while it closes)
   const toggleRef = useRef(null);
@@ -101,9 +90,8 @@ function Nav({ brandRef }) {
 
   return (
     <header className={`header nv ${shown ? "is-open" : ""}`}>
-      <a ref={brandRef} className="header__brand" href="#top" aria-label={`${owner.name}, home`}>
-        <Mark />
-        <span className="visually-hidden">{owner.brand}</span>
+      <a ref={wordRef} className="header__brand h2-word" href="#top" aria-label={`TRACE, ${owner.name}, home`}>
+        <LockWord text="trace" at={2} />
       </a>
       <button
         ref={toggleRef}
@@ -128,7 +116,6 @@ function Nav({ brandRef }) {
           </ul>
         </nav>
         <div className="nv-menu__foot">
-        <p className="nv-menu__about">{about[0]}</p>
         <ul className="nv-menu__socials">
           {links.map((l) => (
             <li key={l.url}>
@@ -147,7 +134,6 @@ function Nav({ brandRef }) {
 export default function HomeV2() {
   const heroRef = useRef(null);
   const wordRef = useRef(null);
-  const brandRef = useRef(null);
   const rotRef = useRef(null);
 
   // the phrases turn over, each with its background; resting at the top of the page only
@@ -185,48 +171,44 @@ export default function HomeV2() {
     return () => { stop(); st.kill(); removeEventListener("trace:intro-done", start); root.style.removeProperty("--h2-bg"); root.style.removeProperty("--h2-ink"); };
   }, []);
 
-  // TRACE: from the bottom of the first screen into the upper left of the navigation
+  // TRACE: starts oversized near the bottom of the first screen, then glides into the upper left
+  // once the page has loaded, and stays there
   useEffect(() => {
-    const hero = heroRef.current, word = wordRef.current, brand = brandRef.current;
-    if (!hero || !word || !brand) return;
-    const mm = gsap.matchMedia();
-    mm.add(`not all and ${REDUCE}`, () => {
-      document.documentElement.classList.add("h2-flying");
-      const target = () => {
-        // where it lands: its left edge on the page margin, centred on the menu button's line
-        const desk = innerWidth >= 761;
-        const fs = parseFloat(getComputedStyle(word).fontSize);
-        const s = (desk ? 40 : 30) / fs;
-        const toggle = document.querySelector(".nv .header__toggle").getBoundingClientRect();
-        const h = word.offsetHeight * s;
-        return { s, x: brand.offsetLeft - word.offsetLeft, y: toggle.top + toggle.height / 2 - h / 2 - word.offsetTop };
-      };
-      gsap.set(word, { transformOrigin: "0 0" });
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: hero, start: "top top", end: () => "+=" + innerHeight * 0.75, scrub: 0.5, invalidateOnRefresh: true },
-      });
-      const copy = hero.querySelector(".h2__copy"), bar = hero.querySelector(".h2-bar");
-      // the fine lines of the A keep at least a hairline's width as the word gets small
-      const keepLines = () => {
-        const sc = gsap.getProperty(word, "scaleX") || 1;
-        const fs = parseFloat(getComputedStyle(word).fontSize);
-        word.style.setProperty("--h2-sw", Math.max(fs * 0.012, 1.3 / sc) + "px");
-      };
-      tl.eventCallback("onUpdate", keepLines);
-      tl.fromTo(word, { x: 0, y: 0, scale: 1 }, { x: () => target().x, y: () => target().y, scale: () => target().s, ease: "power2.inOut", duration: 1 }, 0)
-        .to(copy, { autoAlpha: 0, y: -48, duration: 0.45, ease: "power1.in" }, 0)
-        .to(brand, { autoAlpha: 0, duration: 0.2, ease: "none" }, 0.45)
-        .fromTo(bar, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, ease: "none" }, 0.9);
-      keepLines();
-      return () => { document.documentElement.classList.remove("h2-flying"); gsap.set([word, brand, hero.querySelector(".h2__copy"), hero.querySelector(".h2-bar")], { clearProps: "all" }); word.style.removeProperty("--h2-sw"); };
-    });
-    return () => mm.revert();
+    const word = wordRef.current, hero = heroRef.current;
+    if (!word || !hero) return;
+    const root = document.documentElement;
+    const copy = hero.querySelector(".h2__copy");
+    if (matchMedia(REDUCE).matches) return;
+    const fs = parseFloat(getComputedStyle(word).fontSize);
+    const gutter = word.getBoundingClientRect().left;
+    const big = Math.min((innerWidth - 2 * gutter) / 2.81, innerHeight * 0.5);
+    const s0 = big / fs;
+    const r = word.getBoundingClientRect();
+    const y0 = innerHeight - r.height * s0 - big * 0.16 - 24 - r.top;
+    // the fine lines of the A keep their proper weight at every size
+    const lines = () => {
+      const sc = gsap.getProperty(word, "scaleX") || 1;
+      word.style.setProperty("--h2-sw", Math.max(1, 0.012 * fs * sc) / sc + "px");
+    };
+    gsap.set(word, { transformOrigin: "0 0", x: 0, y: y0, scale: s0 });
+    gsap.set(copy, { autoAlpha: 0, y: 24 });
+    lines();
+    let tl = null;
+    const go = () => {
+      tl = gsap.timeline({ delay: 0.5 })
+        .to(word, { y: 0, scale: 1, duration: 1.4, ease: "expo.inOut", onUpdate: lines }, 0)
+        .to(copy, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.1);
+    };
+    if (root.classList.contains("is-loading")) addEventListener("trace:intro-done", go, { once: true });
+    else go();
+    return () => { removeEventListener("trace:intro-done", go); tl?.kill(); gsap.set([word, copy], { clearProps: "all" }); word.style.removeProperty("--h2-sw"); };
   }, []);
 
   return (
     <>
-      <Nav brandRef={brandRef} />
-      <section className="h2" id="top" ref={heroRef} aria-labelledby="hero-title">
+      <Nav wordRef={wordRef} />
+      <section className="h2" id="top" ref={heroRef} aria-label={`TRACE, the portfolio of ${owner.name}`}>
+        <h1 className="visually-hidden">TRACE, the portfolio of {owner.name}</h1>
         <div className="h2__copy">
           <p className="h2-rot" ref={rotRef}>
             <span className="h2-rot__lead">{owner.headline}</span>
@@ -237,12 +219,6 @@ export default function HomeV2() {
             <span className="h2-rot__all" aria-hidden="true">{owner.subline}</span>
           </p>
         </div>
-        <span className="h2-bar" aria-hidden="true" />
-      <div className="h2-wordlayer">
-        <a className="h2-word" ref={wordRef} href="#top" aria-label={`${owner.name}, back to the top`}>
-          <h1 id="hero-title" className="h2-word__h"><LockWord text="trace" at={2} /><span className="visually-hidden">, the portfolio of {owner.name}</span></h1>
-        </a>
-      </div>
       </section>
     </>
   );

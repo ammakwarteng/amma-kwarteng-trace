@@ -2,48 +2,35 @@
    by HomeV2.jsx while the visitor rests at the top of the page, and fall back to the black. */
 @property --h2-ink { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
 @property --h2-bg { syntax: "<color>"; inherits: true; initial-value: #0a0a0a; }
-:root { --h2-tf: min(calc((100vw - 2 * max(var(--gutter), env(safe-area-inset-left, 0px))) / 2.81), 50svh); }
 
-/* ---- hero: the full first screen ---- */
+/* ---- hero: the full first screen, the statement left-aligned and centred top to bottom ---- */
 .h2 {
   position: relative; min-height: 100svh; box-sizing: border-box;
-  display: flex; flex-direction: column; justify-content: flex-end;
-  padding: calc(120px + env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px))
-    calc(var(--h2-tf) * 1.08 + 40px) max(var(--gutter), env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; justify-content: center;
+  padding: calc(140px + env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px))
+    calc(120px + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px));
   background: var(--h2-bg); color: var(--h2-ink);
-  transition: background-color 0.9s cubic-bezier(0.65, 0, 0.35, 1), color 0.9s cubic-bezier(0.65, 0, 0.35, 1), --h2-bg 0.9s cubic-bezier(0.65, 0, 0.35, 1), --h2-ink 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: --h2-bg 0.9s cubic-bezier(0.65, 0, 0.35, 1), --h2-ink 0.9s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.h2__copy { max-width: 16ch; font-size: clamp(44px, 6.4vw, 116px); }
+.h2__copy { max-width: 15ch; font-size: clamp(44px, 6.4vw, 116px); }
 .h2-rot { margin: 0; font-size: inherit; font-weight: 400; line-height: 1.04; letter-spacing: -0.045em; }
 .h2-rot__lead { display: block; }
-.h2-rot__win { position: relative; display: block; overflow: hidden; height: 1.18em; margin-top: -0.04em; }
-.h2-rot__item { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; }
+/* the phrases share one spot; the window is as tall as the longest, so nothing below moves */
+.h2-rot__win { display: grid; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.h2-rot__item { grid-area: 1 / 1; will-change: transform; }
 .h2-rot__all { display: none; }
-/* the black strip behind the navigation once TRACE has settled there, so the page scrolls under it */
-.h2-bar { position: fixed; left: 0; right: 0; top: 0; height: calc(112px + env(safe-area-inset-top, 0px)); background: var(--black); z-index: 24; visibility: hidden; pointer-events: none; }
 
-/* ---- TRACE: oversized near the bottom of the first screen ---- */
-.h2-wordlayer { position: absolute; left: 0; right: 0; bottom: 0; height: 100svh; pointer-events: none; z-index: 25; }
-.h2-word {
-  position: absolute; left: max(var(--gutter), env(safe-area-inset-left, 0px)); bottom: calc(var(--h2-tf) * 0.16 + 24px);
-  pointer-events: auto; text-decoration: none; color: var(--h2-ink); --white: var(--h2-ink);
-  font-size: var(--h2-tf); will-change: transform;
-}
+/* ---- the navigation: TRACE in the upper left, the menu button in the upper right ---- */
+.header.nv { color: var(--h2-ink); }
+.header.nv .header__toggle { color: inherit; }
+.header.nv.is-open { position: fixed; color: #fff; }
+.header.nv.is-open .h2-word { --white: #fff; }
+.h2-word { color: inherit; --white: var(--h2-ink); font-size: 48px; line-height: 1; will-change: transform; }
+.h2-word .lockword { display: block; font-weight: 400; line-height: 0.82; letter-spacing: -0.055em; text-transform: uppercase; margin-left: -0.025em; }
 .h2-word .lock { -webkit-text-stroke-width: var(--h2-sw, max(1px, 0.012em)); }
 .h2-word .lock::before { width: var(--h2-sw, max(1px, 0.012em)); }
 .h2-word .lock::after { height: var(--h2-sw, max(1px, 0.012em)); }
 .h2-word .lock > i { --b: var(--h2-sw, max(1px, 0.012em)); }
-.h2-word__h { margin: 0 0 0 -0.025em; font: inherit; font-weight: 400; line-height: 0.82; letter-spacing: -0.055em; text-transform: uppercase; white-space: nowrap; }
-/* while it can fly, TRACE is held on the screen so it can settle into the navigation */
-:root.h2-flying .h2-wordlayer { position: fixed; top: 0; bottom: auto; }
-
-/* ---- the navigation bar, held at the top ---- */
-.header.nv { position: fixed; z-index: 30; color: var(--h2-ink); }
-.header.nv .header__toggle { color: inherit; }
-.header.nv .header__brand { color: inherit; }
-.header.nv.is-open { color: #fff; }
-.header.nv.is-open .header__brand { opacity: 1 !important; visibility: visible !important; }
-:root:has(.header.nv.is-open) .h2-wordlayer, :root:has(.header.nv.is-open) .h2-bar { visibility: hidden !important; }
 
 /* ---- menu: full-screen black overlay, large left-aligned links, thin lines between ---- */
 .nv-menu {
@@ -66,8 +53,7 @@
 }
 .nv-menu__line { display: inline-block; transition: transform 0.35s var(--ease); }
 .nv-menu__links a:hover .nv-menu__line, .nv-menu__links a:focus-visible .nv-menu__line { transform: translateX(0.12em); }
-.nv-menu__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 40px; padding-top: clamp(32px, 6vh, 64px); }
-.nv-menu__about { margin: 0; max-width: 24ch; font-size: clamp(17px, 1.4vw, 22px); line-height: 1.25; letter-spacing: -0.02em; color: #fff; }
+.nv-menu__foot { padding-top: clamp(32px, 6vh, 64px); }
 .nv-menu__socials { display: flex; gap: 22px; }
 .nv-menu__socials a { display: block; width: 26px; height: 26px; color: #fff; transition: opacity 0.2s; }
 .nv-menu__socials a:hover, .nv-menu__socials a:focus-visible { opacity: 0.7; }
@@ -75,13 +61,12 @@
 
 /* ---- phones ---- */
 @media (max-width: 760px) {
-  :root { --h2-tf: calc((100vw - 2 * max(var(--gutter), env(safe-area-inset-left, 0px))) / 2.81); }
-  .h2 { padding-top: calc(110px + env(safe-area-inset-top, 0px)); }
+  .h2 { padding-top: calc(110px + env(safe-area-inset-top, 0px)); padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
   .h2__copy { font-size: clamp(38px, 11.4vw, 60px); }
-  .h2-bar { height: calc(88px + env(safe-area-inset-top, 0px)); }
+  .h2-word { font-size: 36px; }
 }
 
-/* ---- reduced motion: one still sentence, TRACE in place, no colour turning ---- */
+/* ---- reduced motion: TRACE in the corner, the phrases as one still sentence ---- */
 @media (prefers-reduced-motion: reduce) {
   .h2 { transition: none; }
   .h2-rot__win { display: none; }

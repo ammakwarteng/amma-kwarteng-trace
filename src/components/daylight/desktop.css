@@ -136,7 +136,6 @@
 .dhero a, .dhero button, .dhero a *, .dhero button * { cursor: pointer; }
 
 /* the trace that travels across the letters (HeroDaylight.jsx) */
-.dhero__word .lw__c.is-traced { color: transparent; -webkit-text-stroke: max(1px, 0.012em) var(--white); }
 .dhero__word { position: relative; }
 .dscan { position: absolute; left: 0; top: 0; pointer-events: none; }
 .dscan i { position: absolute; width: 0.12em; height: 0.12em; border: 0 solid var(--white); }

@@ -170,8 +170,8 @@ export default function HeroDaylight() {
     return () => mm.revert();
   }, []);
 
-  // The trace: every so often a crosshair frame travels across T, R, A, C, E, each letter turning
-  // to an outline while it is traced, and comes to rest on the A (laptops and phones; not with
+  // The trace: every so often a crosshair frame travels across T, R, A, C, E and comes to rest on
+  // the A. The letters themselves never change (Amma's choice) (laptops and phones; not with
   // reduced motion). It only runs while TRACE is on screen.
   useEffect(() => {
     const hero = heroRef.current;
@@ -198,11 +198,9 @@ export default function HeroDaylight() {
       order.forEach((k, j) => {
         const b = box(letters[k]);
         tl.to(frame, { x: b.x, y: b.y, width: b.width, height: b.height, duration: 0.55, ease: "power3.inOut" })
-          .call(() => { letters.forEach((el) => el.classList.remove("is-traced")); if (k !== 2) letters[k].classList.add("is-traced"); })
           .to({}, { duration: j === order.length - 1 ? 0.2 : 0.5 });
       });
-      tl.call(() => letters.forEach((el) => el.classList.remove("is-traced")))
-        .to(frame, { opacity: 0, duration: 0.4 });
+      tl.to(frame, { opacity: 0, duration: 0.4 });
     };
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     io.observe(h1);
@@ -211,7 +209,7 @@ export default function HeroDaylight() {
       addEventListener("trace:hero-done", begin, { once: true });
     else begin();
     return () => { removeEventListener("trace:hero-done", begin); clearTimeout(timer); tl?.kill(); io.disconnect();
-      frame?.remove(); h1.querySelectorAll(".is-traced").forEach((el) => el.classList.remove("is-traced")); };
+      frame?.remove(); };
   }, [kinetic]);
 
   // Leave your trace: a visitor's pinned doodle floats on the page and is remembered on their device.

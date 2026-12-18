@@ -59,7 +59,7 @@
 :root:root #projects .projects-wrap {
   --p: 0.5;
   color: var(--white); text-align: left; gap: 0;
-  padding: clamp(64px, 11vh, 128px) max(var(--gutter), env(safe-area-inset-right, 0px)) clamp(16px, 3vh, 32px) max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding: clamp(40px, 7vh, 80px) max(var(--gutter), env(safe-area-inset-right, 0px)) clamp(16px, 3vh, 32px) max(var(--gutter), env(safe-area-inset-left, 0px));
   clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.1s; }
 :root:root #projects.is-open .projects-wrap { clip-path: inset(0 0 0 0); }
 :root:root #projects .projects { display: flex; flex-direction: row; gap: 0; align-items: stretch; overflow-x: auto; overflow-y: hidden;

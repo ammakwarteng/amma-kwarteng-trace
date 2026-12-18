@@ -190,7 +190,7 @@
 :root .site-footer__school { color: var(--white); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; margin-bottom: 6px; }
 :root .site-footer__school:hover, :root .site-footer__school:focus-visible { border-bottom-color: var(--white); }
 /* the footer sits lower: more room between Contact and the footer, and it reaches the bottom of the screen */
-:root .site-footer { margin-top: clamp(80px, 16svh, 180px); padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+:root .site-footer { margin-top: clamp(56px, 10svh, 120px); padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 /* the quiet link to the schoolwork page, under the projects */
 :root .projects-school { margin-top: 14px; border-bottom-color: var(--line); }
 /* a fine divider between labs, so each one reads as its own entry */
@@ -368,8 +368,8 @@
   :root:root:root .dhero__word { margin-bottom: 0; }
   :root:root .trail { padding-top: 0; margin-top: 0; }
   :root:root .trail__sec { min-height: 0; padding-top: clamp(24px, min(6.6svh, 7vw), 80px); padding-bottom: clamp(12px, min(4svh, 4.2vw), 48px); }
-  /* open sections keep their full room */
-  :root:root .trail__sec.is-open { min-height: 72vh; padding-bottom: 56px; }
+  /* open sections are only as tall as what's in them */
+  :root:root .trail__sec.is-open { min-height: 0; padding-bottom: 40px; }
 }
 /* tablets: TRACE at the same share of the width as on laptops */
 @media (min-width: 761px) and (max-width: 1023px) { :root:root:root .dhero__word { font-size: min(25vw, 40svh); } }

@@ -14,7 +14,7 @@ import "./Trail.css";
 
 // The trace line (Amma's choice) replaces the travelling crosshair; set to false to bring the
 // travelling crosshair back exactly as it was.
-const LINE = true;
+const LINE = false;
 const SVGNS = "http://www.w3.org/2000/svg";
 
 export default function Trail({ sections, start = 1 }) {

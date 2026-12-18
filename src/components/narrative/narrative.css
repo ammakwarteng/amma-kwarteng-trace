@@ -25,16 +25,15 @@
 .nv__f--back   { transform: rotateY(180deg) translateZ(calc(var(--u) / 2)); background: linear-gradient(180deg, #8e8e8b 0%, #6a6a67 100%); }
 .nv__f--bottom { transform: rotateX(-90deg) translateZ(calc(var(--u) / 2)); background: #5e5e5b; }
 
-/* the crosshair: a dot and ring while asking, opening wide to lock onto the block */
+/* the crosshair: a dot and ring while the story is told; it fades away once the block is built */
 .nv__hub {
   --lock: 0;
   position: absolute; left: 0; top: 0; width: 120px; height: 120px; z-index: 200;
   overflow: visible; fill: none; stroke: var(--white); stroke-width: 1px;
+  opacity: calc(1 - var(--lock));
 }
 .nv__hub * { vector-effect: non-scaling-stroke; }
-.nv__hub-dot { fill: var(--white); stroke: none; transform: scale(calc(1 - var(--lock))); }
-.nv__hub-ring { transform: scale(calc(1 + var(--lock) * 4.1)); }
-.nv__hub-ticks { opacity: var(--lock); transform: scale(calc(0.45 + var(--lock) * 1.05)); }
+.nv__hub-dot { fill: var(--white); stroke: none; }
 
 /* the sentences: staggered lines, alternating sides, close enough to read as one story */
 .nv__beat {

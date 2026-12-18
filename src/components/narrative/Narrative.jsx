@@ -20,7 +20,7 @@ gsap.registerPlugin(ScrollTrigger);
     I'm exploring the systems behind these decisions, one project at a time.
         the cubes build a block, one at a time
     Explore my projects.
-        the crosshair locks onto the finished block; the words and the block open the projects
+        the crosshair fades away from the finished block; the words and the block open the projects
 
   The art lives in the page and is placed from where the words actually are, so it belongs to
   the same composition on every screen. Each sentence has one scrubbed GSAP timeline that also
@@ -313,7 +313,6 @@ export default function Narrative() {
         <svg className="nv__hub" viewBox="-50 -50 100 100">
           <circle r="6" className="nv__hub-dot" />
           <circle r="14" className="nv__hub-ring" />
-          <path className="nv__hub-ticks" d="M0 -48v14M0 34v14M-48 0h14M34 0h14" />
         </svg>
       </div>
 

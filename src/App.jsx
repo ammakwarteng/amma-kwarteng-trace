@@ -2,6 +2,7 @@ import Header from "./components/Header.jsx";
 import Loader from "./components/loader/Loader.jsx";
 import HeroDaylight from "./components/daylight/HeroDaylight.jsx";
 import Wide from "./components/wide/Wide.jsx";
+import Footer from "./components/wide/Footer.jsx";
 
 // The front page: TRACE, then About, Projects and Contact, each running the full width of the
 // screen (Wide.jsx). Skills, certifications, community and resume have their own pages.
@@ -18,9 +19,7 @@ export default function App() {
         </div>
         <Wide />
       </main>
-      <footer className="site-footer mono">
-        <span>© {new Date().getFullYear()} Amma Kwarteng</span>
-      </footer>
+      <Footer />
     </>
   );
 }

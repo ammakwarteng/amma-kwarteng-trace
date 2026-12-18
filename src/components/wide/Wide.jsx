@@ -2,8 +2,6 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { about, projects } from "../../data/content.js";
-import { links } from "../../data/site.js";
-import EmailLink from "../EmailLink.jsx";
 import "./wide.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,7 +15,7 @@ const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   Tools    a slow, endless line of the tools from the labs, between About and Projects.
   Projects the labs side by side: on laptops the section holds still while they slide across as
            you scroll; on phones you swipe through them. Reduced motion: stacked rows.
-  Contact  the email address, with the links under it.
+  Contact  lives in the footer (Footer.jsx).
 */
 
 // the statement: the rest of About in big lettering, solid white (the opening line sits in the
@@ -83,13 +81,6 @@ export default function Wide() {
       <section id="projects" className="wsec wsec--projects" aria-labelledby="h-projects">
         <h2 id="h-projects" className="visually-hidden">Projects</h2>
         <Rows />
-      </section>
-      <section id="contact" className="wsec wsec--contact" aria-labelledby="h-contact">
-        <h2 id="h-contact" className="visually-hidden">Contact</h2>
-        <div className="wmail"><EmailLink variant="full" /></div>
-        <ul className="wlinks mono">
-          {links.map((l) => <li key={l.label}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a></li>)}
-        </ul>
       </section>
     </div>
   );

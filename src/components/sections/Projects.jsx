@@ -150,55 +150,14 @@ export default function Projects() {
           {/* the lead picture, set like a magazine figure with its caption */}
           {p.gallery?.length > 0 && (
             <figure className="project__lead">
-              <button type="button" onClick={() => setShot({ list: p.gallery, index: 0 })} aria-label={`Open screenshot: ${p.gallery[0].caption}`}>
+              <a href={`/projects/${p.slug}`} aria-label={`Open the ${p.name} page`}>
                 <img src={url(p.gallery[0].src)} alt="" width="1120" height="630" loading="lazy" />
-              </button>
+              </a>
               <figcaption>{p.gallery[0].caption}</figcaption>
             </figure>
           )}
           <p className="project__summary">{p.summary}</p>
-          {p.gallery?.length > 1 && (
-            <ul
-              className="project__gallery"
-              aria-label={`${p.name} screenshots`}
-              onScroll={(e) => {
-                const g = e.currentTarget;
-                g.classList.toggle("is-end", g.scrollLeft + g.clientWidth >= g.scrollWidth - 4);
-              }}
-            >
-              {p.gallery.map((g, i) => i === 0 ? null : (
-                <li key={g.src}>
-                  <button type="button" onClick={() => setShot({ list: p.gallery, index: i })} aria-label={`Open screenshot: ${g.caption}`}>
-                    <img src={url(g.src)} alt="" width="1024" height="768" loading="lazy" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {p.gallery?.length > 1 && (
-            <p className="project__gallery-hint mono" aria-hidden="true">{p.gallery.length - 1} more</p>
-          )}
-          {p.image && (
-            <figure className="project__figure">
-              <img src={url(p.image.src)} alt={p.image.alt} width="72" height="72" loading="lazy" />
-              <figcaption className="mono">{p.image.caption}</figcaption>
-            </figure>
-          )}
-          <div className="project__details" id={detailsId} hidden={!isOpen}>
-            <ul className="project__points">
-              {p.points.map((pt) => <li key={pt}>{pt}</li>)}
-            </ul>
-            {p.next && <p className="project__next mono">{p.next}</p>}
-          </div>
-          <button
-            type="button"
-            className="project__more mono"
-            aria-expanded={isOpen}
-            aria-controls={detailsId}
-            onClick={() => toggleCard(p.name)}
-          >
-            {isOpen ? "show less" : `read more · ${p.points.length} details`}
-          </button>
+          <a className="project__more project__open mono" href={`/projects/${p.slug}`}>view lab →</a>
           <ul className="project__tags" aria-label="Skills used">
             {p.tags.map((t) => <li key={t} className="mono">{t}</li>)}
           </ul>

@@ -231,6 +231,7 @@ export const school = [
 export const projects = [
   {
     name: "Okta MFA & Sign-On Policy Lab",
+    slug: "okta-mfa-lab",          // its own page: /projects/okta-mfa-lab
     type: "lab",
     year: "2026",
     status: "complete",
@@ -268,6 +269,7 @@ export const projects = [
   },
   {
     name: "Keycloak SSO & MFA Lab",
+    slug: "keycloak-sso-lab",          // its own page: /projects/keycloak-sso-lab
     type: "lab",
     year: "2026",
     status: "complete",
@@ -307,6 +309,7 @@ export const projects = [
   },
   {
     name: "Active Directory Home Lab",
+    slug: "active-directory-lab",          // its own page: /projects/active-directory-lab
     type: "lab",
     year: "2026",
     status: "complete",

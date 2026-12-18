@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 
 import { copyFileSync, mkdirSync } from "node:fs";
 
+const PROJECT_PAGES = ["okta-mfa-lab", "keycloak-sso-lab", "active-directory-lab"];   // the lab pages (slugs in content.js)
 const ROADMAP_PAGES = ["cybersecurity-auditor", "help-desk", "iam-analyst", "iam-engineer", "iam-architect"];   // help-desk: old links still open
 
 // base "/": the site is served from the root of ammakwarteng.com, and pages like
@@ -18,7 +19,7 @@ export default defineConfig({
     name: "spa-pages",
     closeBundle() {
       copyFileSync("dist/index.html", "dist/404.html");
-      for (const page of [...ROADMAP_PAGES.map((s) => `roadmap/${s}`), "owner", "school", "ctf"]) {
+      for (const page of [...ROADMAP_PAGES.map((s) => `roadmap/${s}`), "owner", "school", "ctf", ...PROJECT_PAGES.map((s) => `projects/${s}`)]) {
         mkdirSync(`dist/${page}`, { recursive: true });
         copyFileSync("dist/index.html", `dist/${page}/index.html`);
       }

@@ -396,3 +396,36 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 .ctf-shot__nav { display: flex; gap: 8px; justify-content: flex-end; padding: 8px 16px 14px; }
 .ctf-shot__nav button { padding: 4px 0 3px; margin-left: 14px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--white); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
 .ctf-shot__nav button:hover, .ctf-shot__nav button:focus-visible { border-color: var(--white); outline: none; }
+
+/* ---------- a lab's own page (/projects/<slug>) ---------- */
+.rm--lab { padding-top: clamp(28px, 5vh, 56px); }
+.rm--lab .rm-head { gap: 16px; margin-bottom: clamp(40px, 6vh, 64px); }
+.rm--lab .rm-goal { max-width: 52ch; }
+.lab__tags { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.lab__tags li { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
+.lab__tags li + li::before { content: "·"; margin-right: 14px; }
+.lab__shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 44px) clamp(16px, 2vw, 24px); }
+.lab__shot { margin: 0; display: grid; gap: 10px; align-content: start; }
+.lab__shot:first-child { grid-column: 1 / -1; }   /* the lead screenshot runs the full width */
+.lab__shot button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.lab__shot img { display: block; width: 100%; height: auto; }
+.lab__shot button:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
+.lab__shot figcaption { font-size: 14px; line-height: 1.45; letter-spacing: -0.01em; color: var(--white); max-width: 60ch; }
+.lab__done, .lab__why { margin-top: clamp(56px, 9vh, 96px); padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 18px; }
+.lab__label { margin: 0; font-weight: 400; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--white); }
+.lab__points { margin: 0; padding: 0; list-style: none; display: grid; }
+.lab__points li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: clamp(16px, 1.5vw, 19px); line-height: 1.5; letter-spacing: -0.01em; max-width: 70ch; }
+.lab__points li:first-child { padding-top: 0; }
+.lab__statement { margin: 0; font-size: clamp(22px, 2.6vw, 34px); line-height: 1.25; letter-spacing: -0.03em; max-width: 34ch; }
+.lab__back { display: inline-block; margin-top: clamp(56px, 9vh, 96px); color: var(--white); text-decoration: none; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.lab__back:hover, .lab__back:focus-visible { border-color: var(--white); }
+@media (max-width: 760px) {
+  .lab__shots { grid-template-columns: 1fr; }
+}
+.rm--lab .rm-title { justify-self: stretch; max-width: 100%; }
+.rm--lab .rm-title, .rm--lab .rm-title .lockword { white-space: normal; }
+/* screenshots flow in two columns (tall phone shots don't leave gaps); the lead runs full width */
+.lab__shots { display: block; columns: 2; column-gap: clamp(16px, 2vw, 24px); }
+.lab__shot { break-inside: avoid; margin-bottom: clamp(28px, 4vw, 44px); }
+.lab__shot:first-child { column-span: all; }
+@media (max-width: 760px) { .lab__shots { columns: 1; } }

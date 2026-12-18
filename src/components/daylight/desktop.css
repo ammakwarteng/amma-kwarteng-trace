@@ -114,3 +114,14 @@
   :root:root #projects .projects > .project { opacity: 1; transform: none; transition: none; }
   :root:root #projects .project__lead img { transition: none; }
 }
+
+/* project cards: every lead picture is the same shape, so the cards line up */
+:root:root #projects .project__lead img { aspect-ratio: 16 / 9; height: auto; object-fit: cover; object-position: top center; }
+/* every card's content is the same width (the divider's padding is added outside it, not taken from it) */
+:root:root .projects > .project { box-sizing: content-box; }
+@media (min-width: 1024px) { :root:root #projects .projects > .project { flex-basis: 36%; width: 36%; } }
+@media (max-width: 1023px) { :root:root #projects .projects > .project { flex-basis: 80%; width: 80%; } }
+/* each lab's name (with its status line) sits above its picture */
+:root:root #projects .projects > .project > .project__no { order: -4; }
+:root:root #projects .projects > .project > .project__meta { order: -3; }
+:root:root #projects .projects > .project > .project__name { order: -2; margin-bottom: 8px; }

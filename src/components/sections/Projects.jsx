@@ -40,6 +40,29 @@ export default function Projects() {
 
   // With a mouse, the projects row can be dragged sideways (trackpads and touch scroll it natively).
   const rowRef = useRef(null);
+  // the cards line up side by side: each part (caption, title, summary, tags) takes the height of
+  // the tallest one in the row, so the parts below start at the same height in every card
+  useEffect(() => {
+    const row = rowRef.current;
+    const parts = [".project__lead figcaption", ".project__name", ".project__summary", ".project__tags"];
+    let q = 0;
+    const even = () => {
+      const cards = [...row.querySelectorAll(".project")];
+      parts.forEach((sel) => {
+        const els = cards.map((c) => c.querySelector(sel)).filter(Boolean);
+        els.forEach((el) => { el.style.minHeight = ""; });
+        // phone: one card at a time, nothing to line up
+        if (matchMedia("(max-width: 760px)").matches) return;
+        const h = Math.max(...els.map((el) => el.getBoundingClientRect().height));
+        els.forEach((el) => { el.style.minHeight = `${Math.ceil(h)}px`; });
+      });
+    };
+    const later = () => { cancelAnimationFrame(q); q = requestAnimationFrame(even); };
+    even();
+    addEventListener("resize", later);
+    document.fonts?.ready?.then(later);
+    return () => { removeEventListener("resize", later); cancelAnimationFrame(q); };
+  }, []);
   useEffect(() => {
     const row = rowRef.current;
     if (!row) return;

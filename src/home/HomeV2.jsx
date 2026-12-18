@@ -39,7 +39,7 @@ const contactAt = sectionLinks.findIndex((l) => l.href === "#contact");
 const menuItems = [...sectionLinks];
 menuItems.splice(contactAt === -1 ? menuItems.length : contactAt, 0, { href: "/ctf", label: "CTF Log" });
 
-function Nav({ wordRef }) {
+function Nav({ wordRef, atHero }) {
   const [open, setOpen] = useState(false);     // the menu is wanted open
   const [shown, setShown] = useState(false);   // the menu is on screen (stays true while it closes)
   const toggleRef = useRef(null);
@@ -84,7 +84,7 @@ function Nav({ wordRef }) {
   useEffect(() => () => { document.body.style.overflow = ""; window.__lenis?.start?.(); tlRef.current?.kill(); }, []);
 
   return (
-    <header className={`header nv ${shown ? "is-open" : ""}`}>
+    <header className={`header nv ${shown ? "is-open" : ""} ${atHero ? "is-hero" : ""}`}>
       <a ref={wordRef} className="header__brand h2-word" href="#top" aria-label={`TRACE, ${owner.name}, home`}>
         <LockWord text="trace" at={2} manual />
       </a>
@@ -130,12 +130,21 @@ export default function HomeV2() {
   const heroRef = useRef(null);
   const wordRef = useRef(null);
   const rotRef = useRef(null);
+  const bigRef = useRef(null);
+  // the big TRACE sits in the centre of the first screen, so the small one in the corner waits
+  // until the visitor scrolls past it
+  const [atHero, setAtHero] = useState(true);
+  useEffect(() => {
+    const st = ScrollTrigger.create({ trigger: bigRef.current, start: "top top+=40", end: "bottom top+=40",
+      onLeave: () => setAtHero(false), onEnterBack: () => setAtHero(true) });
+    return () => st.kill();
+  }, []);
 
   useEffect(() => {
     const hero = heroRef.current, word = wordRef.current, rot = rotRef.current;
     if (!hero || !word || !rot) return;
     const root = document.documentElement;
-    const lockOn = () => word.querySelector(".lockword")?.classList.add("is-in");
+    const lockOn = () => [word, bigRef.current].forEach((el) => el?.querySelector(".lockword")?.classList.add("is-in"));
     const paint = (ph) => { root.style.setProperty("--h2-bg", ph.bg); root.style.setProperty("--h2-ink", ph.ink); };
 
     if (matchMedia(REDUCE).matches) { lockOn(); paint(PHASES[0]); return () => { root.style.removeProperty("--h2-bg"); root.style.removeProperty("--h2-ink"); }; }
@@ -163,8 +172,8 @@ export default function HomeV2() {
       onEnterBack: () => { atTop = true; if (ready) start(); },
     });
 
-    // ---- on load: TRACE is already in the upper left; the statement rises in word by word
-    // (the big black opening was removed at Amma's request)
+    // ---- on load: TRACE stands in the centre (it doesn't slide; its marks snap on), and the
+    // sentence under it rises in word by word
     const risers = [...hero.querySelectorAll(".h2-w > span"), ...chars[0]];
     lockOn();
     gsap.set(risers, { yPercent: 110 });
@@ -179,19 +188,18 @@ export default function HomeV2() {
   }, []);
 
   const words = (text) => text.split(" ").map((w, k) => <Fragment key={k}>{k > 0 && " "}<span className="h2-w"><span>{w}</span></span></Fragment>);
-  const [lead1, lead2] = [LEAD.split(" ").slice(0, -1).join(" "), LEAD.split(" ").slice(-1)[0]];
 
   return (
     <>
-      <Nav wordRef={wordRef} />
+      <Nav wordRef={wordRef} atHero={atHero} />
       <section className="h2" id="top" ref={heroRef} aria-label={`TRACE, the portfolio of ${owner.name}`}>
         <h1 className="visually-hidden">TRACE, the portfolio of {owner.name}</h1>
+        <div className="h2-word h2-mark" ref={bigRef} aria-hidden="true"><LockWord text="trace" at={2} manual /></div>
         <div className="h2__copy">
           <p className="h2-rot" ref={rotRef}>
-            <span className="h2-rot__lead">{words(lead1)}</span>
+            <span className="h2-rot__lead">{words(LEAD)}</span>
+            <span className="visually-hidden"> {PHRASES.join(" ").replace(/\./g, ",").replace(/,$/, ".")}</span>
             <span className="h2-rot__line">
-              {words(lead2)}{" "}
-              <span className="visually-hidden">{PHRASES.join(" ").replace(/\./g, ",").replace(/,$/, ".")}</span>
               <span className="h2-rot__win" aria-hidden="true">
                 {PHRASES.map((p) => (
                   <span key={p} className="h2-rot__item">{[...p].map((c, k) => <span key={k} className="h2-ch">{c}</span>)}</span>

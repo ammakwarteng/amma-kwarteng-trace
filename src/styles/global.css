@@ -105,3 +105,9 @@ a { color: inherit; }
   letter-spacing: 0.04em;
   color: var(--white-faint);
 }
+
+/* no scrollbars on the page (Amma's choice): it still scrolls with the wheel, trackpad, keys and
+   touch; and nothing can push the page sideways, so no sideways scrollbar either */
+html, body { overflow-x: clip; }
+html { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }

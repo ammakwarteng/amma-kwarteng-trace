@@ -1,5 +1,3 @@
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
 import { about, projects } from "../../data/content.js";
 import { links } from "../../data/site.js";
 import EmailLink from "../EmailLink.jsx";
@@ -12,8 +10,7 @@ const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   The front page below TRACE, everything running the full width of the screen (Amma's choice,
   so no side is ever left empty):
   About    one big statement.
-  Projects one full-width row per lab; on a laptop the lab's picture follows the mouse over its
-  row; on phones each row shows its picture underneath.
+  Projects one full-width row per lab, its picture under the name.
   Contact  the email address as one big line, with the links under it.
 */
 
@@ -22,28 +19,14 @@ function Statement() {
   return <p className="wsay">{about[0]}</p>;
 }
 
+// one full-width row per lab: the name, the tools, and the lab's picture under them (every size)
 function Rows() {
-  const listRef = useRef(null);
-  const picRef = useRef(null);
-  const [cur, setCur] = useState(-1);
-  useEffect(() => {
-    const list = listRef.current, pic = picRef.current;
-    if (!list || !pic || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const still = STILL();
-    const xTo = gsap.quickTo(pic, "x", { duration: still ? 0 : 0.55, ease: "power3" });
-    const yTo = gsap.quickTo(pic, "y", { duration: still ? 0 : 0.55, ease: "power3" });
-    const move = (e) => { xTo(e.clientX); yTo(e.clientY); };
-    const enter = (e) => { gsap.set(pic, { x: e.clientX, y: e.clientY }); };
-    list.addEventListener("pointermove", move);
-    list.addEventListener("pointerenter", enter);
-    return () => { list.removeEventListener("pointermove", move); list.removeEventListener("pointerenter", enter); };
-  }, []);
   return (
     <>
-      <ol className="wrows" ref={listRef} onPointerLeave={() => setCur(-1)}>
-        {projects.map((p, i) => (
-          <li key={p.slug} className={`wrow ${cur === i ? "is-on" : ""}`}>
-            <a href={`/projects/${p.slug}`} className="wrow__link" onPointerEnter={() => setCur(i)} onFocus={() => setCur(i)} onBlur={() => setCur(-1)}>
+      <ol className="wrows">
+        {projects.map((p) => (
+          <li key={p.slug} className="wrow">
+            <a href={`/projects/${p.slug}`} className="wrow__link">
               <span className="wrow__name">{p.name}</span>
               <span className="wrow__tags mono">{p.tags.join(" · ")}</span>
               <span className="wrow__pic" aria-hidden="true"><img src={url(p.gallery[0].src)} alt="" loading="lazy" width="1120" height="700" /></span>
@@ -52,11 +35,6 @@ function Rows() {
         ))}
       </ol>
       <a className="wrows__all mono" href="/projects">All projects →</a>
-      {/* the picture that follows the mouse (laptops) */}
-      <div className={`wfollow ${cur >= 0 ? "is-on" : ""}`} ref={picRef} aria-hidden="true">
-        {projects.map((p, i) => <img key={p.slug} className={cur === i ? "is-cur" : ""} src={url(p.gallery[0].src)} alt="" loading="lazy" />)}
-        <i className="wfollow__mark" />
-      </div>
     </>
   );
 }

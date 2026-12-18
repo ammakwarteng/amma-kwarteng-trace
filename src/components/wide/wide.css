@@ -102,9 +102,6 @@
 .wtitle { margin: 0 0 clamp(40px, 7vh, 80px); overflow: hidden; padding-bottom: 0.04em;
   font-size: min(15.5vw, 300px); font-weight: 400; line-height: 0.86; letter-spacing: -0.055em; text-transform: uppercase; color: var(--white); }
 .wtitle > span { display: block; }
-@media (min-width: 761px) {
-  .wsay { margin: 0 0 0 auto; max-width: 30ch; text-align: left; }
-}
 
 .wsec--projects { padding-bottom: clamp(80px, 14vh, 160px); }
 .wwork { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 96px); align-items: start; }

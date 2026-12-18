@@ -58,7 +58,7 @@ export default function App() {
         <Trail sections={sections} />
       </main>
       <footer className="site-footer mono">
-        <span>© {new Date().getFullYear()} Amma Kwarteng. All rights reserved.</span>
+        <span>Copyright © {new Date().getFullYear()} by Amma Kwarteng.</span>
       </footer>
     </>
   );

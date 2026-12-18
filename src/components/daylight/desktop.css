@@ -153,3 +153,11 @@
   :root:root:root:root .dhero__word { grid-row: 1; }
   :root:root:root:root .dhero__side { grid-row: 2; margin-top: clamp(56px, 8svh, 88px); }
 }
+
+/* TRACE bigger on computers (Amma): it spans the screen nearly edge to edge instead of being held
+   back by the screen's height */
+@media (min-width: 1024px) {
+  :root:root:root:root:root .dhero__word { font-size: min(calc((100vw - 48px) / 2.81), 76svh); }
+  :root:root:root:root:root .dhero { padding-top: calc(88px + env(safe-area-inset-top, 0px)); }
+  :root:root:root:root:root .dhero__side { margin-top: calc(min((100vw - 48px) / 2.81, 76svh) * 0.17); }
+}

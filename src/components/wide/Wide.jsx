@@ -14,9 +14,8 @@ const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   No big section titles (Amma's choice); BigTitle() is kept but unused.
   About    the rest of the introduction as one statement; its words rise in as it comes into view.
   (The scrolling line of tools was removed at Amma's request; Tools() is kept but unused.)
-  Projects the labs as a list beside one big picture; pointing at a name opens its picture with a
-           stepped reveal (after the 33 letters site). Phones: each lab's picture with its name under
-           it. Pictures open the same way when they first come into view.
+  Projects the labs as a list beside one big picture; pointing at a name opens its picture from
+           the bottom up (after fine acts). Phones: each lab's picture with its name under it.
   Contact  lives in the footer (Footer.jsx).
 */
 
@@ -72,56 +71,22 @@ export function BigTitle({ id, children }) {
 
 // the labs as a list beside one big picture (after fine acts): pointing at a name opens its
 // picture from the bottom up. On phones each lab is its picture with its name under it.
-// the stepped reveal (after the 33 letters site): a picture opens as a stair-stepped pyramid
-// rising from the bottom, wide steps first, until it fills the frame
-const STEPS = 6, TH = 0.16, SW = 0.5 / (STEPS + 1);
-function stepClip(p) {
-  const base = (1 - p * (1 + STEPS * TH) + STEPS * TH) * 100;   // the pyramid's bottom edge, in %
-  const L = [], R = [];
-  for (let k = 0; k < STEPS; k++) {
-    const x = k * SW * 100, y0 = base - k * TH * 100, y1 = base - (k + 1) * TH * 100;
-    L.push(`${x}% ${y0}%`, `${x}% ${y1}%`);
-    R.unshift(`${100 - x}% ${y1}%`, `${100 - x}% ${y0}%`);
-  }
-  return `polygon(0% 300%, ${L.join(", ")}, ${R.join(", ")}, 100% 300%)`;
-}
-function stepIn(el, duration = 0.9) {
-  const st = { p: 0 };
-  el.style.clipPath = stepClip(0);
-  return gsap.to(st, { p: 1, duration, ease: "power2.inOut", overwrite: true,
-    onUpdate: () => { el.style.clipPath = stepClip(st.p); },
-    onComplete: () => { el.style.clipPath = ""; } });
-}
-
 function Work() {
   const [on, setOn] = useState(0);
-  const [prev, setPrev] = useState(-1);   // the picture underneath while the next one opens
-  const pick = (k) => { if (k !== on) { setPrev(on); setOn(k); } };
   const picsRef = useRef(null);
-  const listRef = useRef(null);
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     const pic = picsRef.current?.children[on];
     if (!pic || STILL()) return;
-    const tw = stepIn(pic, 0.8);
-    return () => tw.kill();
+    gsap.fromTo(pic, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.8, ease: "power3.inOut", overwrite: true });
   }, [on]);
-  // each picture opens with the stepped reveal the first time it comes into view
-  useEffect(() => {
-    if (STILL()) return;
-    const big = picsRef.current, inline = [...(listRef.current?.querySelectorAll(".wwork__pic--inline") || [])];
-    const targets = [big, ...inline].filter((el) => el && el.offsetParent !== null);
-    targets.forEach((el) => { el.style.clipPath = stepClip(0); });
-    const sts = targets.map((el) => ScrollTrigger.create({ trigger: el, start: "top 80%", once: true, onEnter: () => stepIn(el, 1.1) }));
-    return () => { sts.forEach((t) => t.kill()); targets.forEach((el) => { el.style.clipPath = ""; }); };
-  }, []);
   return (
     <div className="wwork">
-      <ol className="wwork__list" ref={listRef}>
+      <ol className="wwork__list">
         {projects.map((p, k) => (
           <li key={p.slug} className={k === on ? "is-on" : ""}>
-            <a href={`/projects/${p.slug}`} className="wwork__link" onMouseEnter={() => pick(k)} onFocus={() => pick(k)}>
+            <a href={`/projects/${p.slug}`} className="wwork__link" onMouseEnter={() => setOn(k)} onFocus={() => setOn(k)}>
               <span className="wwork__pic wwork__pic--inline" aria-hidden="true"><img src={url(p.gallery[0].src)} alt="" loading="lazy" width="1120" height="700" /></span>
               <span className="wwork__name">{p.name}</span>
               <span className="wwork__tags mono">{p.tags.join(" · ")}</span>
@@ -132,7 +97,7 @@ function Work() {
       </ol>
       <div className="wwork__pics" ref={picsRef} aria-hidden="true">
         {projects.map((p, k) => (
-          <span key={p.slug} className={`wwork__pic ${k === on ? "is-on" : k === prev ? "is-prev" : ""}`}><img src={url(p.gallery[0].src)} alt="" loading="lazy" width="1120" height="700" /></span>
+          <span key={p.slug} className={`wwork__pic ${k === on ? "is-on" : ""}`}><img src={url(p.gallery[0].src)} alt="" loading="lazy" width="1120" height="700" /></span>
         ))}
       </div>
     </div>

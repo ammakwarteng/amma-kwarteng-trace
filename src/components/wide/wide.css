@@ -139,9 +139,5 @@
 }
 
 .foot__links { margin: 0; }
-.foot__word { margin: clamp(40px, 8vh, 96px) 0 0; overflow: hidden; padding-bottom: 0.02em;
-  font-size: calc((100vw - var(--pad-l) - var(--pad-r)) / 2.81); font-weight: 400; line-height: 0.8; letter-spacing: -0.055em; text-transform: uppercase; color: var(--white); }
-.foot__word .lockword { display: block; margin-left: -0.025em; }
-.foot__word .lock { padding-top: 0.06em; }
 .foot__copy { margin-top: clamp(20px, 3vh, 32px); }
 @media (prefers-reduced-motion: reduce) { .wwork__name { transition: none; } }

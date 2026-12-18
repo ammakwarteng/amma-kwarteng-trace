@@ -140,7 +140,7 @@ export default function Projects() {
           {/* the exhibit number */}
           <p className="project__meta mono">
             <span className="project__status idl">
-              {p.type && <span>{p.type} ·</span>}
+              {p.type && <span>{p.type[0].toUpperCase() + p.type.slice(1)} ·</span>}
               <i className={`project__dot is-${p.status.replace(/\s+/g, "-")}`} aria-hidden="true" />
               <span className={`st ${p.status === "live" ? "is-secure" : ""}`}>{p.status}</span>
             </span>
@@ -157,7 +157,7 @@ export default function Projects() {
             </figure>
           )}
           <p className="project__summary">{p.summary}</p>
-          <a className="project__more project__open mono" href={`/projects/${p.slug}`}>view lab →</a>
+          <a className="project__more project__open mono" href={`/projects/${p.slug}`}>View lab →</a>
           <ul className="project__tags" aria-label="Skills used">
             {p.tags.map((t) => <li key={t} className="mono">{t}</li>)}
           </ul>
@@ -174,7 +174,7 @@ export default function Projects() {
     </div>
 
       {/* a quiet way to the coursework page: findable, not shouted */}
-      <a className="road__more mono projects-school" href="/school">coursework</a>
+      <a className="road__more mono projects-school" href="/school">Coursework</a>
 
       <dialog
         ref={dialogRef}

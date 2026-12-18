@@ -1,0 +1,58 @@
+/* TRACE typography: Geist Sans for all general content (navigation, intro, descriptions, labels).
+   The TRACE wordmark, BUILD. BREAK. LEARN. and the crosshair titles keep Inter Tight, so their
+   outlined letters and crosshair marks stay exactly as designed. Loaded last (main.jsx). */
+:root {
+  --font-geist: "Geist Variable", "Geist", "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mark: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-ui: var(--font-geist);
+  --font-display: var(--font-geist);
+  --font-mono: var(--font-geist);   /* the old typewriter metadata now reads in Geist */
+}
+
+/* preserved: wordmark, BUILD. BREAK. LEARN., crosshair titles */
+:root:root:root .dhero__word, :root:root:root .dhero__word *,
+:root:root:root .kw__words, :root:root:root .kw__words *,
+:root:root:root .trail__title, :root:root:root .trail__title *,
+:root:root:root .rm-title, :root:root:root .rm-title * { font-family: var(--font-mark); }
+
+body { font-family: var(--font-geist); font-weight: 400; letter-spacing: -0.011em; font-synthesis: none;
+  text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+p { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+
+/* metadata, labels, buttons and captions: sentence case in Geist, not uppercase typewriter */
+:root:root:root:root .mono, :root:root:root:root .mono * { font-family: var(--font-geist); text-transform: none; letter-spacing: -0.005em; }
+:root:root:root:root .mono { font-size: 13px; line-height: 1.4; font-weight: 450; }
+.mono::first-letter { text-transform: uppercase; }
+
+/* intro line: the first thing people read, so it leads in weight, not in capitals */
+:root:root:root:root .about__text p:first-child { text-transform: none; font-weight: 500; font-size: clamp(28px, 3.6vw, 48px);
+  line-height: 1.1; letter-spacing: -0.035em; max-width: 22ch; text-wrap: balance; }
+:root:root:root:root .about__text p + p { font-size: clamp(17px, 1.4vw, 19px); line-height: 1.55; letter-spacing: -0.012em; }
+
+/* the big sentences */
+:root:root:root .story__line { font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; text-wrap: balance; }
+
+/* projects */
+:root:root:root:root .project__name { text-transform: none; font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; }
+:root:root:root:root .project__summary { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.55; letter-spacing: -0.012em; }
+:root:root:root:root .project__lead figcaption { font-family: var(--font-geist); font-style: normal; font-size: 13px; line-height: 1.45; letter-spacing: -0.005em; text-transform: none; color: var(--white); }
+:root:root:root:root .project__meta { font-size: 13px; }
+
+/* lists of names: skills, certifications, community */
+:root:root:root .skills__name, :root:root:root .cert__name, :root:root:root .community__name, :root:root:root .community a { font-weight: 500; letter-spacing: -0.025em; }
+
+/* roadmap, CTF and lab pages */
+:root:root:root .rm-goal, :root:root:root .lab__points li, :root:root:root .ctfx__lesson, :root:root:root .ctfx__text { line-height: 1.55; letter-spacing: -0.012em; }
+:root:root:root .lab__title, :root:root:root .ctfx__name, :root:root:root .ar__title { font-weight: 500; letter-spacing: -0.035em; }
+:root:root:root .lab__statement, :root:root:root .ctfx__statement { font-weight: 500; letter-spacing: -0.03em; }
+:root:root:root .lab__shot figcaption, :root:root:root .ctfx__shot figcaption { line-height: 1.5; }
+
+/* every other small label that was uppercase typewriter: sentence case in Geist */
+:root:root:root:root :is(.cert__top, .cert__top *, .cert__verify, .rx, .hero__badge, .community__badge, .project__type,
+  .road__items li, .skills__items li, .project__tags li, .email__copy, .resume__btn, .ract, .rm-btn, .ms__seg button,
+  .rm-progress__count, .rm-empty, .ms__facts dd, .ms__facts dt, .site-footer, .site-footer *, .project__next, .project__more,
+  .rm-bar__back, .rm-kicker, .rm-sec__label, .ms__status, .rm-pager a .mono, .rm-lock__state, .ms__field, .ms__projects legend,
+  .rm-form label .mono, .sch-shot figcaption, .sch-hint, .ar__kicker, .ar__count, .ar__status, .ar__label, .menu a, .menu__line) {
+  font-family: var(--font-geist); text-transform: none; letter-spacing: -0.005em; }
+:root:root:root:root :is(.cert__top, .cert__verify, .rx, .rm-kicker, .rm-sec__label, .ar__kicker, .ar__label, .ms__status, .ar__status) { font-size: 13px; }

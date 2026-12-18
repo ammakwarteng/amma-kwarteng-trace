@@ -5,9 +5,6 @@
 /* ---- About: one big statement across the width ---- */
 .wsec--about { padding-top: clamp(80px, 16vh, 180px); padding-bottom: clamp(90px, 18vh, 200px); }
 .wsay { margin: 0; font-size: clamp(38px, 6.2vw, 112px); line-height: 0.98; letter-spacing: -0.055em; text-transform: uppercase; color: var(--white); text-wrap: balance; }
-/* while scrolling, words not reached yet are outlined; they turn solid as you pass */
-.wsay.is-live .wsay__w { color: transparent; -webkit-text-stroke: max(1px, 0.012em) var(--white); transition: color 0.35s var(--ease); }
-.wsay.is-live .wsay__w.is-on { color: var(--white); }
 .wmore { margin: clamp(36px, 6vh, 64px) 0 0; font-size: clamp(20px, 2.35vw, 38px); line-height: 1.22; letter-spacing: -0.03em; color: var(--white); text-wrap: pretty; }
 
 /* ---- Projects: one full-width row per lab ---- */
@@ -64,5 +61,5 @@
 .wlinks a:hover, .wlinks a:focus-visible { border-bottom-color: var(--white); outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wrow__name, .wfollow, .wfollow img, .wsay__w { transition: none !important; }
+  .wrow__name, .wfollow, .wfollow img { transition: none !important; }
 }

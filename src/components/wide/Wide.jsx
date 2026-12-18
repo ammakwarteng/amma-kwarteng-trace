@@ -1,46 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { about, projects } from "../../data/content.js";
 import { links } from "../../data/site.js";
 import EmailLink from "../EmailLink.jsx";
 import "./wide.css";
 
-gsap.registerPlugin(ScrollTrigger);
 const url = (src) => `${import.meta.env.BASE_URL}${src}`;
 const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /*
   The front page below TRACE, everything running the full width of the screen (Amma's choice,
   so no side is ever left empty):
-  About    one big statement; its words fill in from outline to solid as you scroll past.
+  About    one big statement.
   Projects one full-width row per lab; on a laptop the lab's picture follows the mouse over its
   row; on phones each row shows its picture underneath.
   Contact  the email address as one big line, with the links under it.
 */
 
+// the statement stays solid white (Amma: no outlined words)
 function Statement() {
-  const ref = useRef(null);
-  const words = about[0].split(" ");
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || STILL()) return;
-    const spans = [...el.querySelectorAll(".wsay__w")];
-    el.classList.add("is-live");
-    const st = ScrollTrigger.create({
-      trigger: el, start: "top 80%", end: "bottom 45%", scrub: true,
-      onUpdate: ({ progress }) => {
-        const n = Math.round(progress * spans.length);
-        spans.forEach((s, i) => s.classList.toggle("is-on", i < n));
-      },
-    });
-    return () => { st.kill(); el.classList.remove("is-live"); };
-  }, []);
-  return (
-    <p className="wsay" ref={ref}>
-      {words.map((w, i) => <span key={i}><span className="wsay__w">{w}</span>{i < words.length - 1 ? " " : ""}</span>)}
-    </p>
-  );
+  return <p className="wsay">{about[0]}</p>;
 }
 
 function Rows() {

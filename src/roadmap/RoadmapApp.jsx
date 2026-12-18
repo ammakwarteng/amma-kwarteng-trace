@@ -24,7 +24,7 @@ export default function RoadmapApp({ path }) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" /><path d="M12 3v5M12 16v5M3 12h5M16 12h5" /></svg>
           <span className="visually-hidden">Amma Kwarteng, home</span>
         </a>
-        <a className="rm-bar__back mono" href={lab ? "/#projects" : toPortfolio ? "/" : "/#about"}>{toPortfolio ? "← Portfolio" : "← About · roadmap"}</a>
+        <a className="rm-bar__back mono" href={lab ? "/#projects" : toPortfolio ? "/" : "/#about"}>{toPortfolio ? "← portfolio" : "← about · roadmap"}</a>
       </header>
       {page === "/owner" ? <OwnerPage /> : page === "/school" ? <SchoolPage /> : page === "/ctf" ? <CtfPage /> : lab ? <ProjectPage p={lab} /> : slug ? <StagePage slug={slug} /> : (
         <main className="rm" id="main">

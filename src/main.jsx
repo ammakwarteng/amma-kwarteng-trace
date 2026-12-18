@@ -9,8 +9,6 @@ import "./styles/global.css";
 import "./styles/identity.css";
 import "./styles/magazine.css";
 import "./styles/daylight-theme.css";
-import "@fontsource-variable/geist";
-import "./styles/typography.css";   // Geist for general content (loaded last)
 
 // The portfolio lives at "/". Every other address (the career roadmap pages under /roadmap/,
 // the owner's sign-in at /owner, and unknown links) loads the roadmap app, only when needed.

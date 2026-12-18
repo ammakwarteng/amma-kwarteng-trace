@@ -130,12 +130,12 @@ export default function Resume() {
 
       {granted ? (
         <div className="resume__actions" ref={actionsRef}>
-          <a className="rx mono" href={url} target="_blank" rel="noopener">View resume</a>
-          <a className="rx mono" href={url} download="Amma-Kwarteng-Resume.pdf">Download PDF</a>
+          <a className="rx mono" href={url} target="_blank" rel="noopener">view resume</a>
+          <a className="rx mono" href={url} download="Amma-Kwarteng-Resume.pdf">download pdf</a>
         </div>
       ) : (
         <>
-          <button type="button" className="rx mono resume__toggle" onClick={toggle} aria-expanded={open} aria-controls="resume-access">Unlock resume</button>
+          <button type="button" className="rx mono resume__toggle" onClick={toggle} aria-expanded={open} aria-controls="resume-access">unlock resume</button>
           <div id="resume-access" className="resume__access" ref={accessRef} hidden={!open}>
             <form className="resume__form" onSubmit={submit}>
               <label className="resume__field">
@@ -155,12 +155,12 @@ export default function Resume() {
                   aria-invalid={state === "denied"}
                 />
               </label>
-              <button className="rx mono resume__btn" type="submit" disabled={!code.trim() || state === "checking"}>Unlock</button>
+              <button className="rx mono resume__btn" type="submit" disabled={!code.trim() || state === "checking"}>unlock</button>
             </form>
             <p id="resume-msg" key={state === "denied" ? `m${tries}` : "m"} className={`resume__msg ${state === "denied" ? "is-denied" : ""}`} role="status" aria-live="polite">
               {state === "checking" ? <span className="visually-hidden">Checking</span> : msg || ""}
             </p>
-            <EmailLink variant="request" className="rx mono resume__request">Request access</EmailLink>
+            <EmailLink variant="request" className="rx mono resume__request">request access</EmailLink>
           </div>
         </>
       )}

@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
   Homepage experiment (see flags.js), confined to the homepage:
   - TRACE (the real wordmark, outlined A and its marks) starts oversized near the bottom of the
     first screen; the marks lock onto the A, then it glides into the upper left, where it stays.
-  - Opening: TRACE sits big at the bottom of a black screen, the marks lock onto the A, then the
+  - Opening: TRACE rises into view at the bottom of a black screen, the marks lock onto the A, then the
     black lifts away with TRACE riding up into the upper left.
   - The hero: "Exploring cybersecurity through" stays still; every few seconds the next colour
     (warm off-white, black) rises from the bottom carrying the next word.
@@ -210,13 +210,17 @@ export default function HomeV2() {
     gsap.set(curtain, { clipPath: "inset(0 0 0px 0)" });
     lines();
     window.__lenis?.stop?.();
+    // TRACE first rises into view from under the bottom edge of the black screen
+    gsap.set(word, { y: innerHeight - r.top + 8 });
+    const T = 1.1;   // everything after the rise waits this long
     const tl = gsap.timeline({ delay: 0.3, onComplete: () => { window.__lenis?.start?.(); ready = true; if (atTop) start(); } })
-      .add(lockOn, 0)
-      .to(word, { y: 0, scale: 1, duration: 1.6, ease: "expo.inOut", onUpdate: follow }, 1.2)
-      .to(curtain, { clipPath: "inset(0 0 100% 0)", duration: 0.6, ease: "power3.inOut" }, 2.8)
-      .to(header, { "--h2-ink": PHASES[0].ink, duration: 0.3, ease: "none" }, 2.95)
+      .to(word, { y: y0, duration: 1.1, ease: "expo.out" }, 0)
+      .add(lockOn, T - 0.2)
+      .to(word, { y: 0, scale: 1, duration: 1.6, ease: "expo.inOut", onUpdate: follow }, T + 1.2)
+      .to(curtain, { clipPath: "inset(0 0 100% 0)", duration: 0.6, ease: "power3.inOut" }, T + 2.8)
+      .to(header, { "--h2-ink": PHASES[0].ink, duration: 0.3, ease: "none" }, T + 2.95)
       .set(curtain, { display: "none" })
-      .to(copy, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, 2.95);
+      .to(copy, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, T + 2.95);
 
     return () => {
       tl.kill(); stop(); wiping?.kill(); st.kill(); lockOn();

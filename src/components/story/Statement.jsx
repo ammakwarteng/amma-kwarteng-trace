@@ -5,8 +5,7 @@ import { owner } from "../../data/site.js";
 import "./story.css";
 
 /*
-  The statement under TRACE: her headline set large on staggered lines. Its letters start
-  scattered and come together as it scrolls into view; a key built from small white blocks
+  The statement under TRACE: her headline set large on staggered lines. A key built from small white blocks
   assembles beside it (KeyBlocks.js, loaded only when needed). The subline sits beneath a short
   rule. Reduced motion: everything is already in place.
 */
@@ -26,19 +25,11 @@ export default function Statement() {
   const ref = useRef(null);
   const canvasRef = useRef(null);
 
-  // the letters come together as the statement scrolls in
+  // the short rule draws in as the subline scrolls in
   useEffect(() => {
     const el = ref.current;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const chars = [...el.querySelectorAll(".story__c")];
-    const rnd = gsap.utils.random;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el.querySelector(".story__words"), start: "clamp(top 92%)", end: "bottom 62%", scrub: 0.7 } });
-      chars.forEach((c, k) => {
-        tl.fromTo(c,
-          { x: () => rnd(-0.6, 0.6) * innerWidth * 0.35, y: () => rnd(-1, 1) * 160, rotation: () => rnd(-50, 50), opacity: 0.15 },
-          { x: 0, y: 0, rotation: 0, opacity: 1, ease: "power3.out", duration: 1 }, (k / chars.length) * 0.6);
-      });
       gsap.from(el.querySelector(".story__rule"), { scaleX: 0, transformOrigin: "left center", ease: "none",
         scrollTrigger: { trigger: el.querySelector(".story__sub"), start: "top 95%", end: "top 70%", scrub: 0.5 } });
     }, el);

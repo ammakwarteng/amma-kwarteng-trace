@@ -54,25 +54,6 @@ export default function Trail({ sections, start = 1 }) {
     };
   }, [sections]);
 
-  // The story: each heading's letters start scattered and come together as it scrolls in.
-  useEffect(() => {
-    if (!STORY) return;
-    const wrap = wrapRef.current;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const rnd = gsap.utils.random;
-    const ctx = gsap.context(() => {
-      wrap.querySelectorAll(".trail__title").forEach((title) => {
-        const chars = title.querySelectorAll(".lw__c, .lock");
-        const tl = gsap.timeline({ scrollTrigger: { trigger: title, start: "clamp(top 98%)", end: "top 62%", scrub: 0.6 } });
-        chars.forEach((c, k) => tl.fromTo(c,
-          { x: () => rnd(-1, 1) * Math.min(innerWidth * 0.22, 260), y: () => rnd(-0.4, 1) * 140, rotation: () => rnd(-45, 45), opacity: 0.15 },
-          { x: 0, y: 0, rotation: 0, opacity: 1, ease: "power3.out", duration: 1 }, (k / chars.length) * 0.5));
-      });
-    }, wrap);
-    return () => ctx.revert();
-  }, []);
-
   // The project numbers drift a little against the scroll.
   useEffect(() => {
     const wrap = wrapRef.current;

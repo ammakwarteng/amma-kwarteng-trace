@@ -189,8 +189,8 @@ export default function IdentityFigure() {
       <div className="idf__nav" role="group" aria-label="Choose a state">
         {STATES.map((s, i) => (
           <button key={s.no} type="button" className={`idf__btn mono ${i === state ? "is-on" : ""}`}
-            aria-pressed={i === state} aria-label={`${s.no} ${s.title}`} onClick={() => setState(i)}>
-            {s.no}
+            aria-pressed={i === state} onClick={() => setState(i)}>
+            {s.title}
           </button>
         ))}
       </div>
@@ -208,7 +208,6 @@ export default function IdentityFigure() {
         </svg>
       </div>
       <figcaption className="idf__cap" ref={capRef} aria-live="polite">
-        <span className="idf__no mono">{st.no}</span>
         <span className="idf__title">{st.title}</span>
         <span className="idf__text">{st.text}</span>
       </figcaption>

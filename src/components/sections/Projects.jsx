@@ -138,7 +138,6 @@ export default function Projects() {
           <span className="project__rule project__rule--h" aria-hidden="true" />
           <span className="project__rule project__rule--v" aria-hidden="true" />
           {/* the exhibit number */}
-          <span className="project__no" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span>
           <p className="project__meta mono">
             <span className="project__status idl">
               {p.type && <span>{p.type} ·</span>}
@@ -154,7 +153,7 @@ export default function Projects() {
               <button type="button" onClick={() => setShot({ list: p.gallery, index: 0 })} aria-label={`Open screenshot: ${p.gallery[0].caption}`}>
                 <img src={url(p.gallery[0].src)} alt="" width="1120" height="630" loading="lazy" />
               </button>
-              <figcaption><span className="mono">fig. {n + 1}</span>{p.gallery[0].caption}</figcaption>
+              <figcaption>{p.gallery[0].caption}</figcaption>
             </figure>
           )}
           <p className="project__summary">{p.summary}</p>

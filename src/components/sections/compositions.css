@@ -93,3 +93,10 @@
     padding: clamp(84px, 13vh, 160px) max(var(--gutter), env(safe-area-inset-left, 0px)); }
   .kw__marks { inset: 24px; }
 }
+
+/* the selectors show the names (no numbers) */
+@media (max-width: 1023px) {
+  .idf { grid-template-columns: 128px minmax(0, 1fr); }
+  .idf__btn { font-size: 10px; letter-spacing: 0.1em; padding-left: 26px; }
+  .idf__btn::before { width: 16px; }
+}

@@ -400,7 +400,7 @@ export default function Trail({ sections, start = 1 }) {
             aria-labelledby={`${s.id}-title`}
           >
             <div className="trail__head-row">
-              <span className="trail__hop mono">{String(i + start).padStart(2, "0")} · {s.kicker || s.label}</span>
+              <span className="trail__hop mono">{s.kicker || s.label}</span>
             </div>
             <h2 className="trail__h" id={`${s.id}-title`}>
               <button

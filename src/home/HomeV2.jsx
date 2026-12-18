@@ -68,7 +68,7 @@ function Nav({ brandRef }) {
     const still = matchMedia(REDUCE).matches;
     const rows = panel.querySelectorAll(".nv-menu__line");
     const rules = panel.querySelectorAll(".nv-menu__links li");
-    const foot = panel.querySelectorAll(".nv-menu__socials li");
+    const foot = panel.querySelectorAll(".nv-menu__foot > *");
     tlRef.current?.kill();
     if (open) {
       document.body.style.overflow = "hidden";
@@ -127,6 +127,8 @@ function Nav({ brandRef }) {
             ))}
           </ul>
         </nav>
+        <div className="nv-menu__foot">
+        <p className="nv-menu__about">{about[0]}</p>
         <ul className="nv-menu__socials">
           {links.map((l) => (
             <li key={l.url}>
@@ -136,6 +138,7 @@ function Nav({ brandRef }) {
             </li>
           ))}
         </ul>
+        </div>
       </div>
     </header>
   );
@@ -202,9 +205,20 @@ export default function HomeV2() {
       const tl = gsap.timeline({
         scrollTrigger: { trigger: hero, start: "top top", end: () => "+=" + innerHeight * 0.75, scrub: 0.5, invalidateOnRefresh: true },
       });
-      tl.fromTo(word, { x: 0, y: 0, scale: 1 }, { x: () => target().x, y: () => target().y, scale: () => target().s, ease: "power2.inOut" }, 0)
-        .to(brand, { autoAlpha: 0, duration: 0.25, ease: "none" }, 0.75);
-      return () => { document.documentElement.classList.remove("h2-flying"); gsap.set([word, brand], { clearProps: "all" }); };
+      const copy = hero.querySelector(".h2__copy"), bar = hero.querySelector(".h2-bar");
+      // the fine lines of the A keep at least a hairline's width as the word gets small
+      const keepLines = () => {
+        const sc = gsap.getProperty(word, "scaleX") || 1;
+        const fs = parseFloat(getComputedStyle(word).fontSize);
+        word.style.setProperty("--h2-sw", Math.max(fs * 0.012, 1.3 / sc) + "px");
+      };
+      tl.eventCallback("onUpdate", keepLines);
+      tl.fromTo(word, { x: 0, y: 0, scale: 1 }, { x: () => target().x, y: () => target().y, scale: () => target().s, ease: "power2.inOut", duration: 1 }, 0)
+        .to(copy, { autoAlpha: 0, y: -48, duration: 0.45, ease: "power1.in" }, 0)
+        .to(brand, { autoAlpha: 0, duration: 0.2, ease: "none" }, 0.45)
+        .fromTo(bar, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, ease: "none" }, 0.9);
+      keepLines();
+      return () => { document.documentElement.classList.remove("h2-flying"); gsap.set([word, brand, hero.querySelector(".h2__copy"), hero.querySelector(".h2-bar")], { clearProps: "all" }); word.style.removeProperty("--h2-sw"); };
     });
     return () => mm.revert();
   }, []);
@@ -222,8 +236,8 @@ export default function HomeV2() {
             </span>
             <span className="h2-rot__all" aria-hidden="true">{owner.subline}</span>
           </p>
-          <p className="h2__side">{about[0]}</p>
         </div>
+        <span className="h2-bar" aria-hidden="true" />
       <div className="h2-wordlayer">
         <a className="h2-word" ref={wordRef} href="#top" aria-label={`${owner.name}, back to the top`}>
           <h1 id="hero-title" className="h2-word__h"><LockWord text="trace" at={2} /><span className="visually-hidden">, the portfolio of {owner.name}</span></h1>

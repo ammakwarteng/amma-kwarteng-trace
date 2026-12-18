@@ -7,19 +7,20 @@
 /* ---- hero: the full first screen ---- */
 .h2 {
   position: relative; min-height: 100svh; box-sizing: border-box;
-  display: flex; flex-direction: column; justify-content: center;
+  display: flex; flex-direction: column; justify-content: flex-end;
   padding: calc(120px + env(safe-area-inset-top, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px))
     calc(var(--h2-tf) * 1.08 + 40px) max(var(--gutter), env(safe-area-inset-left, 0px));
   background: var(--h2-bg); color: var(--h2-ink);
   transition: background-color 0.9s cubic-bezier(0.65, 0, 0.35, 1), color 0.9s cubic-bezier(0.65, 0, 0.35, 1), --h2-bg 0.9s cubic-bezier(0.65, 0, 0.35, 1), --h2-ink 0.9s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.h2__copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); align-items: end; gap: 32px 64px; }
-.h2-rot { margin: 0; }
-.h2-rot__lead { display: block; font-size: clamp(18px, 1.5vw, 24px); letter-spacing: -0.02em; line-height: 1.3; margin-bottom: 0.6em; }
-.h2-rot__win { position: relative; display: block; overflow: hidden; height: 1.12em; font-size: clamp(40px, 6.2vw, 112px); line-height: 1.1; letter-spacing: -0.045em; }
+.h2__copy { max-width: 16ch; font-size: clamp(44px, 6.4vw, 116px); }
+.h2-rot { margin: 0; font-size: inherit; font-weight: 400; line-height: 1.04; letter-spacing: -0.045em; }
+.h2-rot__lead { display: block; }
+.h2-rot__win { position: relative; display: block; overflow: hidden; height: 1.18em; margin-top: -0.04em; }
 .h2-rot__item { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; }
 .h2-rot__all { display: none; }
-.h2__side { margin: 0; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.35; letter-spacing: -0.01em; }
+/* the black strip behind the navigation once TRACE has settled there, so the page scrolls under it */
+.h2-bar { position: fixed; left: 0; right: 0; top: 0; height: calc(112px + env(safe-area-inset-top, 0px)); background: var(--black); z-index: 24; visibility: hidden; pointer-events: none; }
 
 /* ---- TRACE: oversized near the bottom of the first screen ---- */
 .h2-wordlayer { position: absolute; left: 0; right: 0; bottom: 0; height: 100svh; pointer-events: none; z-index: 25; }
@@ -28,6 +29,10 @@
   pointer-events: auto; text-decoration: none; color: var(--h2-ink); --white: var(--h2-ink);
   font-size: var(--h2-tf); will-change: transform;
 }
+.h2-word .lock { -webkit-text-stroke-width: var(--h2-sw, max(1px, 0.012em)); }
+.h2-word .lock::before { width: var(--h2-sw, max(1px, 0.012em)); }
+.h2-word .lock::after { height: var(--h2-sw, max(1px, 0.012em)); }
+.h2-word .lock > i { --b: var(--h2-sw, max(1px, 0.012em)); }
 .h2-word__h { margin: 0 0 0 -0.025em; font: inherit; font-weight: 400; line-height: 0.82; letter-spacing: -0.055em; text-transform: uppercase; white-space: nowrap; }
 /* while it can fly, TRACE is held on the screen so it can settle into the navigation */
 :root.h2-flying .h2-wordlayer { position: fixed; top: 0; bottom: auto; }
@@ -37,6 +42,8 @@
 .header.nv .header__toggle { color: inherit; }
 .header.nv .header__brand { color: inherit; }
 .header.nv.is-open { color: #fff; }
+.header.nv.is-open .header__brand { opacity: 1 !important; visibility: visible !important; }
+:root:has(.header.nv.is-open) .h2-wordlayer, :root:has(.header.nv.is-open) .h2-bar { visibility: hidden !important; }
 
 /* ---- menu: full-screen black overlay, large left-aligned links, thin lines between ---- */
 .nv-menu {
@@ -47,20 +54,21 @@
 }
 .nv-menu[hidden] { display: none; }
 .nv-menu ul { list-style: none; margin: 0; padding: 0; }
+.nv-menu nav { margin-top: auto; }
 .nv-menu__links li { position: relative; overflow: hidden; --rule: 1; }
-.nv-menu__links li::before, .nv-menu__links li:last-child::after {
-  content: ""; position: absolute; left: 0; right: 0; height: 1px; background: var(--line);
+.nv-menu__links li::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line);
   transform: scaleX(var(--rule)); transform-origin: 0 50%;
 }
-.nv-menu__links li::before { top: 0; }
-.nv-menu__links li:last-child::after { bottom: 0; }
 .nv-menu__links a {
-  display: block; padding: 0.16em 0 0.12em; text-decoration: none; color: #fff; text-align: left;
-  font-size: clamp(36px, min(9vw, 6.4vh), 96px); font-weight: 400; line-height: 1; letter-spacing: -0.05em;
+  display: block; padding: 0.08em 0 0.1em; text-decoration: none; color: #fff; text-align: left;
+  font-size: clamp(38px, min(12vw, 6.6vh), 120px); font-weight: 400; line-height: 1.02; letter-spacing: -0.05em;
 }
 .nv-menu__line { display: inline-block; transition: transform 0.35s var(--ease); }
 .nv-menu__links a:hover .nv-menu__line, .nv-menu__links a:focus-visible .nv-menu__line { transform: translateX(0.12em); }
-.nv-menu__socials { display: flex; gap: 22px; margin-top: auto; padding-top: clamp(32px, 6vh, 64px); }
+.nv-menu__foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 40px; padding-top: clamp(32px, 6vh, 64px); }
+.nv-menu__about { margin: 0; max-width: 24ch; font-size: clamp(17px, 1.4vw, 22px); line-height: 1.25; letter-spacing: -0.02em; color: #fff; }
+.nv-menu__socials { display: flex; gap: 22px; }
 .nv-menu__socials a { display: block; width: 26px; height: 26px; color: #fff; transition: opacity 0.2s; }
 .nv-menu__socials a:hover, .nv-menu__socials a:focus-visible { opacity: 0.7; }
 .nv-menu__socials svg { display: block; width: 100%; height: 100%; fill: currentColor; }
@@ -69,14 +77,15 @@
 @media (max-width: 760px) {
   :root { --h2-tf: calc((100vw - 2 * max(var(--gutter), env(safe-area-inset-left, 0px))) / 2.81); }
   .h2 { padding-top: calc(110px + env(safe-area-inset-top, 0px)); }
-  .h2__copy { grid-template-columns: 1fr; }
-  .h2-rot__win { font-size: clamp(34px, 10vw, 56px); }
+  .h2__copy { font-size: clamp(38px, 11.4vw, 60px); }
+  .h2-bar { height: calc(88px + env(safe-area-inset-top, 0px)); }
 }
 
 /* ---- reduced motion: one still sentence, TRACE in place, no colour turning ---- */
 @media (prefers-reduced-motion: reduce) {
   .h2 { transition: none; }
   .h2-rot__win { display: none; }
-  .h2-rot__all { display: block; font-size: clamp(30px, 4vw, 64px); line-height: 1.1; letter-spacing: -0.04em; }
+  .h2-rot__all { display: block; }
+  .h2__copy { max-width: 22ch; }
   .nv-menu__line { transition: none; }
 }

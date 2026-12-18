@@ -159,8 +159,18 @@ export default function HomeV2() {
       wipe.style.setProperty("--h2-bg", ph.bg);
       wipe.style.setProperty("--h2-ink", ph.ink);
       wipeItems.forEach((el, n) => { el.style.visibility = n === k ? "visible" : "hidden"; });
-      wiping = gsap.fromTo(wipe, { clipPath: "inset(100% 0 0 0)" }, {
-        clipPath: "inset(0% 0 0 0)", duration: 1.1, ease: "power3.inOut",
+      // TRACE and the menu button switch colour the moment the rising colour reaches them,
+      // so they never disappear into it
+      const navBottom = word.getBoundingClientRect().bottom + 12;
+      const top = hero.getBoundingClientRect().top;
+      let flipped = false;
+      const edge = { p: 100 };
+      wiping = gsap.to(edge, {
+        p: 0, duration: 1.1, ease: "power3.inOut",
+        onUpdate: () => {
+          gsap.set(wipe, { clipPath: `inset(${edge.p}% 0 0 0)` });
+          if (!flipped && top + (edge.p / 100) * hero.offsetHeight <= navBottom) { flipped = true; root.style.setProperty("--h2-ink", ph.ink); }
+        },
         onComplete: () => {
           i = k; show(i); paint(ph);
           gsap.set(wipe, { clipPath: "inset(100% 0 0 0)" });

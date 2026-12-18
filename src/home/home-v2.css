@@ -91,3 +91,11 @@
   .h2-word.h2-mark { font-size: 30vw; }
   .h2__copy { font-size: clamp(20px, 6.2vw, 30px); }
 }
+/* TRACE alone in the middle; the sentence near the bottom of the first screen, not right under it (Amma) */
+.h2 { min-height: 100svh; justify-content: center; }
+.h2__copy { position: absolute; left: 0; right: 0; bottom: calc(clamp(40px, 8vh, 96px) + env(safe-area-inset-bottom, 0px)); margin-top: 0;
+  padding: 0 max(var(--gutter), env(safe-area-inset-left, 0px)); }
+@media (max-width: 760px) {
+  .h2 { min-height: 100svh; padding-top: calc(80px + env(safe-area-inset-top, 0px)); padding-bottom: 0; }
+  .h2__copy { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+}

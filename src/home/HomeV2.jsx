@@ -11,10 +11,9 @@ gsap.registerPlugin(ScrollTrigger);
 /*
   Homepage experiment (see flags.js), confined to the homepage:
   - TRACE (the real wordmark, outlined A and its marks) starts oversized near the bottom of the
-    first screen and glides into the upper left on load, where it stays as the brand.
+    first screen; the marks lock onto the A, then it glides into the upper left, where it stays.
   - The hero: "Exploring cybersecurity through" stays still while the last word turns over
-    (governance, identity, authentication, authorization); each word swaps the full-screen
-    background and ink between black and white.
+    (governance, identity, authentication, authorization); the hero stays black.
   - Menu: a full-screen black overlay, large left-aligned links with thin lines between them,
     LinkedIn and GitHub beneath, opening and closing smoothly.
   No opening screen on this homepage (App.jsx). Reduced motion: TRACE sits in the corner with
@@ -24,12 +23,13 @@ gsap.registerPlugin(ScrollTrigger);
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const LEAD = "Exploring cybersecurity through";
 const PHRASES = ["governance.", "identity.", "authentication.", "authorization."];
-// black and white only for now: each word swaps the background and the ink
+// black only (Amma's choice): the background stays black while the word changes; to bring the
+// black and white flips back, alternate { bg: "#ffffff", ink: "#0a0a0a" } in here
 const PHASES = [
   { bg: "#0a0a0a", ink: "#ffffff" },
-  { bg: "#ffffff", ink: "#0a0a0a" },
   { bg: "#0a0a0a", ink: "#ffffff" },
-  { bg: "#ffffff", ink: "#0a0a0a" },
+  { bg: "#0a0a0a", ink: "#ffffff" },
+  { bg: "#0a0a0a", ink: "#ffffff" },
 ];
 const HOLD = 2.8;   // seconds each phrase stays
 
@@ -198,10 +198,11 @@ export default function HomeV2() {
     lines();
     let tl = null;
     const go = () => {
-      tl = gsap.timeline({ delay: 0.5 })
-        .to(word, { y: 0, scale: 1, duration: 1.6, ease: "expo.inOut", onUpdate: lines }, 0)
-        .add(lockOn, 1.45)
-        .to(copy, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.3);
+      // the marks lock onto the A while TRACE is still big, then it rises with them on
+      tl = gsap.timeline({ delay: 0.3 })
+        .add(lockOn, 0)
+        .to(word, { y: 0, scale: 1, duration: 1.6, ease: "expo.inOut", onUpdate: lines }, 1.2)
+        .to(copy, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, 2.5);
     };
     if (root.classList.contains("is-loading")) addEventListener("trace:intro-done", go, { once: true });
     else go();

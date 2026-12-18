@@ -17,8 +17,8 @@
   text-align: left; cursor: pointer; }
 .idf__btn::before { content: ""; position: absolute; top: -1px; left: 0; right: 18px; height: 1px; background: var(--white);
   transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s var(--ease); }
-.idf__btn.is-on::before { transform: scaleX(1); }
-.idf__btn:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
+.idf__btn.is-on::before, .idf__btn:focus-visible::before { transform: scaleX(1); }
+.idf__btn:focus, .idf__btn:focus-visible { outline: none; }   /* no box around the words (Amma): the short line marks the chosen one */
 
 .idf__cap { order: 2; display: grid; gap: 10px; }
 .idf__no { font-size: 11px; letter-spacing: 0.16em; color: var(--white); }

@@ -93,31 +93,38 @@ export default function HeroDaylight() {
     const OPEN = "inset(-25% -25% -25% -25%)";
     gsap.set(left, { clipPath: "inset(-25% 100% -25% -25%)", xPercent: -14 });
     gsap.set(right, { clipPath: "inset(-25% -25% -25% 100%)", xPercent: 14 });
-    gsap.set(lock, { clipPath: "inset(100% -25% -25% -25%)", yPercent: 16 });
+    gsap.set(lock, { clipPath: "inset(100% -25% -25% -25%)", yPercent: 16, scale: 1.06, opacity: 0 });
+    const atmos = hero.querySelector(".dhero__atmos");
+    if (atmos) gsap.set(atmos, { opacity: 0 });
     let tl = null, draw = null;
     const play = () => {
       if (tl) return;
       h1.style.position = "relative";
       // measure the marks where the A will rest, not where it starts
-      gsap.set(lock, { yPercent: 0 });
+      gsap.set(lock, { yPercent: 0, scale: 1 });
       draw = drawMarks(h1, lock);
-      gsap.set(lock, { yPercent: 16 });
-      gsap.set(draw.brackets, { x: (i, el) => -el.dataset.sx * draw.nudge, y: (i, el) => -el.dataset.sy * draw.nudge });
+      gsap.set(lock, { yPercent: 16, scale: 1.06 });
+      gsap.set(draw.brackets, { x: (i, el) => -el.dataset.sx * draw.nudge * 2.2, y: (i, el) => -el.dataset.sy * draw.nudge * 2.2 });
       tl = gsap.timeline({ defaults: { ease: "power3.out" }, onComplete: done });
       const outer = (el) => [0, 4].includes(+el.style.getPropertyValue("--i"));
-      tl.to(letters.filter(outer), { clipPath: OPEN, xPercent: 0, duration: 0.62 }, 0)
-        .to(letters.filter((el) => !outer(el)), { clipPath: OPEN, xPercent: 0, duration: 0.62 }, 0.07)
-        .to(lock, { clipPath: OPEN, yPercent: 0, duration: 0.62 }, 0.14)
-        .to(draw.ticks.map((p) => p), { strokeDashoffset: 0, duration: 0.38, ease: "power2.inOut", stagger: 0.03 }, 0.42)
-        .to(draw.brackets.flatMap((g) => [...g.children]), { strokeDashoffset: 0, duration: 0.4, ease: "power2.out" }, 0.5)
-        .to(draw.brackets, { x: 0, y: 0, duration: 0.45, ease: "power3.out" }, 0.5);
+      // the light comes up behind the word as it forms
+      if (atmos) tl.fromTo(atmos, { opacity: 0 }, { opacity: 1, duration: 1.8, ease: "power1.out" }, 0);
+      // T R C E through their masks, then the outlined A settles into its place, then the marks lock on
+      tl.to(letters.filter(outer), { clipPath: OPEN, xPercent: 0, duration: 0.7 }, 0)
+        .to(letters.filter((el) => !outer(el)), { clipPath: OPEN, xPercent: 0, duration: 0.7 }, 0.08)
+        .to(lock, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.38)
+        .to(lock, { clipPath: OPEN, yPercent: 0, scale: 1, duration: 0.8, ease: "expo.out" }, 0.38)
+        .to(draw.ticks, { strokeDashoffset: 0, duration: 0.34, ease: "power2.inOut", stagger: 0.03 }, 0.92)
+        .to(draw.brackets.flatMap((g) => [...g.children]), { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, 0.98)
+        .to(draw.brackets, { x: 0, y: 0, duration: 0.42, ease: "expo.out" }, 0.98);
     };
     function done() {
       // hand over to the real marks in the same frame the drawn ones leave
       word.classList.add("is-in");
       draw?.svg.remove(); draw = null;
       h1.style.position = "";
-      gsap.set([...letters, lock], { clearProps: "clipPath,transform" });
+      gsap.set([...letters, lock], { clearProps: "clipPath,transform,opacity" });
+      if (atmos) gsap.set(atmos, { clearProps: "opacity" });
       html.classList.remove("hero-entering");
       dispatchEvent(new Event("trace:hero-done"));
     }
@@ -129,6 +136,24 @@ export default function HeroDaylight() {
       done();
     };
   }, [kinetic]);
+
+  // The light behind TRACE: two soft beams drift slowly (not with reduced motion), and scrolling
+  // away fades the whole atmosphere into the black page.
+  useEffect(() => {
+    const hero = heroRef.current;
+    const sky = hero?.querySelector(".dhero__sky");
+    if (!sky) return;
+    const ctx = gsap.context(() => {
+      gsap.to(sky, { opacity: 0, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const [a, b] = hero.querySelectorAll(".dhero__beam");
+      gsap.to(a, { xPercent: -5, yPercent: 4, rotation: 3, duration: 11, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      gsap.to(a, { opacity: 0.78, duration: 7, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      gsap.to(b, { xPercent: 6, yPercent: -3, rotation: -2.5, duration: 14, ease: "sine.inOut", yoyo: true, repeat: -1, delay: -4 });
+      gsap.to(b, { opacity: 0.6, duration: 9, ease: "sine.inOut", yoyo: true, repeat: -1, delay: -2 });
+    }, hero);
+    return () => ctx.revert();
+  }, []);
 
   // A reticle follows the pointer (mouse, large screens) and locks onto the A when it comes close;
   // scrolling away lifts the intro line off.
@@ -198,6 +223,14 @@ export default function HeroDaylight() {
 
   return (
     <section className="dhero" id="top" aria-labelledby="hero-title" ref={heroRef}>
+      {/* the atmosphere: soft directional light and fine grain behind the word (decorative) */}
+      <div className="dhero__atmos" aria-hidden="true">
+        <div className="dhero__sky">
+          <span className="dhero__beam" />
+          <span className="dhero__beam dhero__beam--low" />
+          <span className="dhero__grain" />
+        </div>
+      </div>
       <h1 id="hero-title" className="dhero__word">
         <LockWord text="trace" at={2} split={kinetic} manual /><span className="visually-hidden">, the portfolio of {owner.name}</span>
       </h1>

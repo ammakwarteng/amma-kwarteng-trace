@@ -3,6 +3,8 @@ import Loader from "./components/loader/Loader.jsx";
 import HeroDaylight from "./components/daylight/HeroDaylight.jsx";
 import Wide from "./components/wide/Wide.jsx";
 import Footer from "./components/wide/Footer.jsx";
+import HomeV2 from "./home/HomeV2.jsx";
+import { HOME_V2 } from "./home/flags.js";
 
 // The front page: TRACE, then About, Projects and Contact, each running the full width of the
 // screen (Wide.jsx). Skills, certifications, community and resume have their own pages.
@@ -13,10 +15,12 @@ export default function App() {
       <Loader />
       <a className="skip-link" href="#about">Skip to content</a>
       <main>
-        <div style={{ position: "relative" }}>
-          <Header />
-          <HeroDaylight />
-        </div>
+        {HOME_V2
+          ? <HomeV2 />
+          : <div style={{ position: "relative" }}>
+              <Header />
+              <HeroDaylight />
+            </div>}
         <Wide />
       </main>
       <Footer />

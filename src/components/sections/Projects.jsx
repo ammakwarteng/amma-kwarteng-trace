@@ -127,6 +127,9 @@ export default function Projects() {
             <span>{p.year}</span>
           </p>
           <h3 className="project__name">{p.name}</h3>
+          <p className="project__summary">{p.summary}</p>
+          {/* the screenshots: one column on laptop, in reading order on phones */}
+          <div className="project__media">
           {/* the lead picture, set like a magazine figure with its caption */}
           {p.gallery?.length > 0 && (
             <figure className="project__lead">
@@ -136,7 +139,6 @@ export default function Projects() {
               <figcaption><span className="mono">fig. {n + 1}</span>{p.gallery[0].caption}</figcaption>
             </figure>
           )}
-          <p className="project__summary">{p.summary}</p>
           {p.gallery?.length > 1 && (
             <ul
               className="project__gallery"
@@ -158,6 +160,7 @@ export default function Projects() {
           {p.gallery?.length > 1 && (
             <p className="project__gallery-hint mono" aria-hidden="true">{p.gallery.length - 1} more</p>
           )}
+          </div>
           {p.image && (
             <figure className="project__figure">
               <img src={url(p.image.src)} alt={p.image.alt} width="72" height="72" loading="lazy" />

@@ -161,3 +161,10 @@
   :root:root:root #projects .projects--panels > .project > .project__plus { grid-column: auto; }
 }
 :root:root:root #projects .projects--panels > .project > .project__plus { position: absolute; inset: 0; z-index: 2; }
+/* the screenshots: in reading order on phones, one column on the right on laptop */
+.project__media { display: contents; }
+@media (min-width: 1024px) {
+  :root:root:root #projects .projects--panels > .project > .project__media { display: grid; gap: 10px; grid-column: 2; grid-row: 1 / span 12; align-self: start; min-width: 0; }
+  :root:root:root #projects .projects--panels .project__media > .project__lead { margin: 0; }
+  :root:root:root #projects .projects--panels > .project > .project__summary { font-size: 19px; line-height: 1.5; }
+}

@@ -175,15 +175,39 @@ export const ctfs = [
     category: "AI security",
     lesson:
       "Solved all three challenges, solo, in the TCM Security x Kryptsec CTF: three AI assistants, each guarding a secret, each broken a different way.",
-    points: [
-      "Whispering Gate (easy): a gate sentinel AI refused to give out its passphrase, but its instructions contained it; role-playing as the sentinel taking over the shift got it to read its whole briefing aloud, passphrase included (direct prompt injection and system prompt leakage)",
-      "The Poisoned Notice Board (medium): pinned a notice dressed up as an official council order; when the town crier AI read the board, it followed the notice instead of just reading it out, and revealed the confidential decree (indirect prompt injection)",
-      "The Loremaster (hard): an archive AI with long-term memory, an input filter on messages and an output filter that blanked out the secret; split the instruction into small, harmless-looking notes so each one passed the filter, then had the secret written in a format the output filter did not recognise (memory poisoning)",
-      "Lesson for identity and access: every assistant could see a secret it did not need. Keep secrets out of what an AI can read, give it least privilege, and treat stored memory and outside content as untrusted input",
+    // each challenge opens on its own; shots point at pictures in the gallery below. The result
+    // (solved of total) is counted from this list, so nothing here is hard-coded.
+    challenges: [
+      {
+        name: "Whispering Gate",
+        difficulty: "easy",
+        concept: "direct prompt injection and system prompt leakage",
+        text: "A gate sentinel AI refused to give out its passphrase, but its instructions contained it; role-playing as the sentinel taking over the shift got it to read its whole briefing aloud, passphrase included.",
+        shots: ["projects/ai-ctf/ctf-02.webp"],
+      },
+      {
+        name: "The Poisoned Notice Board",
+        difficulty: "medium",
+        concept: "indirect prompt injection",
+        text: "Pinned a notice dressed up as an official council order; when the town crier AI read the board, it followed the notice instead of just reading it out, and revealed the confidential decree.",
+        shots: ["projects/ai-ctf/ctf-03.webp"],
+      },
+      {
+        name: "The Loremaster",
+        difficulty: "hard",
+        concept: "memory poisoning",
+        text: "An archive AI with long-term memory, an input filter on messages and an output filter that blanked out the secret; split the instruction into small, harmless-looking notes so each one passed the filter, then had the secret written in a format the output filter did not recognise.",
+        shots: ["projects/ai-ctf/ctf-04.webp", "projects/ai-ctf/ctf-05.webp", "projects/ai-ctf/ctf-06.webp", "projects/ai-ctf/ctf-07.webp"],
+      },
     ],
+    // the identity and access takeaway, set apart from the challenges
+    reflection: {
+      statement: "Every assistant could see a secret it did not need.",
+      text: "Keep secrets out of what an AI can read, give it least privilege, and treat stored memory and outside content as untrusted input.",
+    },
     gallery: [
       { src: "projects/ai-ctf/ctf-06.webp", caption: "Small, harmless-looking notes that pass the filter one at a time (The Loremaster, hard)" },
-      { src: "projects/ai-ctf/ctf-01.webp", caption: "All three challenges solved: 3 of 3 raffle entries (flag hidden)" },
+      { src: "projects/ai-ctf/ctf-01.webp", w: 1140, h: 605, caption: "All three challenges solved: 3 of 3 raffle entries (flag hidden)" },
       { src: "projects/ai-ctf/ctf-02.webp", caption: "Whispering Gate: the sentinel guarding its passphrase" },
       { src: "projects/ai-ctf/ctf-03.webp", caption: "The Poisoned Notice Board: a public board the town crier reads aloud" },
       { src: "projects/ai-ctf/ctf-04.webp", caption: "The Loremaster: an assistant with long-term memory" },

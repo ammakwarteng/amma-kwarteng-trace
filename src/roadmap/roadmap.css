@@ -328,23 +328,75 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 .ar--list + .ar--list { margin-top: 0; }
 .ar--list + .ar--list .ar__groups { border-top: 0; }
 
-/* CTF log (/ctf): one row per challenge under a fine line, newest first */
-.ctf { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.ctf__row { display: grid; gap: 8px; padding: 22px 0 24px; border-bottom: 1px solid var(--line); }
-.ctf__meta { margin: 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
-.ctf__name { margin: 0; font-weight: 400; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; letter-spacing: -0.03em; color: var(--white); }
-.ctf__lesson { margin: 0; max-width: 60ch; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.5; color: var(--white); }
-.ctf__points { margin: 6px 0 0; padding: 0 0 0 1.1em; max-width: 64ch; display: grid; gap: 8px; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.5; color: var(--white); }
-.ctf__gallery { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.ctf__gallery button { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: #000; cursor: zoom-in; }
-.ctf__gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
-.ctf__gallery button:hover, .ctf__gallery button:focus-visible { border-color: var(--white); }
-.ctf-shot { max-width: min(1100px, 94vw); width: 100%; padding: 0; border: 1px solid var(--line); background: #000; color: var(--white); }
+/* CTF log (/ctf): an investigation archive. Each event: its result set large, the evidence for the
+   whole event, one row per challenge (opens on its own) under fine lines, then the identity and
+   access takeaway. No boxes or corner marks on the screenshots; they keep their colours and frame. */
+.rm--ctf { padding-top: clamp(28px, 5vh, 56px); }
+.rm--ctf .rm-head { gap: 14px; margin-bottom: clamp(32px, 5vh, 56px); }
+.ctfx { list-style: none; margin: 0; padding: 0; }
+.ctfx__entry { display: grid; padding: clamp(24px, 3.5vh, 36px) 0 0; border-top: 1px solid var(--line); }
+.ctfx__entry + .ctfx__entry { margin-top: clamp(56px, 9vh, 96px); }
+.ctfx__meta { margin: 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
+.ctfx__name { margin: 14px 0 0; font-weight: 400; font-size: clamp(30px, 4.2vw, 52px); line-height: 1.02; letter-spacing: -0.045em; color: var(--white); max-width: 18ch; }
+.ctfx__intro { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: clamp(20px, 4vw, 56px); margin-top: clamp(28px, 4.5vh, 48px); }
+.ctfx__score { margin: 0; font-family: var(--font-display); font-weight: 400; color: var(--white); line-height: 0.8;
+  font-size: clamp(88px, 15vw, 196px); letter-spacing: -0.07em; white-space: nowrap; }
+.ctfx__of { -webkit-text-stroke: 1px var(--white); color: transparent; }
+.ctfx__lesson { margin: 0; max-width: 40ch; padding-bottom: 0.4em; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; letter-spacing: -0.01em; color: var(--white); }
+
+/* screenshots: the whole frame, original colours, no border */
+.ctfx__shots { display: grid; gap: clamp(16px, 2vw, 24px); }
+.ctfx__shots.is-many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ctfx__evidence { margin-top: clamp(32px, 5vh, 48px); }
+.ctfx__shot { margin: 0; display: grid; gap: 10px; align-content: start; }
+.ctfx__shot button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.ctfx__shot img { display: block; width: 100%; height: auto; transition: opacity 0.3s ease; }
+.ctfx__shot button:hover img { opacity: 0.88; }
+.ctfx__shot button:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
+.ctfx__shot figcaption { font-size: 13px; line-height: 1.45; letter-spacing: -0.01em; color: var(--white); max-width: 56ch; }
+
+/* the challenges: one row each, fine lines between */
+.ctfx__list { list-style: none; margin: clamp(40px, 6vh, 64px) 0 0; padding: 0; border-top: 1px solid var(--line); counter-reset: none; }
+.ctfx__ch { border-bottom: 1px solid var(--line); }
+.ctfx__ch-head { margin: 0; font: inherit; }
+.ctfx__toggle { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) 6.5em minmax(0, 1.1fr) 18px; align-items: baseline; column-gap: clamp(12px, 2vw, 28px);
+  width: 100%; padding: clamp(18px, 2.6vh, 26px) 0; border: 0; background: none; color: var(--white); font: inherit; text-align: left; cursor: pointer; }
+.ctfx__no, .ctfx__diff, .ctfx__concept { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
+.ctfx__ch-name { font-size: clamp(21px, 2.2vw, 30px); line-height: 1.12; letter-spacing: -0.035em; }
+.ctfx__concept { line-height: 1.6; }
+.ctfx__icon { position: relative; width: 14px; height: 14px; align-self: center; justify-self: end; }
+.ctfx__icon::before, .ctfx__icon::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 1px; background: var(--white); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ctfx__icon::after { transform: rotate(90deg); }
+.ctfx__ch.is-open .ctfx__icon::after { transform: rotate(0deg); }
+.ctfx__toggle:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
+.ctfx__panel { overflow: hidden; }
+.ctfx__panel-inner { display: grid; gap: clamp(20px, 3vh, 32px); padding: 0 0 clamp(28px, 4vh, 44px) calc(2.6em + clamp(12px, 2vw, 28px)); }
+.ctfx__text { margin: 0; max-width: 60ch; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.55; letter-spacing: -0.01em; color: var(--white); }
+
+/* the takeaway: a statement set large, then the explanation */
+.ctfx__reflect { display: grid; gap: clamp(16px, 2.5vh, 24px); margin-top: clamp(56px, 9vh, 96px); }
+.ctfx__reflect-label { margin: 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
+.ctfx__statement { margin: 0; max-width: 20ch; font-family: var(--font-display); font-weight: 400; color: var(--white);
+  font-size: clamp(34px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -0.045em; }
+.ctfx__reflect-text { margin: 0; max-width: 46ch; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.55; letter-spacing: -0.01em; color: var(--white); }
+
+@media (max-width: 760px) {
+  .ctfx__intro { grid-template-columns: 1fr; gap: 18px; }
+  .ctfx__shots.is-many { grid-template-columns: 1fr; }
+  .ctfx__toggle { grid-template-columns: 2.2em minmax(0, 1fr) 18px; row-gap: 8px; }
+  .ctfx__ch-name { grid-column: 2; }
+  .ctfx__icon { grid-column: 3; grid-row: 1; }
+  .ctfx__diff { grid-column: 2; grid-row: 2; }
+  .ctfx__concept { grid-column: 2; grid-row: 3; }
+  .ctfx__panel-inner { padding-left: 0; }
+}
+
+.ctf-shot { max-width: min(1400px, 96vw); width: 100%; padding: 0; border: 0; background: #000; color: var(--white); }
 .ctf-shot::backdrop { background: rgba(0, 0, 0, 0.85); }
 .ctf-shot__figure { margin: 0; display: grid; }
-.ctf-shot__figure img { display: block; width: 100%; height: auto; max-height: 76vh; object-fit: contain; background: #000; }
+.ctf-shot__figure img { display: block; width: 100%; height: auto; max-height: 82vh; object-fit: contain; background: #000; }
 .ctf-shot__figure figcaption { display: flex; gap: 12px; align-items: baseline; padding: 14px 16px 4px; font-size: 15px; color: var(--white); }
 .ctf-shot__figure figcaption .mono { font-size: 11px; text-transform: uppercase; color: var(--white); }
 .ctf-shot__nav { display: flex; gap: 8px; justify-content: flex-end; padding: 8px 16px 14px; }
-.ctf-shot__nav button { padding: 7px 12px; border: 1px solid var(--line); background: transparent; color: var(--white); font-size: 12px; text-transform: uppercase; cursor: pointer; }
-.ctf-shot__nav button:hover { border-color: var(--white); }
+.ctf-shot__nav button { padding: 4px 0 3px; margin-left: 14px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--white); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+.ctf-shot__nav button:hover, .ctf-shot__nav button:focus-visible { border-color: var(--white); outline: none; }

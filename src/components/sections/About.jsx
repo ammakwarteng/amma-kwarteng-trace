@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { about, roadmap } from "../../data/content.js";
-import { owner } from "../../data/site.js";
+import { about, roadmap, projects, certifications } from "../../data/content.js";
+import { owner, communities } from "../../data/site.js";
 import IdentityFigure from "./IdentityFigure.jsx";
 import "./sections.css";
 
@@ -151,5 +151,44 @@ export function AboutSection() {
     mo.observe(sec, { attributes: true, attributeFilter: ["class"] });
     return () => { mo.disconnect(); tl?.kill(); root.querySelectorAll(".road__step").forEach((s) => s.classList.remove("is-lit")); };
   }, []);
-  return <div className="about" ref={ref}><AboutText lede />{/* roadmap hidden for now (Amma's request): <Roadmap /> */}<IdentityFigure /></div>;
+  return (
+    <div className="about about--rows" ref={ref}>
+      {/* roadmap hidden for now (Amma's request): <Roadmap /> */}
+      <AboutRow label="info"><AboutText lede /></AboutRow>
+      <AboutRow label="focus"><IdentityFigure /></AboutRow>
+      <AboutRow label="labs">
+        <ul className="arow__list">
+          {projects.map((p) => <li key={p.name}><a href="#projects">{p.name}</a></li>)}
+        </ul>
+      </AboutRow>
+      <AboutRow label="certifications" id="certifications">
+        <ul className="arow__list">
+          {certifications.map((c) => (
+            <li key={c.name}>
+              <span className="arow__item">{c.verify ? <a href={c.verify} target="_blank" rel="noopener noreferrer">{c.name}</a> : c.name}</span>
+              <span className="arow__sub mono">{c.issuer} · {CERT_LABEL[c.status]}</span>
+            </li>
+          ))}
+        </ul>
+      </AboutRow>
+      <AboutRow label="community" id="community">
+        <ul className="arow__list">
+          {communities.map((c) => (
+            <li key={c.name}><a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}{c.short ? ` (${c.short})` : ""}</a></li>
+          ))}
+        </ul>
+      </AboutRow>
+    </div>
+  );
+}
+
+// About is set as rows: a small label on the left, its content on the right, a fine line between
+const CERT_LABEL = { studying: "currently studying", next: "next goal", planned: "planned", earned: "earned" };
+function AboutRow({ label, id, children }) {
+  return (
+    <section className="arow" id={id} aria-label={label}>
+      <h3 className="arow__label mono">{label}</h3>
+      <div className="arow__body">{children}</div>
+    </section>
+  );
 }

@@ -412,3 +412,33 @@
 
 .project__try { padding: 0; border: 0; border-bottom: 1px solid var(--white-faint); background: none; color: var(--white); font: inherit; font-size: 15px; cursor: pointer; }
 .project__try:hover { border-bottom-color: var(--white); }
+
+/* About as rows: a small label on the left, its content on the right, fine lines between */
+.about--rows { display: grid; grid-template-columns: 1fr; gap: 0; }
+.arow { display: grid; grid-template-columns: minmax(96px, 26%) minmax(0, 1fr); column-gap: clamp(16px, 3vw, 40px);
+  padding: clamp(22px, 3.4vh, 36px) 0; border-top: 1px solid var(--line); text-align: left; scroll-margin-top: 110px; }
+.arow:first-child { border-top: 0; padding-top: 0; }
+.arow__label { margin: 0; padding-top: 0.35em; font-size: 11px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
+.arow__body { min-width: 0; }
+.arow__body .about__text { margin: 0; }
+.arow__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.arow__list li { display: grid; gap: 4px; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.3; letter-spacing: -0.02em; color: var(--white); }
+.arow__list a { color: var(--white); text-decoration: none; border-bottom: 1px solid var(--line); }
+.arow__list a:hover, .arow__list a:focus-visible { border-bottom-color: var(--white); }
+.arow__sub { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--white); }
+@media (max-width: 760px) {
+  .arow { grid-template-columns: 88px minmax(0, 1fr); column-gap: 14px; }
+}
+:root:root:root .about.about--rows { grid-template-columns: minmax(0, 1fr); row-gap: 0; column-gap: 0; }
+:root:root:root .about.about--rows::before { display: none; }
+:root:root:root .about--rows .about__text { max-width: 44rem; }
+@media (min-width: 1024px) { :root:root:root .arow { grid-template-columns: 22% minmax(0, 1fr); } }
+/* the identity figure inside the Focus row: selectors left, artwork right, caption beneath */
+@media (min-width: 1024px) {
+  :root:root:root .arow .idf { grid-template-columns: 180px minmax(0, 520px); column-gap: clamp(24px, 3vw, 56px); row-gap: 24px; align-items: end; margin: 0; }
+  :root:root:root .arow .idf__nav { grid-column: 1; grid-row: 1; }
+  :root:root:root .arow .idf__art { grid-column: 2; grid-row: 1; }
+  :root:root:root .arow .idf__cap { grid-column: 2; grid-row: 2; }
+}
+/* links: one fine line under the words only */
+.arow__list li > a { justify-self: start; }

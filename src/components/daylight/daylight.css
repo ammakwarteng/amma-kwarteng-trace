@@ -294,8 +294,7 @@
 @media (min-width: 1024px) {
   :root .about { position: relative; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(24px, 2.4vw, 44px); row-gap: 0;
     align-items: start; padding-top: clamp(28px, 3.4vh, 44px); }
-  :root .about::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line);
-    transform: scaleX(var(--rule, 1)); transform-origin: left center; }
+  :root .about::before { content: none; }   /* no line under ABOUT (Amma): it only served the old side-by-side roadmap */
   :root .about > .about__text { grid-column: 1 / span 7; max-width: 44rem; }
   :root .about > .road { grid-column: 8 / span 5; }
 

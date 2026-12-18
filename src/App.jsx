@@ -12,7 +12,7 @@ import { HOME_V2 } from "./home/flags.js";
 export default function App() {
   return (
     <>
-      <Loader />
+      {!HOME_V2 && <Loader />}
       <a className="skip-link" href="#about">Skip to content</a>
       <main>
         {HOME_V2

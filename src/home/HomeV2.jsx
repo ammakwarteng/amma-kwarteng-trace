@@ -12,22 +12,24 @@ gsap.registerPlugin(ScrollTrigger);
   Homepage experiment (see flags.js), confined to the homepage:
   - TRACE (the real wordmark, outlined A and its marks) starts oversized near the bottom of the
     first screen and glides into the upper left on load, where it stays as the brand.
-  - The hero: "Tracing my path through cybersecurity:" with its four phrases turning over, left
-    aligned and centred top to bottom; each phrase brings its own full-screen background (black,
-    pale pink, blush pink, warm off-white) and the ink follows.
+  - The hero: "Exploring cybersecurity through" stays still while the last word turns over
+    (governance, identity, authentication, authorization); each word swaps the full-screen
+    background and ink between black and white.
   - Menu: a full-screen black overlay, large left-aligned links with thin lines between them,
     LinkedIn and GitHub beneath, opening and closing smoothly.
-  Reduced motion: TRACE sits in the corner, the phrases show as one still sentence.
+  No opening screen on this homepage (App.jsx). Reduced motion: TRACE sits in the corner with
+  its marks on, and the sentence shows its first word without turning over.
 */
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
-const PHRASES = owner.subline.replace(/\.$/, "").split(/, (?:and )?/);   // what I build / what breaks / how I fix it / what I learn along the way
-// black, pale pink, blush pink, warm off-white (subtle, hero only)
+const LEAD = "Exploring cybersecurity through";
+const PHRASES = ["governance.", "identity.", "authentication.", "authorization."];
+// black and white only for now: each word swaps the background and the ink
 const PHASES = [
   { bg: "#0a0a0a", ink: "#ffffff" },
-  { bg: "#F5E5EC", ink: "#0a0a0a" },
-  { bg: "#EBD3DD", ink: "#0a0a0a" },
-  { bg: "#F4F1EC", ink: "#0a0a0a" },
+  { bg: "#ffffff", ink: "#0a0a0a" },
+  { bg: "#0a0a0a", ink: "#ffffff" },
+  { bg: "#ffffff", ink: "#0a0a0a" },
 ];
 const HOLD = 2.8;   // seconds each phrase stays
 
@@ -91,7 +93,7 @@ function Nav({ wordRef }) {
   return (
     <header className={`header nv ${shown ? "is-open" : ""}`}>
       <a ref={wordRef} className="header__brand h2-word" href="#top" aria-label={`TRACE, ${owner.name}, home`}>
-        <LockWord text="trace" at={2} />
+        <LockWord text="trace" at={2} manual />
       </a>
       <button
         ref={toggleRef}
@@ -178,7 +180,8 @@ export default function HomeV2() {
     if (!word || !hero) return;
     const root = document.documentElement;
     const copy = hero.querySelector(".h2__copy");
-    if (matchMedia(REDUCE).matches) return;
+    const lockOn = () => word.querySelector(".lockword")?.classList.add("is-in");
+    if (matchMedia(REDUCE).matches) { lockOn(); return; }
     const fs = parseFloat(getComputedStyle(word).fontSize);
     const gutter = word.getBoundingClientRect().left;
     const big = Math.min((innerWidth - 2 * gutter) / 2.81, innerHeight * 0.5);
@@ -196,12 +199,13 @@ export default function HomeV2() {
     let tl = null;
     const go = () => {
       tl = gsap.timeline({ delay: 0.5 })
-        .to(word, { y: 0, scale: 1, duration: 1.4, ease: "expo.inOut", onUpdate: lines }, 0)
-        .to(copy, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.1);
+        .to(word, { y: 0, scale: 1, duration: 1.6, ease: "expo.inOut", onUpdate: lines }, 0)
+        .add(lockOn, 1.45)
+        .to(copy, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.3);
     };
     if (root.classList.contains("is-loading")) addEventListener("trace:intro-done", go, { once: true });
     else go();
-    return () => { removeEventListener("trace:intro-done", go); tl?.kill(); gsap.set([word, copy], { clearProps: "all" }); word.style.removeProperty("--h2-sw"); };
+    return () => { removeEventListener("trace:intro-done", go); tl?.kill(); lockOn(); gsap.set([word, copy], { clearProps: "all" }); word.style.removeProperty("--h2-sw"); };
   }, []);
 
   return (
@@ -211,12 +215,12 @@ export default function HomeV2() {
         <h1 className="visually-hidden">TRACE, the portfolio of {owner.name}</h1>
         <div className="h2__copy">
           <p className="h2-rot" ref={rotRef}>
-            <span className="h2-rot__lead">{owner.headline}</span>
-            <span className="visually-hidden"> {owner.subline}</span>
+            <span className="h2-rot__lead">{LEAD}</span>
+            <span className="visually-hidden"> {PHRASES.join(" ").replace(/\./g, ",").replace(/,$/, ".")}</span>
             <span className="h2-rot__win" aria-hidden="true">
               {PHRASES.map((p) => <span key={p} className="h2-rot__item">{p}</span>)}
             </span>
-            <span className="h2-rot__all" aria-hidden="true">{owner.subline}</span>
+            <span className="h2-rot__all" aria-hidden="true">{PHRASES[0]}</span>
           </p>
         </div>
       </section>

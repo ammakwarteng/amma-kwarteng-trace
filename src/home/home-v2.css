@@ -12,7 +12,7 @@
   background: var(--h2-bg); color: var(--h2-ink);
   transition: --h2-bg 0.9s cubic-bezier(0.65, 0, 0.35, 1), --h2-ink 0.9s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.h2__copy { max-width: 15ch; font-size: clamp(44px, 6.4vw, 116px); }
+.h2__copy { max-width: 18ch; font-size: clamp(44px, 6.4vw, 116px); }
 .h2-rot { margin: 0; font-size: inherit; font-weight: 400; line-height: 1.04; letter-spacing: -0.045em; }
 .h2-rot__lead { display: block; }
 /* the phrases share one spot; the window is as tall as the longest, so nothing below moves */
@@ -62,7 +62,7 @@
 /* ---- phones ---- */
 @media (max-width: 760px) {
   .h2 { padding-top: calc(110px + env(safe-area-inset-top, 0px)); padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
-  .h2__copy { font-size: clamp(38px, 11.4vw, 60px); }
+  .h2__copy { font-size: clamp(36px, 10.4vw, 60px); }
   .h2-word { font-size: 36px; }
 }
 
@@ -71,6 +71,5 @@
   .h2 { transition: none; }
   .h2-rot__win { display: none; }
   .h2-rot__all { display: block; }
-  .h2__copy { max-width: 22ch; }
   .nv-menu__line { transition: none; }
 }

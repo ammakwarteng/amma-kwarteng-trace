@@ -21,6 +21,6 @@ startSmoothScroll();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    {REDESIGN_NOTICE && path !== "/owner" ? <Soon /> : path === "/" ? <App /> : <Suspense fallback={null}><RoadmapApp path={path} /></Suspense>}
+    {REDESIGN_NOTICE && !/^\/owner\/?$/.test(path) ? <Soon /> : path === "/" ? <App /> : <Suspense fallback={null}><RoadmapApp path={path} /></Suspense>}
   </StrictMode>
 );

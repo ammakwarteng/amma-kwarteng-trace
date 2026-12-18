@@ -148,8 +148,8 @@ export default function HomeV2() {
     const next = () => {
       const k = (i + 1) % items.length;
       turning = gsap.timeline({ onComplete: () => { turning = null; timer = gsap.delayedCall(HOLD, next); } })
-        .to(chars[i], { yPercent: -110, duration: 0.7, ease: "power3.in", stagger: 0.022 }, 0)
-        .fromTo(chars[k], { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "power3.out", stagger: 0.026 }, 0.42);
+        .to(chars[i], { yPercent: -110, duration: 0.42, ease: "power3.in", stagger: 0.012 }, 0)
+        .fromTo(chars[k], { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: "power3.out", stagger: 0.014 }, 0.22);
       i = k;
     };
     const start = () => { if (!timer && !turning) timer = gsap.delayedCall(HOLD, next); };

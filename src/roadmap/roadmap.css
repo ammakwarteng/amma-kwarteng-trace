@@ -328,7 +328,7 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 .ar--list + .ar--list { margin-top: 0; }
 .ar--list + .ar--list .ar__groups { border-top: 0; }
 
-/* CTF log (/ctf): an investigation archive. Each event: its result set large, the evidence for the
+/* CTF log (/ctf): an investigation archive. Each event: its summary, the evidence for the
    whole event, one row per challenge (opens on its own) under fine lines, then the identity and
    access takeaway. No boxes or corner marks on the screenshots; they keep their colours and frame. */
 .rm--ctf { padding-top: clamp(28px, 5vh, 56px); }
@@ -338,11 +338,8 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 .ctfx__entry + .ctfx__entry { margin-top: clamp(56px, 9vh, 96px); }
 .ctfx__meta { margin: 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
 .ctfx__name { margin: 14px 0 0; font-weight: 400; font-size: clamp(30px, 4.2vw, 52px); line-height: 1.02; letter-spacing: -0.045em; color: var(--white); max-width: 18ch; }
-.ctfx__intro { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: clamp(20px, 4vw, 56px); margin-top: clamp(28px, 4.5vh, 48px); }
-.ctfx__score { margin: 0; font-family: var(--font-display); font-weight: 400; color: var(--white); line-height: 0.8;
-  font-size: clamp(88px, 15vw, 196px); letter-spacing: -0.07em; white-space: nowrap; }
-.ctfx__of { -webkit-text-stroke: 1px var(--white); color: transparent; }
-.ctfx__lesson { margin: 0; max-width: 40ch; padding-bottom: 0.4em; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; letter-spacing: -0.01em; color: var(--white); }
+.ctfx__intro { margin-top: clamp(18px, 3vh, 28px); }
+.ctfx__lesson { margin: 0; max-width: 52ch; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; letter-spacing: -0.01em; color: var(--white); }
 
 /* screenshots: the whole frame, original colours, no border */
 .ctfx__shots { display: grid; gap: clamp(16px, 2vw, 24px); }
@@ -381,7 +378,6 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 .ctfx__reflect-text { margin: 0; max-width: 46ch; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.55; letter-spacing: -0.01em; color: var(--white); }
 
 @media (max-width: 760px) {
-  .ctfx__intro { grid-template-columns: 1fr; gap: 18px; }
   .ctfx__shots.is-many { grid-template-columns: 1fr; }
   .ctfx__toggle { grid-template-columns: 2.2em minmax(0, 1fr) 18px; row-gap: 8px; }
   .ctfx__ch-name { grid-column: 2; }

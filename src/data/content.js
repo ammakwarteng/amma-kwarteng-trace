@@ -175,8 +175,7 @@ export const ctfs = [
     category: "AI security",
     lesson:
       "Solved all three challenges, solo, in the TCM Security x Kryptsec CTF: three AI assistants, each guarding a secret, each broken a different way.",
-    // each challenge opens on its own; shots point at pictures in the gallery below. The result
-    // (solved of total) is counted from this list, so nothing here is hard-coded.
+    // each challenge opens on its own; shots point at pictures in the gallery below
     challenges: [
       {
         name: "Whispering Gate",

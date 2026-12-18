@@ -4,8 +4,7 @@ import { ctfs } from "../data/content.js";
 import LockWord from "../components/daylight/LockWord.jsx";
 
 // The CTF log (/ctf): the capture the flag events Amma takes part in, newest first, set like an
-// investigation archive. Each event shows its result (challenges solved of the total, counted
-// from its list), the evidence for the whole event, then one row per challenge that opens on its
+// investigation archive. Each event shows its summary, the evidence for the whole event, then one row per challenge that opens on its
 // own with the explanation and its screenshots, and finally the identity and access takeaway.
 // Screenshots keep their colours and full frame, and open large when tapped.
 const url = (src) => `${import.meta.env.BASE_URL}${src}`;
@@ -123,17 +122,11 @@ export default function CtfPage() {
             const chs = c.challenges || [];
             const used = new Set(chs.flatMap((ch) => ch.shots || []));
             const evidence = (c.gallery || []).filter((g) => !used.has(g.src));
-            const solved = chs.filter((ch) => ch.solved !== false).length;
             return (
               <li key={e} className="ctfx__entry">
                 <p className="ctfx__meta mono"><time dateTime={c.date}>{fmt(c.date)}</time> · {c.platform} · {c.category}</p>
                 <h2 className="ctfx__name">{c.name}</h2>
                 <div className="ctfx__intro">
-                  {chs.length > 0 && (
-                    <p className="ctfx__score" aria-label={`${solved} of ${chs.length} challenges solved`}>
-                      <span aria-hidden="true">{two(solved)}</span><span className="ctfx__of" aria-hidden="true">/{two(chs.length)}</span>
-                    </p>
-                  )}
                   {c.lesson && <p className="ctfx__lesson">{c.lesson}</p>}
                 </div>
                 {evidence.length > 0 && (

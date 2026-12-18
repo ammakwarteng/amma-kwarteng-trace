@@ -113,7 +113,11 @@ export default function start(canvas, host) {
   let st = null, visible = false, last = 0;
   if (!still) {
     gsap.registerPlugin(ScrollTrigger);
-    st = gsap.to(state, { p: 1, ease: "none", scrollTrigger: { trigger: host, start: "clamp(top 85%)", end: "center 45%", scrub: 0.8 } });
+    // builds as it comes up the screen, holds, then breaks back into cubes as it leaves
+    st = gsap.timeline({ scrollTrigger: { trigger: host, start: "clamp(top 85%)", end: "bottom top", scrub: 0.8 } })
+      .to(state, { p: 1, ease: "none", duration: 1 })
+      .to(state, { p: 1, duration: 0.5 })
+      .to(state, { p: 0, ease: "none", duration: 0.9 });
   }
   const loop = (time) => {
     if (!visible) return;

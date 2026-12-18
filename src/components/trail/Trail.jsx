@@ -1,5 +1,5 @@
 import { leaveTrace } from "../../trace.js";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import LockWord from "../daylight/LockWord.jsx";
@@ -14,7 +14,7 @@ import "./Trail.css";
 
 // The trace line (Amma's choice) replaces the travelling crosshair; set to false to bring the
 // travelling crosshair back exactly as it was.
-const LINE = true;
+const LINE = false;
 // One scrolling story (Amma's redesign): every section is open and its heading is a title, not a
 // button. Set to false to go back to headings that open and close.
 const STORY = true;
@@ -54,6 +54,15 @@ export default function Trail({ sections, start = 1 }) {
     };
   }, [sections]);
 
+  // The story: titles and the breaks between sections build from cubes as you scroll
+  // (Cubes.js, loaded only when needed). Reduced motion: the titles are simply there.
+  useEffect(() => {
+    if (!STORY || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let stop = null, cancelled = false;
+    import("../story/Cubes.js").then(({ default: start }) => { if (!cancelled) stop = start(wrapRef.current); });
+    return () => { cancelled = true; stop?.(); };
+  }, [sections.length]);
+
   // The project numbers drift a little against the scroll.
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -89,7 +98,7 @@ export default function Trail({ sections, start = 1 }) {
     const words = [...wrap.querySelectorAll(".trail__title .lockword")];
     const mm = gsap.matchMedia();
     mm.add({ move: "(prefers-reduced-motion: no-preference)", still: "(prefers-reduced-motion: reduce)" }, ({ conditions: c }) => {
-      if (c.still) { words.forEach((w) => w.classList.add("is-in")); return; }
+      if (c.still || STORY) { words.forEach((w) => w.classList.add("is-in")); return; }
       wrap.classList.add("has-mark");
       const box = mark.firstElementChild;
       const probe = document.createElement("div");
@@ -405,8 +414,9 @@ export default function Trail({ sections, start = 1 }) {
         const isOpen = open.has(s.id);
         const panelId = `${s.id}-panel`;
         return (
+          <Fragment key={s.id}>
+          {STORY && i > 0 && <div className="trail__cubes" aria-hidden="true" />}
           <section
-            key={s.id}
             id={s.id}
             className={`trail__sec ${(i + start - 1) % 2 ? "" : "is-flip"} ${isOpen ? "is-open" : ""}`}
             aria-labelledby={`${s.id}-title`}
@@ -437,6 +447,7 @@ export default function Trail({ sections, start = 1 }) {
               </div>
             </div>
           </section>
+          </Fragment>
         );
       })}
     </div>

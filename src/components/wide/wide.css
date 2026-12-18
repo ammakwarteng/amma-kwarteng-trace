@@ -135,6 +135,7 @@
   .is-on .wwork__name { transform: none; }
   .wwork__all { padding-top: 0; }
   .wtitle { font-size: 15vw; }
+  .wsec--projects { padding-left: var(--pad-l); padding-right: var(--pad-r); }
 }
 
 .foot__links { margin: 0; }

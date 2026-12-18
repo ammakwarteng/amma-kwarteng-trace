@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import LockWord from "../components/daylight/LockWord.jsx";
 
 // One lab on its own page (/projects/<slug>): the summary, every screenshot at full size with its
 // caption, then what was done and why it matters. The portfolio shows only a short card for each.
@@ -12,7 +11,6 @@ export default function ProjectPage({ p }) {
   const dialogRef = useRef(null);
   const mainRef = useRef(null);
   const list = p.gallery || [];
-  const longest = Math.max(...p.name.split(/\s+/).map((w) => w.length), 8);
 
   useEffect(() => { document.title = `${p.name} · Amma Kwarteng`; }, [p.name]);
 
@@ -56,7 +54,7 @@ export default function ProjectPage({ p }) {
     <main className="rm rm--lab" id="main" ref={mainRef}>
       <header className="rm-head lab__intro">
         <p className="rm-kicker mono">{p.type} · {p.status} · {p.year}</p>
-        <h1 className="rm-title" style={{ "--long": longest }}><LockWord text={p.name} /></h1>
+        <h1 className="lab__title">{p.name}</h1>
         <p className="rm-goal">{p.summary}</p>
         <ul className="lab__tags" aria-label="Skills used">
           {p.tags.map((t) => <li key={t} className="mono">{t}</li>)}

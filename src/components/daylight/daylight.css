@@ -459,3 +459,6 @@
 
 /* the light behind TRACE is off (Amma's call); plain black hero */
 :root:root .dhero__atmos { display: none; }
+
+/* the small labels above section titles ("the profile", "the work" …) are off (Amma's request) */
+:root:root:root .trail__hop { display: none; }

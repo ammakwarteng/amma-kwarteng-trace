@@ -429,3 +429,5 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 .lab__shot { break-inside: avoid; margin-bottom: clamp(28px, 4vw, 44px); }
 .lab__shot:first-child { column-span: all; }
 @media (max-width: 760px) { .lab__shots { columns: 1; } }
+/* the lab's name: a plain heading in the page, no big crosshair title */
+.lab__title { margin: 0; font-weight: 400; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.05; letter-spacing: -0.045em; color: var(--white); max-width: 22ch; }

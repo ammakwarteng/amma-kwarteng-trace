@@ -9,6 +9,8 @@ import "./styles/magazine.css";
 import "./styles/daylight-theme.css";
 import "lenis/dist/lenis.css";
 import { startSmoothScroll } from "./smooth.js";
+import Soon from "./soon/Soon.jsx";
+import { REDESIGN_NOTICE } from "./home/flags.js";
 
 // The portfolio lives at "/". Every other address (the career roadmap pages under /roadmap/,
 // the owner's sign-in at /owner, and unknown links) loads the roadmap app, only when needed.
@@ -19,6 +21,6 @@ startSmoothScroll();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    {path === "/" ? <App /> : <Suspense fallback={null}><RoadmapApp path={path} /></Suspense>}
+    {REDESIGN_NOTICE && path !== "/owner" ? <Soon /> : path === "/" ? <App /> : <Suspense fallback={null}><RoadmapApp path={path} /></Suspense>}
   </StrictMode>
 );

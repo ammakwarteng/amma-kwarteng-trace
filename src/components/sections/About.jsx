@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { about, roadmap, projects } from "../../data/content.js";
+import { about, roadmap } from "../../data/content.js";
 import { owner } from "../../data/site.js";
 import IdentityFigure from "./IdentityFigure.jsx";
 import "./sections.css";
@@ -151,26 +151,5 @@ export function AboutSection() {
     mo.observe(sec, { attributes: true, attributeFilter: ["class"] });
     return () => { mo.disconnect(); tl?.kill(); root.querySelectorAll(".road__step").forEach((s) => s.classList.remove("is-lit")); };
   }, []);
-  return (
-    <div className="about about--rows" ref={ref}>
-      {/* roadmap hidden for now (Amma's request): <Roadmap /> */}
-      <AboutRow label="info"><AboutText lede /></AboutRow>
-      <AboutRow label="focus"><IdentityFigure /></AboutRow>
-      <AboutRow label="labs">
-        <ul className="arow__list">
-          {projects.map((p) => <li key={p.name}><a href="#projects">{p.name}</a></li>)}
-        </ul>
-      </AboutRow>
-    </div>
-  );
-}
-
-// About is set as rows: a small label on the left, its content on the right, a fine line between
-function AboutRow({ label, children }) {
-  return (
-    <section className="arow" aria-label={label}>
-      <h3 className="arow__label mono">{label}</h3>
-      <div className="arow__body">{children}</div>
-    </section>
-  );
+  return <div className="about" ref={ref}><AboutText lede />{/* roadmap hidden for now (Amma's request): <Roadmap /> */}<IdentityFigure /></div>;
 }

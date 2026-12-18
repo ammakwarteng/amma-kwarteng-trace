@@ -106,7 +106,7 @@
 :root .site-footer__top { margin-bottom: 18px; padding: 4px 0; color: var(--white); text-decoration: none; border-bottom: 1px solid var(--white-faint); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
 :root .site-footer__top:hover, :root .site-footer__top:focus-visible { border-bottom-color: var(--white); }
 /* reading text and tags in full white across Projects, Skills and Community */
-:root .project__summary, :root .project__tags li, :root .community__about { color: var(--white); }
+:root .project__summary, :root .project__tags li, :root .skills__items li, :root .community__about { color: var(--white); }
 
 /* roadmap: certifications are filled white tags, so they stand out from the topics */
 :root .road .road__items li.is-cert { background: var(--white); color: var(--black); border-color: var(--white); }
@@ -145,7 +145,7 @@
    4 everything in the mono (typewriter) face, i.e. labels, tags, buttons, hints, statuses,
    captions, notes and the footer: UPPERCASE. */
 :root .project__name { text-transform: none; }
-:root :is(.mono, .road__items li, .project__tags li, .email__copy, .resume__btn, .ract, .rm-btn, .ms__seg button,
+:root :is(.mono, .road__items li, .skills__items li, .project__tags li, .email__copy, .resume__btn, .ract, .rm-btn, .ms__seg button,
   .rm-progress__count, .rm-empty, .ms__facts dd, .site-footer, .site-footer *, .intro__line, .intro__skip,
   .marquee__hint, .project__next, .project__more, .project__gallery-hint) { text-transform: uppercase; }
 
@@ -208,7 +208,7 @@
 /* One size for every card title and one for every card description (roadmap steps, projects,
    skill groups, communities), so the sections read as one system. Project titles stay larger. */
 :root { --card-title: clamp(22px, 1.8vw, 26px); --card-text: clamp(16px, 1.2vw, 17px); }
-:root :is(.road__phase, .community__name) { font-size: var(--card-title); }
+:root :is(.road__phase, .skills__name, .community__name) { font-size: var(--card-title); }
 :root :is(.road__goal, .project__summary, .community__about) { font-size: var(--card-text); line-height: 1.5; }
 
 /* a step already done (IT Support, where Amma started): a filled white marker, no green */

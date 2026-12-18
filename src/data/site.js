@@ -63,9 +63,10 @@ export const navItems = [
   { id: "about", label: "About", kicker: "the profile", ready: true },
   { id: "portfolio", label: "Portfolio", kicker: "the portfolio", ready: false },
   { id: "projects", label: "Projects", kicker: "the work", ready: true },
-  { id: "certifications", label: "Certifications", kicker: "the credentials", ready: false },
-  { id: "community", label: "Community", kicker: "the network", ready: false },
+  { id: "skills", label: "Skills", kicker: "the craft", ready: true },
+  { id: "certifications", label: "Certifications", kicker: "the credentials", ready: true },
+  { id: "community", label: "Community", kicker: "the network", ready: true },
   { id: "volunteer", label: "Volunteer", kicker: "giving back", ready: false },
-  { id: "resume", label: "Resume", kicker: "the record", ready: false },
+  { id: "resume", label: "Resume", kicker: "the record", ready: true },
   { id: "contact", label: "Contact", kicker: "get in touch", ready: true },
 ].filter((item) => item.ready);

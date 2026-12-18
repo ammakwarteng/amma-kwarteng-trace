@@ -6,19 +6,21 @@ import Trail from "./components/trail/Trail.jsx";
 import EmailLink from "./components/EmailLink.jsx";
 import Certifications from "./components/sections/Certifications.jsx";
 import Resume from "./components/sections/Resume.jsx";
+import Projects from "./components/sections/Projects.jsx";
+import Skills from "./components/sections/Skills.jsx";
 import Community from "./components/sections/Community.jsx";
 import Volunteer from "./components/sections/Volunteer.jsx";
 import { navItems, links } from "./data/site.js";
-import { Statement } from "./components/story/Story.jsx";
-import Narrative from "./components/narrative/Narrative.jsx";
+import { Statement, Note, WorkGrid } from "./components/story/Story.jsx";
 
 // Each section that is ready (see navItems in site.js). About is part of the hero stage
 // (Hero.jsx), so the numbered sections below it start at 02.
 // big sentences, the work grid and a handwritten note, set between sections (drafts for Amma to pick)
 const AFTER = {
   about: <Statement>I like knowing who has access to what, and why.</Statement>,
+  projects: <><Statement>I break my own labs so I learn how to fix them.</Statement><WorkGrid /></>,
 };
-const NOTE = {};
+const NOTE = { certifications: <Note className="story__note--certs">still learning</Note> };
 
 const sections = navItems.map((item) => ({
   ...item,
@@ -27,6 +29,10 @@ const sections = navItems.map((item) => ({
   body:
     item.id === "about" ? (
       <AboutSection />
+    ) : item.id === "projects" ? (
+      <Projects />
+    ) : item.id === "skills" ? (
+      <Skills />
     ) : item.id === "certifications" ? (
       <Certifications />
     ) : item.id === "community" ? (
@@ -59,9 +65,7 @@ export default function App() {
           <Header />
           <HeroDaylight />
         </div>
-        {/* the opening and intro, then the story (Narrative.jsx, which opens the projects), then the resume and contact (Projects itself lives at /projects) */}
-        <Narrative />
-        <Trail sections={sections.filter((s) => s.id !== "about" && s.id !== "projects")} start={3} />
+        <Trail sections={sections} />
       </main>
       <footer className="site-footer mono">
         <span>© {new Date().getFullYear()} Amma Kwarteng</span>

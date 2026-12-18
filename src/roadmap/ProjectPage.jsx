@@ -88,7 +88,7 @@ export default function ProjectPage({ p }) {
         </section>
       )}
 
-      <a className="lab__back mono" href="/projects">← all projects</a>
+      <a className="lab__back mono" href="/#projects">← all projects</a>
 
       <dialog
         ref={dialogRef}

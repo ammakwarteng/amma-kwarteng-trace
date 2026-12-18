@@ -135,13 +135,5 @@
 .dhero, .dhero * { cursor: default; }
 .dhero a, .dhero button, .dhero a *, .dhero button * { cursor: pointer; }
 
-/* the trace that travels across the letters (HeroDaylight.jsx) */
-.dhero__word { position: relative; }
-.dscan { position: absolute; left: 0; top: 0; pointer-events: none; }
-.dscan i { position: absolute; width: 0.12em; height: 0.12em; border: 0 solid var(--white); }
-.dscan i:nth-child(1) { left: 0; top: 0; border-left-width: max(1px, 0.012em); border-top-width: max(1px, 0.012em); }
-.dscan i:nth-child(2) { right: 0; top: 0; border-right-width: max(1px, 0.012em); border-top-width: max(1px, 0.012em); }
-.dscan i:nth-child(3) { left: 0; bottom: 0; border-left-width: max(1px, 0.012em); border-bottom-width: max(1px, 0.012em); }
-.dscan i:nth-child(4) { right: 0; bottom: 0; border-right-width: max(1px, 0.012em); border-bottom-width: max(1px, 0.012em); }
 /* TRACE fills the first screen on laptops; About starts when you scroll */
 @media (min-width: 1024px) { :root:root:root .dhero { min-height: 100svh; } }

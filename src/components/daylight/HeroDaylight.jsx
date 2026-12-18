@@ -170,48 +170,6 @@ export default function HeroDaylight() {
     return () => mm.revert();
   }, []);
 
-  // The trace: every so often a crosshair frame travels across T, R, A, C, E and comes to rest on
-  // the A. The letters themselves never change (Amma's choice) (laptops and phones; not with
-  // reduced motion). It only runs while TRACE is on screen.
-  useEffect(() => {
-    const hero = heroRef.current;
-    const h1 = hero?.querySelector(".dhero__word");
-    if (!h1 || !kinetic) return;
-    let tl = null, timer = 0, visible = true, started = false, frame = null;
-    const run = () => {
-      const lw = h1.querySelector(".lockword > span");
-      const letters = lw ? [...lw.children] : [];
-      if (letters.length !== 5 || !visible) { timer = setTimeout(run, 4000); return; }
-      frame?.remove();
-      frame = document.createElement("span");
-      frame.className = "dscan"; frame.setAttribute("aria-hidden", "true");
-      frame.innerHTML = "<i></i><i></i><i></i><i></i>";
-      h1.appendChild(frame);
-      const base = h1.getBoundingClientRect();
-      const box = (el) => { const r = el.getBoundingClientRect(), p = r.height * 0.06;
-        return { x: r.left - base.left - p, y: r.top - base.top + r.height * 0.1, width: r.width + 2 * p, height: r.height * 0.86 }; };
-      const order = [0, 1, 3, 4, 2];
-      const a = box(letters[2]);
-      gsap.set(frame, { ...a, opacity: 0 });
-      tl = gsap.timeline({ onComplete: () => { frame?.remove(); frame = null; timer = setTimeout(run, 7000); } });
-      tl.to(frame, { opacity: 1, duration: 0.3 });
-      order.forEach((k, j) => {
-        const b = box(letters[k]);
-        tl.to(frame, { x: b.x, y: b.y, width: b.width, height: b.height, duration: 0.55, ease: "power3.inOut" })
-          .to({}, { duration: j === order.length - 1 ? 0.2 : 0.5 });
-      });
-      tl.to(frame, { opacity: 0, duration: 0.4 });
-    };
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
-    io.observe(h1);
-    const begin = () => { if (started) return; started = true; timer = setTimeout(run, 1600); };
-    if (document.documentElement.classList.contains("hero-entering") || document.documentElement.classList.contains("is-loading"))
-      addEventListener("trace:hero-done", begin, { once: true });
-    else begin();
-    return () => { removeEventListener("trace:hero-done", begin); clearTimeout(timer); tl?.kill(); io.disconnect();
-      frame?.remove(); };
-  }, [kinetic]);
-
   // Leave your trace: a visitor's pinned doodle floats on the page and is remembered on their device.
   const [pinned, setPinned] = useState(null);
   // The pad stays folded into a small button; "closing" plays the slide back up before the sheet unmounts.

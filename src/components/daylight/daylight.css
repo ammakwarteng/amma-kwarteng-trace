@@ -456,3 +456,6 @@
 /* the heading's brackets lock on the moment the line arrives */
 .trail.has-line .trail__title .lock > i { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease; }
 .trail.has-line .trail__title .lock::before, .trail.has-line .trail__title .lock::after { transition: opacity 0.2s ease; }
+
+/* the light behind TRACE is off (Amma's call); plain black hero */
+:root:root .dhero__atmos { display: none; }

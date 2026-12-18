@@ -6,42 +6,37 @@ import "./narrative.css";
 gsap.registerPlugin(ScrollTrigger);
 
 /*
-  The homepage story, told in two of Amma's own sentences while a small set of cubes acts it out.
-  The cubes are identities and the things they can reach; the crosshair is the one asking.
+  The homepage story. Amma's two sentences, set in staggered lines, and a small set of cubes that
+  live in the empty space beside the words and act them out as each word is read.
 
     "I like knowing who has access to what, and why."
-        loose cubes gather into pairs around the crosshair, and fine lines draw from it to each
-        pair: who has access to what.
+        who         the crosshair appears, tied by a fine line to the word: an identity
+        has access  lines reach out from it
+        to what,    the cubes settle at the ends of the lines: the resources
+        and why.    corner marks close around the whole group: governance
     "I break my own labs so I learn how to fix them."
-        the lines cut, the pairs tumble apart, then every cube settles into one block.
+        the group travels down with the reader; on "break" the lines cut and the cubes tumble apart
     Projects
-        the crosshair locks onto the block; the block is the way into the projects.
+        they assemble into one block; the crosshair locks onto it, and the block opens the projects.
 
-  The cubes stay on a stage that holds still while the words scroll past, so the text is never
-  pinned. One scrubbed timeline drives the cubes, so scrolling up plays the story backward.
-  Reduced motion: the block, the crosshair and the words are shown as they end.
+  The art lives in the page itself (not a fixed layer), placed from where the words actually are,
+  so it is part of the same composition on every screen size. Each moment is one scrubbed GSAP
+  timeline that also reveals the words, so text and art move together and play back when
+  scrolling up. Reduced motion: the block, the crosshair and all the words are shown still.
 */
 
 const N = 12;
-// a fixed shuffle, so the scatter looks loose but is the same on every visit
-const rnd = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; })();
-const SCATTER = Array.from({ length: N }, (_, i) => {
-  const a = (i / N) * Math.PI * 2 + rnd() * 0.9, r = 3.2 + rnd() * 4.2;
-  return { x: Math.cos(a) * r, y: (rnd() - 0.5) * 5, z: Math.sin(a) * r, rx: rnd() * 180, ry: rnd() * 180, rz: rnd() * 90, s: 0.55 + rnd() * 0.5 };
-});
-// six pairs set around the crosshair, on the ground plane: the things someone can reach
-const PAIRS = Array.from({ length: N }, (_, i) => {
-  const g = Math.floor(i / 2), a = (g / 6) * Math.PI * 2 + 0.35, r = 5.2;
-  const side = i % 2 ? 1 : 0;   // the second cube of a pair sits beside the first
-  const tx = -Math.sin(a), tz = Math.cos(a);
-  return { x: Math.cos(a) * r + tx * side * 1.02, y: g % 2 ? -0.5 : 0, z: Math.sin(a) * r + tz * side * 1.02, rx: 0, ry: 0, rz: 0, s: 1 };
-});
-// broken apart: pushed out and tumbling
-const BROKEN = PAIRS.map((p, i) => ({ x: p.x * 1.45, y: p.y + (i % 3 - 1) * 2.4, z: p.z * 1.45, rx: 70 + i * 23, ry: 40 + i * 31, rz: i * 17, s: 0.85 }));
-// fixed: one block, 3 wide, 2 high, 2 deep
-const BLOCK = Array.from({ length: N }, (_, i) => ({
-  x: (i % 3) - 1, y: 0.5 - Math.floor(i / 6), z: (Math.floor(i / 3) % 2) - 0.5, rx: 0, ry: 0, rz: 0, s: 1,
-}));
+const RX = -26, RY = -38;   // the view every cube is seen from when at rest
+const rad = (d) => (d * Math.PI) / 180;
+// where a point of a resting block lands on screen (the same rotation the cubes use)
+function iso(x, y, z) {
+  const b = rad(RY), a = rad(RX);
+  const x1 = x * Math.cos(b) + z * Math.sin(b), z1 = -x * Math.sin(b) + z * Math.cos(b);
+  return { x: x1, y: y * Math.cos(a) - z1 * Math.sin(a), d: y * Math.sin(a) + z1 * Math.cos(a) };
+}
+// a fixed shuffle, so the loose moments look loose but are the same on every visit
+const seq = (() => { let s = 11; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; })();
+const JIT = Array.from({ length: N }, () => ({ a: seq(), b: seq(), c: seq(), d: seq() }));
 
 export default function Narrative() {
   const rootRef = useRef(null);
@@ -49,84 +44,180 @@ export default function Narrative() {
   useEffect(() => {
     const root = rootRef.current;
     const q = gsap.utils.selector(root);
-    const cubes = q(".nv__cube");
-    const lines = q(".nv__line");
-    const svg = root.querySelector(".nv__lines");
-    const stage = root.querySelector(".nv__stage");
-    const hub = root.querySelector(".nv__hub");
+    const cubes = q(".nv__cube"), boxes = q(".nv__box"), spins = q(".nv__spin");
+    const lines = q(".nv__line"), tie = root.querySelector(".nv__tie"), frame = root.querySelector(".nv__frame");
+    const hub = root.querySelector(".nv__hub"), enter = root.querySelector(".nv__enter");
+    const [sayA, sayB] = q(".nv__say");
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const phone = () => matchMedia("(max-width: 760px)").matches;
+    const L = {};   // layout, measured from the words
 
-    const unit = () => parseFloat(getComputedStyle(stage).getPropertyValue("--u")) || 36;
-    const place = (state, i) => {
-      const u = unit(), p = state[i];
-      return { x: p.x * u, y: p.y * u, z: p.z * u, rotationX: p.rx, rotationY: p.ry, rotationZ: p.rz, scale: p.s };
-    };
-    // the access lines run from the crosshair to the first cube of each pair
-    const draw = () => {
-      const o = svg.getBoundingClientRect(), h = hub.getBoundingClientRect();
-      const hx = h.left + h.width / 2 - o.left, hy = h.top + h.height / 2 - o.top;
-      lines.forEach((l, g) => {
-        const c = cubes[g * 2].getBoundingClientRect();
-        l.setAttribute("x1", hx); l.setAttribute("y1", hy);
-        l.setAttribute("x2", c.left + c.width / 2 - o.left); l.setAttribute("y2", c.top + c.height / 2 - o.top);
-      });
-    };
-
-    const ctx = gsap.context(() => {
-      if (still) {
-        cubes.forEach((c, i) => gsap.set(c, place(BLOCK, i)));
-        gsap.set(hub, { "--lock": 1 });
-        gsap.set(lines, { opacity: 0 });
-        gsap.set(q(".nv__w"), { opacity: 1 });
-        gsap.set(q(".nv__enter"), { autoAlpha: 1 });
-        return;
+    // the free space that belongs to a sentence: beside its short lines, or below it on phones
+    function region(say) {
+      const o = root.getBoundingClientRect(), r = say.getBoundingClientRect();
+      const lns = [...say.querySelectorAll(".nv__ln")].map((l) => l.getBoundingClientRect());
+      const right = innerWidth - (parseFloat(getComputedStyle(say.parentElement).paddingRight) || 24);
+      if (phone()) {
+        const top = r.bottom - o.top + 18;
+        return { x0: r.left - o.left, x1: right - o.left, y0: top, y1: top + innerHeight * 0.3 };
       }
-      cubes.forEach((c, i) => gsap.set(c, { ...place(SCATTER, i), opacity: 0.9 }));
-      gsap.set(lines, { opacity: 0, strokeDashoffset: 1 });
-      gsap.set(q(".nv__enter"), { autoAlpha: 0 });
+      const from = Math.max(...lns.slice(1).map((l) => l.right)) - o.left + 48;
+      return { x0: from, x1: right - o.left, y0: lns[0].top - o.top, y1: r.bottom - o.top };
+    }
+    function measure() {
+      const o = root.getBoundingClientRect();
+      L.u = phone() ? 20 : Math.max(24, Math.min(40, innerWidth * 0.024));
+      L.A = region(sayA); L.B = region(sayB);
+      const who = sayA.querySelector('[data-w="who"]').getBoundingClientRect();
+      L.who = { x: who.right - o.left + 6, y: who.top - o.top + who.height * 0.62 };
+      const e = enter.getBoundingClientRect();
+      L.E = { x: e.left - o.left + e.width / 2, y: e.top - o.top + e.height / 2 };
+    }
+    const mid = (R) => ({ x: (R.x0 + R.x1) / 2, y: (R.y0 + R.y1) / 2, w: R.x1 - R.x0, h: R.y1 - R.y0 });
+    // the hub of a group: left of centre beside the words, centred below them on phones
+    const hubAt = (R) => { const m = mid(R); return { x: phone() ? m.x : R.x0 + m.w * 0.3, y: m.y }; };
 
-      const to = (state, extra = {}) => (i) => ({ ...place(state, i), ...extra });
-      const tl = gsap.timeline({
-        defaults: { ease: "power2.inOut" },
-        onUpdate: draw,
-        scrollTrigger: { trigger: root, start: "top 70%", end: "bottom bottom", scrub: 0.8, invalidateOnRefresh: true },
-      });
-      const each = (state, dur, at, ease) => cubes.forEach((c, i) => tl.to(c, { ...to(state)(i), opacity: 1, duration: dur, ease }, `${at}+=${(i * 0.025).toFixed(3)}`));
-      tl.addLabel("gather", 0.2);
-      each(PAIRS, 1, "gather");
-      tl.to(lines, { opacity: 1, strokeDashoffset: 0, duration: 0.6, stagger: 0.08, ease: "power1.out" }, "gather+=0.8")
-        .to(hub, { "--lock": 0.35, duration: 0.6 }, "gather+=0.6")
-        .addLabel("break", "+=0.7")
-        .to(lines, { opacity: 0, duration: 0.25, stagger: 0.03 }, "break");
-      each(BROKEN, 0.7, "break", "power2.out");
-      tl.addLabel("fix", "break+=1.1");
-      each(BLOCK, 1, "fix", "power3.inOut");
-      tl.to(hub, { "--lock": 1, duration: 0.6 }, "fix+=0.9")
-        .to(q(".nv__enter"), { autoAlpha: 1, duration: 0.4 }, "fix+=1.2")
-        .to({}, { duration: 0.6 });
+    // the arrangements, as gsap vars for each cube (outer: place and size; inner: turn)
+    const base = { rotationX: RX, rotationY: RY, rotationZ: 0 };
+    const scatter = (R, i) => {
+      const m = mid(R), j = JIT[i];
+      return { o: { x: m.x + (j.a - 0.5) * m.w * 1.1, y: m.y + (j.b - 0.5) * m.h * 1.3, scale: 0.45 + j.c * 0.45 },
+        i: { rotationX: RX + j.a * 160, rotationY: RY + j.b * 200, rotationZ: j.c * 90 } };
+    };
+    // six pairs on an ellipse round the hub: nearer ones larger, so the group has depth
+    const pairs = (R, i) => {
+      const m = mid(R), h = hubAt(R), g = Math.floor(i / 2), a = (g / 6) * Math.PI * 2 + 0.5;
+      const rx = Math.min(m.w * 0.42, L.u * 6.5), ry = Math.min(m.h * 0.42, L.u * 3.6);
+      const near = (Math.sin(a) + 1) / 2, s = 0.72 + near * 0.42;
+      const off = i % 2 ? iso(1.04, 0, 0) : { x: 0, y: 0 };
+      return { o: { x: h.x + Math.cos(a) * rx + off.x * L.u * s, y: h.y + Math.sin(a) * ry + off.y * L.u * s, scale: s, zIndex: 20 + Math.round(near * 40) },
+        i: { ...base, rotationY: RY + (g % 3 - 1) * 8 } };
+    };
+    const broken = (R, i) => {
+      const p = pairs(R, i).o, h = hubAt(R), j = JIT[i];
+      const x = h.x + (p.x - h.x) * 1.3 + (j.a - 0.5) * L.u * 1.6;
+      return { o: { x: Math.min(R.x1 - L.u, Math.max(R.x0 + L.u, x)), y: h.y + (p.y - h.y) * 1.45 + (j.b - 0.5) * L.u * 2.4, scale: p.scale * 0.9 },
+        i: { rotationX: RX + 90 + j.c * 180, rotationY: RY + 120 + j.d * 160, rotationZ: j.a * 140 } };
+    };
+    const block = (i) => {
+      const s = phone() ? 1.25 : 1.15, p = iso((i % 3) - 1, Math.floor(i / 6) - 0.5, (Math.floor(i / 3) % 2) - 0.5);   // screen y runs down
+      return { o: { x: L.E.x + p.x * L.u * s, y: L.E.y + p.y * L.u * s, scale: s, zIndex: 100 + Math.round(p.d * 40) }, i: base };
+    };
 
-      // the words come forward as they are read
-      q(".nv__say").forEach((say) => {
-        gsap.fromTo(say.querySelectorAll(".nv__w"), { opacity: 0.14 }, {
-          opacity: 1, stagger: 0.12, ease: "none",
-          scrollTrigger: { trigger: say, start: "top 82%", end: "bottom 48%", scrub: 0.6 },
-        });
-        gsap.fromTo(say.querySelectorAll(".nv__ln"), { rotationX: 14, z: -60, transformOrigin: "0% 100%" }, {
-          rotationX: 0, z: 0, stagger: 0.1, ease: "power2.out",
-          scrollTrigger: { trigger: say, start: "top 90%", end: "center 55%", scrub: 0.6 },
-        });
+    // the lines follow the cubes as they move
+    const draw = () => {
+      const hx = gsap.getProperty(hub, "x"), hy = gsap.getProperty(hub, "y");
+      lines.forEach((l, g) => {
+        const c = cubes[g * 2];
+        l.setAttribute("x1", hx); l.setAttribute("y1", hy);
+        l.setAttribute("x2", gsap.getProperty(c, "x")); l.setAttribute("y2", gsap.getProperty(c, "y"));
       });
-      addEventListener("resize", draw);
-    }, root);
-    return () => { removeEventListener("resize", draw); ctx.revert(); };
+      if (L.who) { tie.setAttribute("x1", L.who.x); tie.setAttribute("y1", L.who.y); tie.setAttribute("x2", hx - 10); tie.setAttribute("y2", hy); }
+    };
+    // corner marks round the group: what oversight looks like
+    const frameAt = (R) => {
+      const h = hubAt(R), m = mid(R), w = Math.min(m.w * 0.5, L.u * 8.2), ht = Math.min(m.h * 0.5, L.u * 5), a = L.u * 0.9;
+      const [l, r, t, b] = [h.x - w, h.x + w, h.y - ht, h.y + ht];
+      frame.setAttribute("d", `M${l} ${t + a}V${t}H${l + a}M${r - a} ${t}H${r}V${t + a}M${r} ${b - a}V${b}H${r - a}M${l + a} ${b}H${l}V${b - a}`);
+    };
+
+    // a turn is split over two layers so the cube turns about its own vertical axis first, then
+    // tilts toward the viewer (the order the block placement above assumes)
+    const tilt = (r) => ({ rotationX: r.rotationX, rotationZ: r.rotationZ });
+    const turn = (r) => ({ rotationY: r.rotationY });
+    const setTurn = (i, r) => { gsap.set(boxes[i], tilt(r)); gsap.set(spins[i], turn(r)); };
+
+    let ctx;
+    const build = () => {
+      ctx && ctx.revert();
+      measure();
+      ctx = gsap.context(() => {
+        gsap.set(cubes, { xPercent: -50, yPercent: -50 });
+        gsap.set(hub, { xPercent: -50, yPercent: -50 });
+        if (still) {
+          cubes.forEach((c, i) => { const s = block(i); gsap.set(c, s.o); setTurn(i, s.i); });
+          gsap.set(hub, { ...L.E, "--lock": 1 });
+          gsap.set([lines, tie, frame], { opacity: 0 });
+          return;
+        }
+        const wordsA = sayA.querySelectorAll(".nv__w"), wordsB = sayB.querySelectorAll(".nv__w");
+        gsap.set([wordsA, wordsB], { opacity: 0.12 });
+        cubes.forEach((c, i) => { const s = scatter(L.A, i); gsap.set(c, { ...s.o, opacity: 0 }); setTurn(i, s.i); });
+        const hA = hubAt(L.A);
+        gsap.set(hub, { x: hA.x, y: hA.y, scale: 0, "--lock": 0 });
+        gsap.set(lines, { strokeDashoffset: 1, opacity: 1 });
+        gsap.set(tie, { strokeDashoffset: 1, opacity: 1 });
+        frameAt(L.A); gsap.set(frame, { strokeDashoffset: 1, opacity: 1 });
+        gsap.set(enter.querySelector("span"), { autoAlpha: 0 });
+        draw();
+        // each move states where it starts, so the timelines never pick up stale positions
+        const move = (tl, to, R, at, dur, ease, from) => cubes.forEach((c, i) => {
+          const s = to(R, i), t = at + i * 0.012;
+          if (!from) {
+            tl.to(c, { ...s.o, opacity: 1, duration: dur, ease }, t).to(boxes[i], { ...tilt(s.i), duration: dur, ease }, t).to(spins[i], { ...turn(s.i), duration: dur, ease }, t);
+            return;
+          }
+          const f = from(i), no = { duration: dur, ease, immediateRender: false };
+          tl.fromTo(c, { ...f.o, opacity: 1 }, { ...s.o, opacity: 1, ...no }, t)
+            .fromTo(boxes[i], tilt(f.i), { ...tilt(s.i), ...no }, t).fromTo(spins[i], turn(f.i), { ...turn(s.i), ...no }, t);
+        });
+        const reveal = (tl, words, from, step) => words.forEach((w, k) => tl.to(w, { opacity: 1, duration: 0.18, ease: "none" }, from + k * step));
+
+        // 1. "I like knowing who has access to what, and why."
+        const a = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: draw,
+          scrollTrigger: { trigger: sayA, start: "top 85%", end: "bottom 45%", scrub: 0.7 } });
+        reveal(a, wordsA, 0, 0.1);
+        move(a, scatter, L.A, 0, 0.3, "power1.out");                                   // they drift in
+        a.to(hub, { scale: 1, duration: 0.15, ease: "back.out(2)" }, 0.3)               // who
+          .to(tie, { strokeDashoffset: 0, duration: 0.15 }, 0.32)
+          .to(lines, { strokeDashoffset: 0, duration: 0.28, stagger: 0.03 }, 0.42);    // has access
+        move(a, pairs, L.A, 0.5, 0.35);                                                 // to what,
+        a.to(frame, { strokeDashoffset: 0, duration: 0.22 }, 0.86)                       // and why.
+          .to({}, { duration: 0.1 });
+
+        // 2. the group travels with the reader, then breaks on "break"
+        const hB = hubAt(L.B);
+        const b = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: draw,
+          scrollTrigger: { trigger: sayB, start: "top 72%", end: "bottom 40%", scrub: 0.7 } });
+        const no = { immediateRender: false };
+        b.fromTo(frame, { opacity: 1 }, { opacity: 0, duration: 0.15, ...no }, 0).fromTo(tie, { opacity: 1 }, { opacity: 0, duration: 0.15, ...no }, 0)
+          .fromTo(hub, { x: hA.x, y: hA.y }, { x: hB.x, y: hB.y, duration: 0.35, ...no }, 0);
+        move(b, pairs, L.B, 0, 0.35, undefined, (i) => pairs(L.A, i));
+        reveal(b, wordsB, 0.3, 0.07);
+        b.fromTo(lines, { opacity: 1 }, { opacity: 0, duration: 0.05, stagger: 0.02, ...no }, 0.4);   // break
+        move(b, broken, L.B, 0.4, 0.3, "power2.out", (i) => pairs(L.B, i));
+        b.to({}, { duration: 0.25 });
+
+        // 3. how to fix them: one block, and the way into the projects
+        const c = gsap.timeline({ defaults: { ease: "power3.inOut" },
+          scrollTrigger: { trigger: enter, start: "top 95%", end: "center 55%", scrub: 0.7 } });
+        cubes.forEach((cu, i) => {
+          const s = block(i), f = broken(L.B, i);
+          c.fromTo(cu, f.o, { ...s.o, duration: 0.7, ...no }, i * 0.02)
+            .fromTo(boxes[i], tilt(f.i), { ...tilt(s.i), duration: 0.7, ...no }, i * 0.02)
+            .fromTo(spins[i], turn(f.i), { ...turn(s.i), duration: 0.7, ...no }, i * 0.02);
+        });
+        c.fromTo(hub, { x: hB.x, y: hB.y }, { x: L.E.x, y: L.E.y, duration: 0.6, ...no }, 0.1)
+          .to(hub, { "--lock": 1, duration: 0.3 }, 0.6)
+          .to(enter.querySelector("span"), { autoAlpha: 1, duration: 0.25 }, 0.75);
+      }, root);
+    };
+
+    build();
+    // re-place everything from the words whenever the layout changes
+    let t = 0;
+    const onResize = () => { clearTimeout(t); t = setTimeout(() => { build(); ScrollTrigger.refresh(); }, 150); };
+    addEventListener("resize", onResize);
+    document.fonts?.ready.then(onResize);
+    return () => { clearTimeout(t); removeEventListener("resize", onResize); ctx && ctx.revert(); };
   }, []);
 
-  // each sentence in staggered lines; every word reveals on its own
+  // a sentence in staggered lines; every word reveals on its own
   const say = (lines) => (
     <p className="nv__say">
       {lines.map((ln, i) => (
         <span key={i} className={`nv__ln nv__ln--${i}`}>
-          {ln.split(" ").map((w, j) => <span key={j} className="nv__w">{w} </span>)}
+          {ln.split(" ").map((w, j) => <span key={j} className="nv__w" data-w={w.replace(/[^a-z]/gi, "")}>{w} </span>)}
         </span>
       ))}
     </p>
@@ -134,37 +225,37 @@ export default function Narrative() {
 
   return (
     <div className="nv" ref={rootRef}>
-      <div className="nv__stage">
-        <svg className="nv__lines" aria-hidden="true">
+      <div className="nv__art" aria-hidden="true">
+        <svg className="nv__lines">
+          <line className="nv__tie" pathLength="1" />
           {Array.from({ length: 6 }, (_, g) => <line key={g} className="nv__line" pathLength="1" />)}
+          <path className="nv__frame" pathLength="1" />
         </svg>
-        <div className="nv__view" aria-hidden="true">
-          <div className="nv__scene">
-            {Array.from({ length: N }, (_, i) => (
-              <div key={i} className="nv__cube">
+        {Array.from({ length: N }, (_, i) => (
+          <div key={i} className="nv__cube">
+            <div className="nv__box">
+              <div className="nv__spin">
                 {["front", "back", "right", "left", "top", "bottom"].map((f) => <i key={f} className={`nv__f nv__f--${f}`} />)}
               </div>
-            ))}
+            </div>
           </div>
-        </div>
-        {/* the crosshair: small while it is asking, wide when it locks onto the block */}
-        <svg className="nv__hub" viewBox="-50 -50 100 100" aria-hidden="true">
+        ))}
+        <svg className="nv__hub" viewBox="-50 -50 100 100">
           <circle r="6" className="nv__hub-dot" />
           <circle r="14" className="nv__hub-ring" />
           <path className="nv__hub-ticks" d="M0 -48v14M0 34v14M-48 0h14M34 0h14" />
         </svg>
-        <a className="nv__enter" href="/projects"><span>Projects</span></a>
       </div>
 
-      <div className="nv__flow">
-        <section className="nv__beat" id="about" aria-label="About">
-          {say(["I like knowing", "who has access", "to what,", "and why."])}
-        </section>
-        <section className="nv__beat">
-          {say(["I break my own labs", "so I learn", "how to fix them."])}
-        </section>
-        <section className="nv__beat nv__beat--end" id="projects" aria-label="Projects" />
-      </div>
+      <section className="nv__beat" id="about" aria-label="About">
+        {say(["I like knowing", "who has access", "to what,", "and why."])}
+      </section>
+      <section className="nv__beat">
+        {say(["I break my own labs", "so I learn", "how to fix them."])}
+      </section>
+      <section className="nv__beat nv__beat--end" id="projects" aria-label="Projects">
+        <a className="nv__enter" href="/projects"><span>Projects</span></a>
+      </section>
     </div>
   );
 }

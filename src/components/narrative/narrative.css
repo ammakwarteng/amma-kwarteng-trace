@@ -1,68 +1,49 @@
-/* The homepage story (Narrative.jsx): cubes on a stage that holds still, words scrolling past. */
-.nv { position: relative; --cx: 71%; --cy: 52%; }
-.nv__stage {
-  --u: clamp(26px, 2.5vw, 42px);
-  position: sticky; top: 0; height: 100vh; height: 100svh; pointer-events: none; z-index: 0;
-}
-.nv__flow { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+/* The homepage story (Narrative.jsx): staggered sentences, with the cubes in the space beside them. */
+.nv { position: relative; --edge: max(var(--gutter), env(safe-area-inset-right, 0px)); }
 
-/* the cubes, in one 3D scene seen from above at an angle */
-.nv__view { position: absolute; left: var(--cx); top: var(--cy); width: 0; height: 0; perspective: 1400px; }
-.nv__scene { position: absolute; transform-style: preserve-3d; transform: rotateX(-26deg) rotateY(-38deg); }
+/* the art layer covers the story; everything in it is placed from the words */
+.nv__art { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.nv__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
+.nv__line, .nv__tie, .nv__frame { stroke: var(--white); stroke-width: 1; stroke-dasharray: 1; vector-effect: non-scaling-stroke; }
+.nv__tie { stroke-width: 0.75; }
+
+/* a cube: placed and sized on the outside, turned on the inside */
 .nv__cube {
-  position: absolute; width: var(--u); height: var(--u); margin: calc(var(--u) / -2) 0 0 calc(var(--u) / -2);
-  transform-style: preserve-3d; will-change: transform;
+  --u: clamp(24px, 2.4vw, 40px);
+  position: absolute; left: 0; top: 0; width: var(--u); height: var(--u);
+  perspective: 1800px; will-change: transform;
 }
+.nv__box, .nv__spin { position: absolute; inset: 0; transform-style: preserve-3d; }
+/* soft edges (rounded faces) and light from above left; no outlines */
 .nv__f {
-  position: absolute; inset: 0; backface-visibility: hidden;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+  position: absolute; inset: 0; border-radius: calc(var(--u) * 0.14); backface-visibility: hidden;
 }
-/* fixed light from above and to the left: light top, mid front, dark side */
-.nv__f--front  { transform: translateZ(calc(var(--u) / 2)); background: #cfcfcc; }
-.nv__f--back   { transform: rotateY(180deg) translateZ(calc(var(--u) / 2)); background: #8d8d8a; }
-.nv__f--right  { transform: rotateY(90deg) translateZ(calc(var(--u) / 2)); background: #a4a4a1; }
-.nv__f--left   { transform: rotateY(-90deg) translateZ(calc(var(--u) / 2)); background: #e4e4e1; }
-.nv__f--top    { transform: rotateX(90deg) translateZ(calc(var(--u) / 2)); background: #f6f6f4; }
-.nv__f--bottom { transform: rotateX(-90deg) translateZ(calc(var(--u) / 2)); background: #6f6f6c; }
-
-/* access lines: fine, drawn from the crosshair */
-.nv__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.nv__line { stroke: var(--white); stroke-width: 1; stroke-dasharray: 1; fill: none; }
+.nv__f--top    { transform: rotateX(90deg) translateZ(calc(var(--u) / 2)); background: linear-gradient(140deg, #fbfbf9 0%, #e9e9e6 100%); }
+.nv__f--left   { transform: rotateY(-90deg) translateZ(calc(var(--u) / 2)); background: linear-gradient(180deg, #e3e3e0 0%, #c4c4c1 100%); }
+.nv__f--front  { transform: translateZ(calc(var(--u) / 2)); background: linear-gradient(180deg, #d2d2cf 0%, #a9a9a6 100%); }
+.nv__f--right  { transform: rotateY(90deg) translateZ(calc(var(--u) / 2)); background: linear-gradient(180deg, #a3a3a0 0%, #7c7c79 100%); }
+.nv__f--back   { transform: rotateY(180deg) translateZ(calc(var(--u) / 2)); background: linear-gradient(180deg, #8e8e8b 0%, #6a6a67 100%); }
+.nv__f--bottom { transform: rotateX(-90deg) translateZ(calc(var(--u) / 2)); background: #5e5e5b; }
 
 /* the crosshair: a dot and ring while asking, opening wide to lock onto the block */
 .nv__hub {
   --lock: 0;
-  position: absolute; left: var(--cx); top: var(--cy); width: 120px; height: 120px; margin: -60px 0 0 -60px;
+  position: absolute; left: 0; top: 0; width: 120px; height: 120px; z-index: 200;
   overflow: visible; fill: none; stroke: var(--white); stroke-width: 1px;
-  transform: scale(calc(0.42 + var(--lock) * var(--hub-grow, 2.3)));
 }
 .nv__hub * { vector-effect: non-scaling-stroke; }
-.nv__hub-dot { fill: var(--white); stroke: none; opacity: calc(1 - var(--lock)); }
-.nv__hub-ring { transform: scale(calc(1 + var(--lock) * 1.4)); }
-.nv__hub-ticks { opacity: var(--lock); }
+.nv__hub-dot { fill: var(--white); stroke: none; transform: scale(calc(1 - var(--lock))); }
+.nv__hub-ring { transform: scale(calc(1 + var(--lock) * 4.1)); }
+.nv__hub-ticks { opacity: var(--lock); transform: scale(calc(0.45 + var(--lock) * 1.05)); }
 
-/* the way into the projects: the block itself, named beneath it */
-.nv__enter {
-  position: absolute; left: var(--cx); top: var(--cy);
-  width: calc(var(--u) * 6); height: calc(var(--u) * 6); margin: calc(var(--u) * -3) 0 0 calc(var(--u) * -3);
-  pointer-events: auto; color: var(--white); text-decoration: none; border-radius: 50%;
-}
-.nv__enter span {
-  position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
-  font-family: var(--font-display); font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -0.04em; line-height: 1;
-  white-space: nowrap; padding-bottom: 4px; border-bottom: 1px solid var(--line); transition: border-color 0.3s var(--ease);
-}
-.nv__enter:hover span, .nv__enter:focus-visible span { border-bottom-color: var(--white); }
-.nv__enter:focus-visible { outline: 1px solid var(--white); outline-offset: 6px; }
-
-/* the words: staggered lines, each word revealed as it is read */
+/* the sentences: staggered lines, close enough to read as one story */
 .nv__beat {
-  min-height: 118vh; display: flex; align-items: center;
-  padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px));
+  position: relative; z-index: 1;
+  padding: 14vh max(var(--gutter), env(safe-area-inset-right, 0px)) 14vh max(var(--gutter), env(safe-area-inset-left, 0px));
+  pointer-events: none;
 }
-.nv__beat--end { min-height: 75vh; }
 .nv__say {
-  margin: 0; max-width: 60vw; perspective: 900px;
+  margin: 0; max-width: 62vw;
   font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 5.4vw, 92px);
   line-height: 1.02; letter-spacing: -0.05em; color: var(--white);
 }
@@ -70,22 +51,31 @@
 .nv__ln--1 { margin-left: 1.3em; }
 .nv__ln--2 { margin-left: 0.45em; }
 .nv__ln--3 { margin-left: 2.4em; }
-.nv__w { display: inline; }
 
-/* phones: the cubes keep the top of the screen, the words are read beneath them */
+/* the way into the projects: the block itself, named beneath it */
+.nv__beat--end { display: grid; justify-items: end; padding-top: 4vh; padding-bottom: 18vh; }
+.nv__enter {
+  position: relative; display: block; width: 280px; height: 240px; margin-right: 8vw;
+  pointer-events: auto; color: var(--white); text-decoration: none;
+}
+.nv__enter span {
+  position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%);
+  font-family: var(--font-display); font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -0.04em; line-height: 1;
+  white-space: nowrap; padding-bottom: 4px; border-bottom: 1px solid var(--line); transition: border-color 0.3s var(--ease);
+}
+.nv__enter:hover span, .nv__enter:focus-visible span { border-bottom-color: var(--white); }
+.nv__enter:focus-visible { outline: 1px solid var(--white); outline-offset: 6px; }
+
+/* phones: the cubes gather in the space under each sentence */
 @media (max-width: 760px) {
-  .nv { --cx: 50%; --cy: 25%; }
-  .nv__stage { --u: 24px; z-index: 2; }
-  .nv__hub { --hub-grow: 1.35; }
-  .nv__stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 47%; background: var(--black, #0a0a0a); }
-  .nv__beat { align-items: flex-end; padding-bottom: 14vh; min-height: 105vh; }
-  .nv__beat--end { min-height: 60vh; }
+  .nv__cube { --u: 20px; }
+  .nv__hub { width: 78px; height: 78px; }
+  .nv__beat { padding-top: 10vh; padding-bottom: calc(30vh + 48px); }
   .nv__say { max-width: none; font-size: 10.4vw; }
   .nv__ln--1 { margin-left: 0.8em; }
   .nv__ln--2 { margin-left: 0.25em; }
   .nv__ln--3 { margin-left: 1.5em; }
-  .nv__enter span { font-size: 26px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nv__stage { position: relative; }
+  .nv__beat--end { justify-items: center; padding-top: 0; padding-bottom: 14vh; }
+  .nv__enter { width: 220px; height: 200px; margin-right: 0; }
+  .nv__enter span { font-size: 28px; }
 }

@@ -220,8 +220,14 @@ export default function Trail({ sections, start = 1 }) {
   useEffect(() => {
     if (!LINE) return;
     const wrap = wrapRef.current, svg = lineRef.current;
-    const dot = svg.querySelector("circle");
-    let runs = [];   // the unbroken stretches of the line, each its own path (a dash pattern restarts at every break)
+    const dot = svg.querySelector(".trail__head");
+    let runs = [], marks = [], active = -2;
+    const ring = svg.querySelector(".trail__ring");
+    const placeRing = () => {
+      const p = active === -1 ? heroPt : nodePts[active];
+      if (!p) return;
+      ring.setAttribute("cx", p[0]); ring.setAttribute("cy", p[1]);
+    };   // the unbroken stretches of the line, each its own path (a dash pattern restarts at every break)
     const words = [...wrap.querySelectorAll(".trail__title .lockword")];
     const locks = words.map((w) => w.querySelector(".lock"));
     const heroLock = document.querySelector(".dhero__word .lock");
@@ -231,7 +237,7 @@ export default function Trail({ sections, start = 1 }) {
     probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
     document.body.appendChild(probe);
     let vh = probe.offsetHeight || innerHeight, lastW = innerWidth;
-    let pts = [], cum = [], total = 0, nodes = [], top0 = 0, jumps = new Set(), nodeIdxLast = 0;   // nodes: path length at each heading
+    let pts = [], cum = [], total = 0, nodes = [], top0 = 0, jumps = new Set(), nodeIdxLast = 0, nodePts = [], heroPt = null;   // nodes: path length at each heading
     const st = { len: 0 };
     let ready = still || !document.documentElement.classList.contains("hero-entering");
 
@@ -244,45 +250,30 @@ export default function Trail({ sections, start = 1 }) {
       const csGut = getComputedStyle(sec(locks[0]));
       const gl = parseFloat(csGut.paddingLeft) || 24, gr = parseFloat(csGut.paddingRight) || 24;
       const mL = Math.round(gl * 0.5), mR = Math.round(W - gr * 0.5);
-      const tick = (l) => {   // a letter's crosshair: its centre x, and the outer ends of its vertical ticks
+      const centre = (l) => {   // a marked letter's centre (where its crosshair points)
         const r = l.getBoundingClientRect(), fs = parseFloat(getComputedStyle(l).fontSize);
-        return { x: Math.round(r.left + r.width / 2 - t.left) + 0.5, top: r.top - t.top - 0.06 * fs, bot: r.bottom - t.top + 0.06 * fs, b: r.bottom - t.top + 0.1 * fs };
+        return { x: r.left + r.width / 2 - t.left, y: r.top + r.height * 0.52 - t.top, b: r.bottom - t.top + 0.1 * fs };
       };
       const P = [], jump = new Set(), nodeIdx = [];
-      let prev = heroLock ? tick(heroLock) : null, prevBottom = prev ? prev.b : 0, prevOpen = false;
-      if (prev) P.push([prev.x, prev.bot]);
-      locks.forEach((l, k) => {
-        const n = tick(l), s = sec(l);
-        const hop = s.querySelector(".trail__hop").getBoundingClientRect();
-        const hopTop = hop.top - t.top;
-        if (prev) {
-          const top = n.top - 6;
-          if (prevOpen) {
-            // round the open content: out to the side margin just under the heading, down past
-            // the content, then across above the next heading's label
-            const yA = Math.min(prevBottom + 14, hopTop - 20);
-            const side = prev.x < W / 2 ? mL : mR;
-            const yB = Math.max(yA + 8, hopTop - Math.min(22, (hopTop - yA) / 2));
-            P.push([prev.x, yA], [side, yA], [side, yB], [n.x, yB]);
-          } else {
-            // straight on: down out of the letter, across in the open gap, down into the next letter
-            const free = hopTop - 8 - (prevBottom + 8) >= 0;
-            const yH = free ? Math.round((prevBottom + hopTop) / 2) : Math.round((prevBottom + top) / 2);
-            P.push([prev.x, yH], [n.x, yH]);
-          }
-        } else P.push([n.x, n.top - 40]);
-        // the small label above the heading: the line breaks around it rather than crossing the words
-        if (n.x > hop.left - t.left - 8 && n.x < hop.right - t.left + 8 && hop.bottom - t.top < n.top) {
-          P.push([n.x, hopTop - 7]);
-          P.push([n.x, Math.min(hop.bottom - t.top + 7, n.top)]); jump.add(P.length - 1);
+      let prev = heroLock ? centre(heroLock) : null, prevOpen = false;
+      if (prev) { P.push([prev.x, prev.y]); nodeIdx.push(-1); }
+      locks.forEach((l) => {
+        const n = centre(l), s = sec(l);
+        if (prev && prevOpen) {
+          // past open content: out to the side margin under the heading, straight down the margin,
+          // then one straight line into the next letter
+          const side = prev.x < W / 2 ? mL : mR;
+          const below = s.getBoundingClientRect().top - t.top - 8;
+          P.push([side, prev.b + 16], [side, Math.max(prev.b + 24, below)]);
         }
-        P.push([n.x, n.top]);
+        P.push([n.x, n.y]);   // one straight line from letter to letter
         nodeIdx.push(P.length - 1);
-        P.push([n.x, n.bot]); jump.add(P.length - 1);
         prev = n;
-        prevBottom = n.b;
         prevOpen = s.classList.contains("is-open");
       });
+      nodeIdx.shift();
+      nodePts = nodeIdx.map((i) => P[i]);
+      heroPt = P[0];
       // measure the route; the step from a letter's upper tick to its lower one is a jump (no line is
       // drawn through the letter: the crosshair's own ticks carry it)
       pts = P; jumps = jump;
@@ -301,6 +292,17 @@ export default function Trail({ sections, start = 1 }) {
         cur.to = cum[i];
       });
       runs = runs.filter((r) => r.to - r.from > 0.5);
+      // a dot on each heading's letter (and the A), and one thin ring on the letter the line last reached
+      marks.forEach((m) => m.remove());
+      marks = [heroPt, ...nodePts].filter(Boolean).map(([x, y]) => {
+        const c = document.createElementNS(SVGNS, "circle");
+        c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 3.5);
+        c.setAttribute("class", "trail__node");
+        svg.appendChild(c);
+        return c;
+      });
+      marks[0]?.classList.add("is-on");
+      placeRing();
       runs.forEach((r) => {
         r.el = document.createElementNS(SVGNS, "path");
         r.el.setAttribute("d", r.d);
@@ -334,7 +336,15 @@ export default function Trail({ sections, start = 1 }) {
       const [x, y] = pointAt(L);
       dot.setAttribute("cx", x); dot.setAttribute("cy", y);
       dot.style.opacity = L > 1 && L < total - 1 ? 1 : 0;
-      nodes.forEach((n, k) => { if (L >= n - 0.5) words[k].classList.add("is-in"); });
+      let now = -1;
+      nodes.forEach((n, k) => { if (L >= n - 0.5) { now = k; words[k].classList.add("is-in"); marks[k + 1]?.classList.add("is-on"); } });
+      if (now !== active) {
+        // the ring closes in on the letter the line has just reached
+        active = now; placeRing();
+        gsap.killTweensOf(ring);
+        if (still || active < 0) gsap.set(ring, { opacity: active < 0 ? 0 : 1, attr: { r: 14 } });
+        else gsap.fromTo(ring, { opacity: 0, attr: { r: 32 } }, { opacity: 1, attr: { r: 14 }, duration: 0.45, ease: "power3.out" });
+      }
     };
     const update = (now) => {
       if (!pts.length) return;
@@ -375,7 +385,7 @@ export default function Trail({ sections, start = 1 }) {
   return (
     <div className="trail" ref={wrapRef}>
       {/* the trace line, drawn as you scroll (decorative) */}
-      {LINE && <svg className="trail__line" ref={lineRef} aria-hidden="true"><circle r="2.5" /></svg>}
+      {LINE && <svg className="trail__line" ref={lineRef} aria-hidden="true"><circle className="trail__ring" r="14" /><circle className="trail__head" r="3.5" /></svg>}
       {/* the travelling crosshair: the same brackets and ticks as on each heading's letter */}
       <span className="trail__mark lockword is-in" ref={markRef} aria-hidden="true"><span className="lock"><i /></span></span>
 

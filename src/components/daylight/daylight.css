@@ -442,11 +442,16 @@
 @media (max-width: 760px) { .rdoc { width: 64px; } }
 
 /* ---------- the trace line (Trail.jsx) ----------
-   One fine white line drawn down the page as you scroll; it runs behind the type and breaks
-   around the small label above each heading. */
+   One fine white line drawn down the page as you scroll, straight from letter to letter, behind
+   the type; a dot marks each letter it has reached. */
 .trail__line { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
 .trail__line path { fill: none; stroke: var(--white); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.trail__line circle { fill: var(--white); transition: opacity 0.2s; }
+.trail__line .trail__head { fill: var(--white); transition: opacity 0.2s; }
+/* a dot on each letter the line has reached, and a thin ring on the latest one */
+.trail__line .trail__node { fill: var(--white); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: opacity 0.2s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.trail__line .trail__node.is-on { opacity: 1; transform: none; }
+.trail__line .trail__ring { fill: none; stroke: var(--white); stroke-width: 1; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .trail__line .trail__node { transition: none; } }
 .trail.has-line .trail__sec { position: relative; z-index: 1; }
 /* the heading's brackets lock on the moment the line arrives */
 .trail.has-line .trail__title .lock > i { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease; }

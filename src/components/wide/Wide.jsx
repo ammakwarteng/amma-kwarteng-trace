@@ -11,7 +11,7 @@ const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /*
   The front page below TRACE, everything running the full width of the screen (Amma's choice,
   so no side is ever left empty):
-  Projects opens with a huge title that rises into view (after fine acts); About has none (Amma's choice).
+  No big section titles (Amma's choice); BigTitle() is kept but unused.
   About    the rest of the introduction as one statement; its words rise in as it comes into view.
   (The scrolling line of tools was removed at Amma's request; Tools() is kept but unused.)
   Projects the labs as a list beside one big picture; pointing at a name opens its picture from
@@ -112,7 +112,7 @@ export default function Wide() {
         <Statement />
       </section>
       <section id="projects" className="wsec wsec--projects" aria-labelledby="h-projects">
-        <BigTitle id="h-projects">Projects</BigTitle>
+        <h2 id="h-projects" className="visually-hidden">Projects</h2>
         <Work />
       </section>
     </div>

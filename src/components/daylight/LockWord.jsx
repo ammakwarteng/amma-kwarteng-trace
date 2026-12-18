@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 /*
   The Daylight signature: the trace crosshair locks onto one letter of a word (the first vowel
@@ -8,6 +8,22 @@ import { useEffect, useRef } from "react";
 export default function LockWord({ text, at, className = "", split = false, manual = false }) {
   const ref = useRef(null);
   const i = at ?? Math.max(1, [...text].findIndex((c, k) => k > 0 && /[aeiou]/i.test(c)));
+  // the word's tight letter spacing trims the right side of the marked letter's box, which pulls
+  // the marks off-centre; the letter keeps its full box and the spacing moves to just after it
+  useLayoutEffect(() => {
+    const lock = ref.current?.querySelector(".lock");
+    if (!lock) return;
+    const fix = () => {
+      lock.style.letterSpacing = ""; lock.style.marginRight = "";
+      const cs = getComputedStyle(lock), ls = parseFloat(cs.letterSpacing) || 0, fs = parseFloat(cs.fontSize) || 1;
+      if (!ls) return;
+      lock.style.letterSpacing = "0";
+      lock.style.marginRight = `${ls / fs}em`;
+    };
+    fix();
+    addEventListener("resize", fix);
+    return () => removeEventListener("resize", fix);
+  }, [text, i]);
   useEffect(() => {
     const el = ref.current; if (!el || manual) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) { el.classList.add("is-in"); return; }

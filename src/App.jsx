@@ -3,6 +3,7 @@ import Loader from "./components/loader/Loader.jsx";
 import HeroDaylight from "./components/daylight/HeroDaylight.jsx";
 import { AboutSection } from "./components/sections/About.jsx";
 import Trail from "./components/trail/Trail.jsx";
+import Statement from "./components/story/Statement.jsx";
 import EmailLink from "./components/EmailLink.jsx";
 import Certifications from "./components/sections/Certifications.jsx";
 import Resume from "./components/sections/Resume.jsx";
@@ -50,11 +51,12 @@ export default function App() {
     <>
       <Loader />
       <a className="skip-link" href="#about">Skip to content</a>
-      <main>
+      <main className="has-story">
         <div style={{ position: "relative" }}>
           <Header />
           <HeroDaylight />
         </div>
+        <Statement />
         <Trail sections={sections} />
       </main>
       <footer className="site-footer mono">

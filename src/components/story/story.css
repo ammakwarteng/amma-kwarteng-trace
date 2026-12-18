@@ -1,0 +1,26 @@
+/* The statement under TRACE (Statement.jsx): huge staggered lines, a key of white blocks beside
+   them, the subline under a short rule. Black and white like the rest of TRACE. */
+.story { position: relative; isolation: isolate;
+  padding: clamp(40px, 9vh, 120px) max(var(--gutter), env(safe-area-inset-right, 0px)) clamp(56px, 12vh, 160px) max(var(--gutter), env(safe-area-inset-left, 0px)); }
+.story__key { position: absolute; z-index: 0; pointer-events: none; display: block;
+  right: 0; top: 4%; width: 54%; height: 78%; }
+.story__words { position: relative; z-index: 1; margin: 0; display: grid; justify-items: start;
+  font-family: var(--font-display); font-weight: 400; color: var(--white);
+  font-size: clamp(64px, min(9.2vw, 15svh), 168px); line-height: 0.98; letter-spacing: -0.05em; }
+.story__line { display: block; margin-left: calc(var(--i) * min(6.2vw, 9svh)); white-space: nowrap; }
+.story__c { display: inline-block; will-change: transform; }
+.story__sub { position: relative; z-index: 1; margin: clamp(36px, 6vh, 72px) 0 0 calc(3 * min(6.2vw, 9svh)); max-width: 30ch; }
+.story__rule { display: block; width: 64px; height: 1px; background: var(--white); margin-bottom: 22px; }
+.story__sub p { margin: 0; font-family: var(--font-ui); font-size: clamp(17px, 1.4vw, 21px); line-height: 1.5; letter-spacing: -0.01em; color: var(--white); }
+
+@media (max-width: 760px) {
+  .story { padding-top: 32px; padding-bottom: 72px; }
+  .story__words { font-size: 17.5vw; line-height: 1.02; }
+  .story__line { margin-left: calc(var(--i) * 5.5vw); }
+  .story__key { left: 0; right: 0; top: 18%; width: 100%; height: 46%; }
+  .story__sub { margin-left: calc(2 * 5.5vw); }
+}
+@media (prefers-reduced-motion: reduce) { .story__c { will-change: auto; } }
+
+/* the story replaces About's opening line, so it never repeats */
+:root:root .has-story .about__lede { display: none; }

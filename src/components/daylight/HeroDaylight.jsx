@@ -155,6 +155,62 @@ export default function HeroDaylight() {
     return () => ctx.revert();
   }, []);
 
+  // The hand-over: TRACE has the whole first screen. As you scroll, the word fades and the
+  // crosshair on its A shrinks and travels into the logo at the top left, which is the same mark,
+  // so the hero becomes the logo and the sections below get the full screen.
+  // Reduced motion: no travel; the logo simply stays in its place.
+  useEffect(() => {
+    const hero = heroRef.current;
+    const word = hero?.querySelector(".dhero__word");
+    const logo = document.querySelector(".header__mark");
+    if (!hero || !word || !logo || !KINETIC()) return;
+    const ink = (x) => Math.min(1, Math.max(0, x));
+    const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    // the travelling mark: the logo's own drawing, stretched to sit on the A's marks at the start
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("class", "dhero__handoff");
+    svg.setAttribute("viewBox", "0 0 32 32");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = '<circle cx="16" cy="16" r="9" /><path d="M16 3v7M16 22v7M3 16h7M22 16h7" /><path d="M4 9V4h5M23 4h5v5M28 23v5h-5M9 28H4v-5" />';
+    document.body.appendChild(svg);
+    const ring = svg.querySelector("circle");
+    let ready = !document.documentElement.classList.contains("hero-entering"), raf = 0;
+    const update = () => {
+      raf = 0;
+      const lock = word.querySelector(".lock");
+      if (!ready || !lock) { logo.style.opacity = "0"; return; }
+      const p = ink(scrollY / Math.max(1, hero.offsetHeight * 0.55));
+      const e = ease(p);
+      // where the A's brackets are now, widened to the logo's frame (its brackets run 4 to 28 of 32)
+      const fs = parseFloat(getComputedStyle(lock).fontSize);
+      const r = lock.getBoundingClientRect(), ins = 0.1 * fs;
+      const bw = r.width + 2 * ins, bh = r.height + 2 * ins, padX = bw * 4 / 24, padY = bh * 4 / 24;
+      const a = { x: r.left - ins - padX, y: r.top - ins - padY, w: bw + 2 * padX, h: bh + 2 * padY };
+      const t = logo.getBoundingClientRect();
+      const box = { x: a.x + (t.left - a.x) * e, y: a.y + (t.top - a.y) * e, w: a.w + (t.width - a.w) * e, h: a.h + (t.height - a.h) * e };
+      Object.assign(svg.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
+      // the A's own marks hand over to the travelling one as soon as it moves
+      const moving = p > 0.001 && p < 1;
+      hero.classList.toggle("is-handoff", p > 0.001);
+      svg.style.opacity = moving ? "1" : "0";
+      ring.style.opacity = String(ink((p - 0.25) / 0.5));
+      word.style.opacity = String(1 - ink(p * 1.5));
+      logo.style.opacity = p >= 1 ? "1" : "0";
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    const onDone = () => { ready = true; queue(); };
+    addEventListener("trace:hero-done", onDone);
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    update();
+    return () => {
+      removeEventListener("trace:hero-done", onDone); removeEventListener("scroll", queue); removeEventListener("resize", queue);
+      cancelAnimationFrame(raf); svg.remove();
+      hero.classList.remove("is-handoff"); word.style.opacity = ""; logo.style.opacity = "";
+    };
+  }, []);
+
   // A reticle follows the pointer (mouse, large screens) and locks onto the A when it comes close;
   // scrolling away lifts the intro line off.
   useEffect(() => {

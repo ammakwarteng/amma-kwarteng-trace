@@ -459,3 +459,14 @@
 
 /* the light behind TRACE is off (Amma's call); plain black hero */
 :root:root .dhero__atmos { display: none; }
+
+/* the hero has the whole first screen, TRACE in the middle; scrolling hands its crosshair to the
+   logo (HeroDaylight.jsx) */
+:root:root:root:root .dhero { min-height: 100svh; box-sizing: border-box; align-content: center; padding-top: 0; padding-bottom: 0; }
+.dhero__handoff { position: fixed; left: 0; top: 0; z-index: 25; pointer-events: none; overflow: visible; opacity: 0;
+  fill: none; stroke: var(--white); stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
+.dhero__handoff * { vector-effect: non-scaling-stroke; }
+.dhero.is-handoff .dhero__word .lock > i, .dhero.is-handoff .dhero__word .lock::before, .dhero.is-handoff .dhero__word .lock::after { opacity: 0; transition: none; }
+.header__mark { transition: opacity 0.2s ease; }
+/* the top bar (logo and menu) stays in place while you scroll, so the hero's crosshair has a place to land */
+:root:root .header { position: fixed; padding-bottom: 22px; background: linear-gradient(var(--black) 62%, rgba(10, 10, 10, 0)); }

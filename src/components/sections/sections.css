@@ -442,3 +442,5 @@
 }
 /* links: one fine line under the words only */
 .arow__list li > a { justify-self: start; }
+/* "Tracing my path through cybersecurity…" stays off the page (Amma's request) */
+:root:root:root .about__lede { display: none; }

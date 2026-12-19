@@ -26,10 +26,11 @@
   --chalk-dim: var(--white-dim);
   --paper: #f1eee8;
 
-  --font-display: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-ui: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-ui: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-trace: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;   /* the TRACE wordmark keeps its own lettering */
   --font-hero: "Bodoni Moda Variable", "Bodoni 72", Didot, "Didot LT STD", serif;   /* hero title and magazine headings */
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;   /* Space Grotesk's monospaced sibling, for labels */
 
   --gutter: clamp(16px, 7.5vw, 148px);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);

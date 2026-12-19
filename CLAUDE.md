@@ -35,8 +35,9 @@ Amma's standing preferences. Follow them for every change, including new pages a
   Access Requests and Approvals, Active Directory Home Lab).
 - Sentences: Sentence case.
 - Everything in the label style (`.mono` / `--font-mono`: labels, tags, buttons, hints, statuses, captions,
-  notes, footer, intro storyline): UPPERCASE. Fonts: the original design's fonts, restored with the
-  original design (December 2026). The Moniqa/Geist type change is saved at commit `ff03b2a`.
+  notes, footer, intro storyline): UPPERCASE. Fonts (December 2026, Amma's choice): Space Grotesk for headings, Build. Break. Learn.
+  and text; Space Mono for labels; the TRACE wordmark keeps Inter Tight (`--font-trace`). The Moniqa/Geist
+  type change is saved at commit `ff03b2a`.
 - Your name is written "Amma Kwarteng" everywhere it appears (footer). The top of each page shows only
   the crosshair mark, no name (Amma's choice). Only email addresses stay lowercase.
 

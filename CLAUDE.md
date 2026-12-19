@@ -22,6 +22,9 @@ Amma's standing preferences. Follow them for every change, including new pages a
 - Don't mark a certification as earned unless she confirms she passed it.
 - Never commit the resume PDF or its access code. The email stays obfuscated.
 
+- Coming soon page: `REDESIGN_NOTICE` in `src/flags.js` (true = every page shows the notice; /owner still
+  opens). Set it to false to bring the portfolio back.
+
 ## Career roadmap
 - Pages: `/roadmap/<stage>` and the owner sign-in at `/owner` (`src/roadmap/`).
 - Data lives in Supabase (`supabase/schema.sql`): public read; owner-only, MFA-required writes,

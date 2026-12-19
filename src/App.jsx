@@ -11,14 +11,13 @@ import Skills from "./components/sections/Skills.jsx";
 import Community from "./components/sections/Community.jsx";
 import Volunteer from "./components/sections/Volunteer.jsx";
 import { navItems, links } from "./data/site.js";
-import { Statement, Note, WorkGrid } from "./components/story/Story.jsx";
+import { Statement, Note } from "./components/story/Story.jsx";
 
 // Each section that is ready (see navItems in site.js). About is part of the hero stage
 // (Hero.jsx), so the numbered sections below it start at 02.
 // big sentences, the work grid and a handwritten note, set between sections (drafts for Amma to pick)
 const AFTER = {
   about: <Statement>I like knowing who has access to what, and why.</Statement>,
-  projects: <><Statement>I break my own labs so I learn how to fix them.</Statement><WorkGrid /></>,
 };
 const NOTE = { certifications: <Note className="story__note--certs">still learning</Note> };
 

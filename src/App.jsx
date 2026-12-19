@@ -59,7 +59,7 @@ export default function App() {
   return (
     <>
       <Loader />
-      <a className="skip-link" href="#about">Skip to content</a>
+      <a className="skip-link" href="#projects">Skip to content</a>
       <main>
         <div style={{ position: "relative" }}>
           <Header />

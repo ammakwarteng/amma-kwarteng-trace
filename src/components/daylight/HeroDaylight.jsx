@@ -279,7 +279,7 @@ export default function HeroDaylight() {
               {ledePhrases.map((ph, j) => <span key={j} className="dhero__phrase">{ph}</span>).flatMap((el, j) => (j ? [" ", el] : [el]))}
             </>}
       </p>
-      <a className="hero__scroll" href="#about" aria-label="Scroll to the portfolio"><span aria-hidden="true" /></a>
+      <a className="hero__scroll" href="#projects" aria-label="Scroll to the portfolio"><span aria-hidden="true" /></a>
     </section>
   );
 }

@@ -44,7 +44,7 @@ export default function Projects() {
   // the tallest one in the row, so the parts below start at the same height in every card
   useEffect(() => {
     const row = rowRef.current;
-    const parts = [".project__name"];
+    const parts = [".project__lead figcaption", ".project__name", ".project__summary", ".project__tags"];
     let q = 0;
     const even = () => {
       const cards = [...row.querySelectorAll(".project")];
@@ -147,18 +147,34 @@ export default function Projects() {
             <span>{p.year}</span>
           </p>
           <h3 className="project__name">{p.name}</h3>
-          {/* the lead picture; the whole card opens the project's page (no description on the card) */}
+          {/* the lead picture, set like a magazine figure with its caption */}
           {p.gallery?.length > 0 && (
             <figure className="project__lead">
-              <img src={url(p.gallery[0].src)} alt="" width="1120" height="630" loading="lazy" />
+              <a href={`/projects/${p.slug}`} aria-label={`Open the ${p.name} page`}>
+                <img src={url(p.gallery[0].src)} alt="" width="1120" height="630" loading="lazy" />
+              </a>
+              <figcaption>{p.gallery[0].caption}</figcaption>
             </figure>
           )}
-          <a className="project__more project__open mono" href={`/projects/${p.slug}`} aria-label={`Open project: ${p.name}`}>open project →</a>
+          <p className="project__summary">{p.summary}</p>
+          <a className="project__more project__open mono" href={`/projects/${p.slug}`}>view lab →</a>
+          <ul className="project__tags" aria-label="Skills used">
+            {p.tags.map((t) => <li key={t} className="mono">{t}</li>)}
+          </ul>
+          {p.links?.length > 0 && (
+            <p className="project__links">
+              {p.links.map((l) => (
+                <a key={l.url} href={l.url} {...(/^https?:/.test(l.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l.label}</a>
+              ))}
+            </p>
+          )}
         </article>
         );
       })}
     </div>
 
+      {/* a quiet way to the coursework page: findable, not shouted */}
+      <a className="road__more mono projects-school" href="/school">coursework</a>
 
       <dialog
         ref={dialogRef}

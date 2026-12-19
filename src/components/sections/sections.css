@@ -415,11 +415,3 @@
 
 /* "Tracing my path through cybersecurity…" stays off the page (Amma's request) */
 :root:root:root .about__lede { display: none; }
-
-/* lab cards: title, picture and "open project"; the whole card is the link (Amma, December 2026) */
-.projects > .project { position: relative; }
-.projects > .project .project__open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.projects > .project .project__lead img { transition: opacity 0.3s; }
-.projects > .project:hover .project__open { border-color: var(--white); }
-.projects > .project:hover .project__lead img { opacity: 0.85; }
-@media (prefers-reduced-motion: reduce) { .projects > .project .project__lead img { transition: none; } }

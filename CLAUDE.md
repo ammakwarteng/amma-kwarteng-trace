@@ -35,16 +35,16 @@ Amma's standing preferences. Follow them for every change, including new pages a
   Access Requests and Approvals, Active Directory Home Lab).
 - Sentences: Sentence case.
 - Everything in the label style (`.mono` / `--font-mono`: labels, tags, buttons, hints, statuses, captions,
-  notes, footer, intro storyline): UPPERCASE. Fonts (December 2026): Moniqa for the big text
-  (TRACE, section titles, project names; file used unmodified, free licence) and Geist for everything
-  else. Amma doesn't want the typewriter font (JetBrains Mono) anywhere on the site.
+  notes, footer, intro storyline): UPPERCASE. Fonts: the original design's fonts, restored with the
+  original design (December 2026). The Moniqa/Geist type change is saved at commit `ff03b2a`.
 - Your name is written "Amma Kwarteng" everywhere it appears (footer). The top of each page shows only
   the crosshair mark, no name (Amma's choice). Only email addresses stay lowercase.
 
 ## Original design (saved)
 - Amma's original full design is commit `944749c` (live until December 2026): About with the identity
   drawing and intro, Projects, Skills, Certifications, Community, Resume and Contact, in the original fonts.
-- To look at it: `git checkout 944749c`. To bring it back, ask; it can be restored onto the working branch.
+- Restored onto the working branch in December 2026 (Amma's choice); the redesigns after it stay in
+  the git history (last one: `ff03b2a`).
 - Checkpoint before the narrative redesign (December 2026): commit `ab26f86` (hero, typographic
   PROJECTS/RESUME scroll, /projects page).
 - The narrative/cubes homepage experiments are saved at commit `334c66b` (not in use).

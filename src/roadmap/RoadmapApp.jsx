@@ -8,6 +8,8 @@ import { projects } from "../data/content.js";
 import "./roadmap.css";
 
 // The career roadmap pages: /roadmap/<stage> for everyone, /owner for the owner's sign-in.
+import Skills from "../components/sections/Skills.jsx";
+
 export default function RoadmapApp({ path }) {
   const m = path.match(/^\/roadmap\/([a-z0-9-]+)\/?$/);
   // old links to the earlier first stages (help desk, cybersecurity auditor) open the first roadmap page
@@ -15,7 +17,7 @@ export default function RoadmapApp({ path }) {
   const slug = asked && stageBySlug(asked) ? asked : null;
   const page = path.replace(/\/$/, "");
   const lab = projects.find((p) => p.slug && page === `/projects/${p.slug}`);
-  const toPortfolio = page === "/school" || page === "/ctf" || !!lab;
+  const toPortfolio = page === "/skills" || page === "/school" || page === "/ctf" || !!lab;
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -26,7 +28,12 @@ export default function RoadmapApp({ path }) {
         </a>
         <a className="rm-bar__back mono" href={lab ? "/#projects" : toPortfolio ? "/" : "/#about"}>{toPortfolio ? "← portfolio" : "← about · roadmap"}</a>
       </header>
-      {page === "/owner" ? <OwnerPage /> : page === "/school" ? <SchoolPage /> : page === "/ctf" ? <CtfPage /> : lab ? <ProjectPage p={lab} /> : slug ? <StagePage slug={slug} /> : (
+      {page === "/owner" ? <OwnerPage /> : page === "/skills" ? (
+        <main className="rm" id="main">
+          <header className="rm-head"><h1 className="rm-title">Skills</h1></header>
+          <Skills />
+        </main>
+      ) : page === "/school" ? <SchoolPage /> : page === "/ctf" ? <CtfPage /> : lab ? <ProjectPage p={lab} /> : slug ? <StagePage slug={slug} /> : (
         <main className="rm" id="main">
           <header className="rm-head">
             <p className="rm-kicker mono">404 · not found</p>

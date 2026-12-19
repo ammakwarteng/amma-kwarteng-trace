@@ -11,18 +11,17 @@ import Skills from "./components/sections/Skills.jsx";
 import Community from "./components/sections/Community.jsx";
 import Volunteer from "./components/sections/Volunteer.jsx";
 import { navItems, links } from "./data/site.js";
-import { Statement, Note, WorkGrid } from "./components/story/Story.jsx";
+import { WorkGrid } from "./components/story/Story.jsx";
 
 // Each section that is ready (see navItems in site.js). About is part of the hero stage
 // (Hero.jsx), so the numbered sections below it start at 02.
 // big sentences, the work grid and a handwritten note, set between sections (drafts for Amma to pick)
-const AFTER = {
-  about: <Statement>I like knowing who has access to what, and why.</Statement>,
-  projects: <><Statement>I break my own labs so I learn how to fix them.</Statement><WorkGrid /></>,
-};
-const NOTE = { certifications: <Note className="story__note--certs">still learning</Note> };
+// The homepage is TRACE and the projects only (Amma's choice, December 2026); Skills has its own
+// page (/skills) in the menu. The other sections stay in the code and the git history.
+const AFTER = { projects: <WorkGrid /> };
+const NOTE = {};
 
-const sections = navItems.map((item) => ({
+const sections = navItems.filter((item) => item.id === "projects").map((item) => ({
   ...item,
   after: AFTER[item.id],
   note: NOTE[item.id],
@@ -59,7 +58,7 @@ export default function App() {
   return (
     <>
       <Loader />
-      <a className="skip-link" href="#about">Skip to content</a>
+      <a className="skip-link" href="#projects">Skip to content</a>
       <main>
         <div style={{ position: "relative" }}>
           <Header />

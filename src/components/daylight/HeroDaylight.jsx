@@ -3,7 +3,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createPortal } from "react-dom";
 import { owner } from "../../data/site.js";
-import { about } from "../../data/content.js";
 import DoodlePad from "../doodle/DoodlePad.jsx";
 import { track } from "../../track.js";
 import { leaveTrace } from "../../trace.js";
@@ -73,81 +72,6 @@ function drawMarks(word, lock) {
   return { svg, brackets, ticks, nudge: 0.1 * fs };
 }
 
-
-// TRACE gathered from grain (Amma): the letters are sampled as thousands of fine dots that drift in
-// from a scatter across the hero and settle into the word; then the real letters take over.
-function sampleWord(h1, letters, lock) {
-  const w0 = h1.getBoundingClientRect();
-  const dpr = 1;
-  const cv = document.createElement("canvas");
-  cv.width = Math.ceil(w0.width * dpr); cv.height = Math.ceil(w0.height * dpr);
-  const cx = cv.getContext("2d", { willReadFrequently: true });
-  cx.fillStyle = "#fff"; cx.strokeStyle = "#fff";
-  for (const el of [...letters, lock]) {
-    const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
-    cx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-    cx.textBaseline = "alphabetic";
-    const ch = (el === lock ? el.firstChild.textContent : el.textContent).toUpperCase();
-    const m = cx.measureText(ch);
-    const asc = m.fontBoundingBoxAscent ?? fs * 0.97, desc = m.fontBoundingBoxDescent ?? fs * 0.24;
-    const r = el.getBoundingClientRect();
-    const x = r.left - w0.left + (parseFloat(cs.paddingLeft) || 0);
-    const y = r.top - w0.top + (r.height - (asc + desc)) / 2 + asc;
-    if (el === lock) { cx.lineWidth = Math.max(1.5, 0.012 * fs) * 1.6; cx.strokeText(ch, x, y); }
-    else cx.fillText(ch, x, y);
-  }
-  const data = cx.getImageData(0, 0, cv.width, cv.height).data;
-  const area = w0.width * w0.height;
-  const step = Math.max(2, Math.round(Math.sqrt(area / 16000)));
-  const pts = [];
-  for (let y = 0; y < cv.height; y += step) for (let x = 0; x < cv.width; x += step) {
-    if (data[(y * cv.width + x) * 4 + 3] > 128) pts.push([x + (Math.random() - 0.5) * step, y + (Math.random() - 0.5) * step]);
-  }
-  return { pts, w: w0.width, h: w0.height };
-}
-
-function grainIn(hero, h1, letters, lock, onSettled) {
-  const { pts, w, h } = sampleWord(h1, letters, lock);
-  const hr = hero.getBoundingClientRect(), wr = h1.getBoundingClientRect();
-  const ox = wr.left - hr.left, oy = wr.top - hr.top;
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  const cv = document.createElement("canvas");
-  cv.className = "dhero__grainword"; cv.setAttribute("aria-hidden", "true");
-  cv.width = Math.ceil(hr.width * dpr); cv.height = Math.ceil(hr.height * dpr);
-  Object.assign(cv.style, { position: "absolute", left: "0", top: "0", width: hr.width + "px", height: hr.height + "px", pointerEvents: "none", zIndex: 2 });
-  hero.appendChild(cv);
-  const g = cv.getContext("2d");
-  g.scale(dpr, dpr);
-  const size = Math.max(1, w / 1100);
-  const P = pts.map(([x, y]) => ({
-    tx: ox + x, ty: oy + y,
-    sx: Math.random() * hr.width, sy: Math.random() * hr.height,
-    d: Math.random() * 0.55, a: 0.55 + Math.random() * 0.45, s: size * (0.7 + Math.random() * 0.9),
-  }));
-  const DUR = 1.5, HOLD = 0.25;
-  const ease = (t) => 1 - Math.pow(1 - t, 3);
-  let t0 = null, raf = 0, settled = false;
-  const frame = (now) => {
-    if (t0 === null) t0 = now;
-    const t = (now - t0) / 1000;
-    g.clearRect(0, 0, hr.width, hr.height);
-    g.fillStyle = "#fff";
-    for (const p of P) {
-      const k = ease(Math.min(1, Math.max(0, (t - p.d) / DUR)));
-      // a slight shimmer while the dots are still travelling
-      const j = (1 - k) * 6;
-      const x = p.sx + (p.tx - p.sx) * k + (Math.random() - 0.5) * j;
-      const y = p.sy + (p.ty - p.sy) * k + (Math.random() - 0.5) * j;
-      g.globalAlpha = p.a * Math.min(1, t * 3);
-      g.fillRect(x, y, p.s, p.s);
-    }
-    if (!settled && t > DUR + 0.55 + HOLD) { settled = true; onSettled(); }
-    if (t < DUR + 0.55 + HOLD + 0.9) raf = requestAnimationFrame(frame);
-  };
-  raf = requestAnimationFrame(frame);
-  return { canvas: cv, stop: () => { cancelAnimationFrame(raf); cv.remove(); } };
-}
-
 export default function HeroDaylight() {
   const heroRef = useRef(null);
   const [kinetic] = useState(KINETIC);
@@ -164,38 +88,40 @@ export default function HeroDaylight() {
     const letters = [...hero.querySelectorAll(".dhero__word .lw__c")];
     const lock = hero.querySelector(".dhero__word .lock");
     // masks open toward the A: the outer letters first, the A last
-    gsap.set([...letters, lock], { opacity: 0 });
+    const left = letters.filter((el) => +el.style.getPropertyValue("--i") < 2);
+    const right = letters.filter((el) => +el.style.getPropertyValue("--i") > 2);
+    const OPEN = "inset(-25% -25% -25% -25%)";
+    gsap.set(left, { clipPath: "inset(-25% 100% -25% -25%)", xPercent: -14 });
+    gsap.set(right, { clipPath: "inset(-25% -25% -25% 100%)", xPercent: 14 });
+    gsap.set(lock, { clipPath: "inset(100% -25% -25% -25%)", yPercent: 16, scale: 1.06, opacity: 0 });
     const atmos = hero.querySelector(".dhero__atmos");
     if (atmos) gsap.set(atmos, { opacity: 0 });
     let tl = null, draw = null;
-    let grain = null;
-    const play = async () => {
+    const play = () => {
       if (tl) return;
-      tl = gsap.timeline({ paused: true });
-      try { await document.fonts.ready; } catch { /* fonts unavailable */ }
       h1.style.position = "relative";
-      // the letters wait unseen at rest while the grain gathers into them
-      gsap.set([...letters, lock], { clearProps: "clipPath,transform" });
-      gsap.set([...letters, lock], { opacity: 0 });
+      // measure the marks where the A will rest, not where it starts
+      gsap.set(lock, { yPercent: 0, scale: 1 });
       draw = drawMarks(h1, lock);
+      gsap.set(lock, { yPercent: 16, scale: 1.06 });
       gsap.set(draw.brackets, { x: (i, el) => -el.dataset.sx * draw.nudge * 2.2, y: (i, el) => -el.dataset.sy * draw.nudge * 2.2 });
-      tl = gsap.timeline({ defaults: { ease: "power3.out" }, paused: true, onComplete: done });
-      if (atmos) tl.fromTo(atmos, { opacity: 0 }, { opacity: 1, duration: 1.4, ease: "power1.out" }, 0);
-      // the solid letters come up under the settled grain, the grain fades, then the marks lock on
-      tl.to([...letters, lock], { opacity: 1, duration: 0.6, ease: "power1.inOut" }, 0)
-        .to(draw.ticks, { strokeDashoffset: 0, duration: 0.34, ease: "power2.inOut", stagger: 0.03 }, 0.5)
-        .to(draw.brackets.flatMap((g) => [...g.children]), { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, 0.56)
-        .to(draw.brackets, { x: 0, y: 0, duration: 0.42, ease: "expo.out" }, 0.56);
-      grain = grainIn(hero, h1, letters, lock, () => {
-        gsap.to(grain.canvas, { opacity: 0, duration: 0.7, delay: 0.2, ease: "power1.out" });
-        tl.play();
-      });
+      tl = gsap.timeline({ defaults: { ease: "power3.out" }, onComplete: done });
+      const outer = (el) => [0, 4].includes(+el.style.getPropertyValue("--i"));
+      // the light comes up behind the word as it forms
+      if (atmos) tl.fromTo(atmos, { opacity: 0 }, { opacity: 1, duration: 1.8, ease: "power1.out" }, 0);
+      // T R C E through their masks, then the outlined A settles into its place, then the marks lock on
+      tl.to(letters.filter(outer), { clipPath: OPEN, xPercent: 0, duration: 0.7 }, 0)
+        .to(letters.filter((el) => !outer(el)), { clipPath: OPEN, xPercent: 0, duration: 0.7 }, 0.08)
+        .to(lock, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.38)
+        .to(lock, { clipPath: OPEN, yPercent: 0, scale: 1, duration: 0.8, ease: "expo.out" }, 0.38)
+        .to(draw.ticks, { strokeDashoffset: 0, duration: 0.34, ease: "power2.inOut", stagger: 0.03 }, 0.92)
+        .to(draw.brackets.flatMap((g) => [...g.children]), { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, 0.98)
+        .to(draw.brackets, { x: 0, y: 0, duration: 0.42, ease: "expo.out" }, 0.98);
     };
     function done() {
       // hand over to the real marks in the same frame the drawn ones leave
       word.classList.add("is-in");
       draw?.svg.remove(); draw = null;
-      grain?.stop(); grain = null;
       h1.style.position = "";
       gsap.set([...letters, lock], { clearProps: "clipPath,transform,opacity" });
       if (atmos) gsap.set(atmos, { clearProps: "opacity" });
@@ -229,7 +155,8 @@ export default function HeroDaylight() {
     return () => ctx.revert();
   }, []);
 
-  // Scrolling away lifts the intro line off.
+  // A reticle follows the pointer (mouse, large screens) and locks onto the A when it comes close;
+  // scrolling away lifts the intro line off.
   useEffect(() => {
     const hero = heroRef.current;
     if (!hero) return;
@@ -239,7 +166,27 @@ export default function HeroDaylight() {
       const lede = hero.querySelector(".dhero__lede");
       // scrolling out of the hero: the intro line fades away
       gsap.to(lede, { opacity: 0, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
-      // the circle that followed the mouse over TRACE is off (Amma's choice): a regular mouse pointer
+      if (!c.desk || !c.fine) return;   // the reticle is for a mouse on a large screen
+      const ret = hero.querySelector(".dhero__reticle");
+      const lock = hero.querySelector(".dhero__word .lock");
+      const rx = gsap.quickTo(ret, "x", { duration: 0.45, ease: "power3.out" });
+      const ry = gsap.quickTo(ret, "y", { duration: 0.45, ease: "power3.out" });
+      const move = (e) => {
+        if (document.documentElement.classList.contains("hero-entering")) return;
+        const b = hero.getBoundingClientRect();
+        const px = e.clientX - b.left, py = e.clientY - b.top;
+        const l = lock.getBoundingClientRect();
+        const lx = l.left + l.width / 2 - b.left, ly = l.top + l.height / 2 - b.top;
+        const near = Math.hypot(px - lx, py - ly) < Math.max(l.width, l.height) * 0.75;
+        ret.classList.toggle("is-locked", near);
+        ret.style.setProperty("--s", near ? `${(l.height * 1.08) / 64}` : "1");
+        rx(near ? lx : px); ry(near ? ly : py);
+        ret.classList.add("is-on");
+      };
+      const leave = () => { ret.classList.remove("is-on", "is-locked"); };
+      hero.addEventListener("pointermove", move);
+      hero.addEventListener("pointerleave", leave);
+      return () => { hero.removeEventListener("pointermove", move); hero.removeEventListener("pointerleave", leave); };
     });
     return () => mm.revert();
   }, []);
@@ -288,8 +235,6 @@ export default function HeroDaylight() {
         <LockWord text="trace" at={2} split={kinetic} manual /><span className="visually-hidden">, the portfolio of {owner.name}</span>
       </h1>
       <span className="dhero__reticle" aria-hidden="true" />
-      {/* the opening line of About, set beside the big word (Amma's choice, after the LED site) */}
-      <p className="dhero__side">{about[0]}</p>
       {LEAVE_TRACE && pinned && (
         <figure className="pinned">
           <img src={pinned} alt="Your pinned doodle" />

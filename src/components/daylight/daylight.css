@@ -71,7 +71,7 @@
 @media (max-width: 760px) { .dhero .hero__player { position: static; order: 0; } }
 
 /* ---------- reading text inside the opened sections ----------
-   Same fonts (Inter Tight for reading and, since December 2026, for labels too); only the setting changes:
+   Same fonts (Inter Tight for reading, JetBrains Mono for labels); only the setting changes:
    sentences get a little more air than the giant titles, long text in the right-hand sections
    reads left-aligned, and the contact email sits a step below the section title. */
 /* (":root" keeps these ahead of the section stylesheets, which load after this one) */
@@ -294,7 +294,8 @@
 @media (min-width: 1024px) {
   :root .about { position: relative; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(24px, 2.4vw, 44px); row-gap: 0;
     align-items: start; padding-top: clamp(28px, 3.4vh, 44px); }
-  :root .about::before { content: none; }   /* no line under ABOUT (Amma): it only served the old side-by-side roadmap */
+  :root .about::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line);
+    transform: scaleX(var(--rule, 1)); transform-origin: left center; }
   :root .about > .about__text { grid-column: 1 / span 7; max-width: 44rem; }
   :root .about > .road { grid-column: 8 / span 5; }
 
@@ -461,10 +462,3 @@
 
 /* the small labels above section titles ("the profile", "the work" …) are off (Amma's request) */
 :root:root:root .trail__hop { display: none; }
-
-/* no small line beside the buttons (Amma): UNLOCK RESUME, UNLOCK, REQUEST ACCESS, COPY and the rest */
-:root:root .resume__form > .resume__btn::after, :root:root .email__copy::after, :root:root .project__more::after,
-:root:root .road__more::after, :root:root .site-footer__top::after, :root:root .dhero__replay::after, :root:root .cert__verify::after, :root:root .rx::after { content: none; }
-/* with the line gone, the buttons start right on the left edge */
-:root:root:root .rx, :root:root .project__more, :root:root .road__more, :root:root .cert__verify { margin-left: 0; }
-:root:root .resume__form > .resume__btn { margin-left: 16px; }

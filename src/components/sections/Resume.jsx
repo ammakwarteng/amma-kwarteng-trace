@@ -15,7 +15,7 @@ import "./sections.css";
 const FILE = `${import.meta.env.BASE_URL}resume.enc.json`;
 const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
-export async function unlock(code) {
+async function unlock(code) {
   const res = await fetch(FILE, { cache: "no-store" });
   if (!res.ok) throw new Error("unavailable");
   const box = await res.json();
@@ -35,6 +35,26 @@ export async function unlock(code) {
   }
 }
 
+// the document: a page with a folded corner over a second sheet, and a small padlock on its corner
+function ResumeDoc({ shackle }) {
+  return (
+    <svg className="rdoc" viewBox="0 0 76 92" aria-hidden="true">
+      <path className="rdoc__back" d="M10 8h40l14 14v62H10z" />
+      <path className="rdoc__page" d="M4 2h40l14 14v66H4z" />
+      <path className="rdoc__fold" d="M44 2v14h14z" />
+      <g className="rdoc__lines">
+        <path d="M12 30h26M12 37h34M12 44h30M12 51h34M12 58h20" />
+      </g>
+      <text className="rdoc__tag" x="12" y="73">PDF</text>
+      <g className="rdoc__lock">
+        <path ref={shackle} className="rdoc__shackle" d="M56.5 79V66.5a5.5 5.5 0 0 1 11 0V72" />
+        <rect className="rdoc__body" x="53" y="71" width="18" height="14" rx="1.5" />
+        <path className="rdoc__hole" d="M62 76v4" />
+      </g>
+    </svg>
+  );
+}
+
 export default function Resume() {
   const [code, setCode] = useState("");
   const [state, setState] = useState("locked"); // locked | checking | denied | unavailable | granted
@@ -44,6 +64,7 @@ export default function Resume() {
   const inputRef = useRef(null);
   const accessRef = useRef(null);
   const actionsRef = useRef(null);
+  const shackleRef = useRef(null);
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   useEffect(() => () => url && URL.revokeObjectURL(url), [url]);
@@ -61,13 +82,15 @@ export default function Resume() {
     inputRef.current?.focus({ preventScroll: true });
   }, [open]);
 
-  // granted: the two actions come in
+  // granted: the padlock opens, then the two actions come in
   useLayoutEffect(() => {
-    if (state !== "granted" || reduced()) return;
-    const acts = actionsRef.current?.children;
-    if (!acts) return;
-    const tw = gsap.from(acts, { opacity: 0, y: 6, duration: 0.45, ease: "power2.out", stagger: 0.08, clearProps: "opacity,transform" });
-    return () => tw.kill();
+    if (state !== "granted") return;
+    const sh = shackleRef.current, acts = actionsRef.current?.children;
+    if (reduced()) { gsap.set(sh, { y: -5 }); return; }
+    // the shackle springs up out of the body: the left leg stays in, the right comes free
+    const tl = gsap.timeline().to(sh, { y: -5, duration: 0.45, ease: "back.out(2.2)" }, 0.12);
+    if (acts) tl.from(acts, { opacity: 0, y: 6, duration: 0.45, ease: "power2.out", stagger: 0.08, clearProps: "opacity,transform" }, 0.45);
+    return () => tl.kill();
   }, [state]);
 
   async function submit(e) {
@@ -97,7 +120,14 @@ export default function Resume() {
 
   return (
     <div className={`resume ${granted ? "is-granted" : ""}`}>
-      {/* no document drawing (Amma): just the actions */}
+      {granted ? (
+        <a className="resume__doc" href={url} target="_blank" rel="noopener" aria-label="View resume"><ResumeDoc shackle={shackleRef} /></a>
+      ) : (
+        <button type="button" className="resume__doc" onClick={toggle} aria-expanded={open} aria-controls="resume-access" aria-label="Unlock resume">
+          <ResumeDoc shackle={shackleRef} />
+        </button>
+      )}
+
       {granted ? (
         <div className="resume__actions" ref={actionsRef}>
           <a className="rx mono" href={url} target="_blank" rel="noopener">view resume</a>

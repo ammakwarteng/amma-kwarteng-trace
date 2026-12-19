@@ -129,35 +129,3 @@
 :root:root #projects .project__lead a { display: block; overflow: hidden; }
 :root:root #projects .project__lead a:focus-visible { outline: 1px solid var(--white); outline-offset: 4px; }
 .project__open { text-decoration: none; color: var(--white); }
-
-/* no circle following the mouse over TRACE, and a regular arrow pointer over the hero (Amma's choice) */
-:root:root .dhero__reticle { display: none; }
-.dhero, .dhero * { cursor: default; }
-.dhero a, .dhero button, .dhero a *, .dhero button * { cursor: pointer; }
-
-/* TRACE fills the first screen on laptops; About starts when you scroll */
-@media (min-width: 1024px) { :root:root:root .dhero { min-height: 100svh; } }
-/* the opening line of About, tucked under TRACE on the right (laptops) or beneath it (phones) */
-.dhero__side { margin: clamp(22px, 3.4vh, 36px) 0 0; max-width: 30ch; font-size: clamp(19px, 1.9vw, 32px); line-height: 1.18; letter-spacing: -0.03em; color: var(--white); text-wrap: balance; }
-@media (min-width: 1024px) {
-  :root:root .dhero__side { grid-column: 7 / -1; grid-row: 4; justify-self: start; align-self: start; margin-top: clamp(64px, 10svh, 104px); }   /* clear of the marks under the A */
-}
-
-/* the hero centred (Amma): TRACE and the intro line under it, centred across the page; on
-   laptops the pair also sits in the middle of the first screen */
-:root:root:root:root .dhero__side { grid-column: 1 / -1; justify-self: center; text-align: center; margin-left: auto; margin-right: auto; }
-:root:root:root:root .dhero__word { justify-self: center; }
-@media (min-width: 1024px) {
-  :root:root:root:root .dhero { min-height: 100svh; align-content: center; grid-template-rows: auto auto; row-gap: 0;
-    padding-top: calc(96px + env(safe-area-inset-top, 0px)); padding-bottom: 48px; }
-  :root:root:root:root .dhero__word { grid-row: 1; }
-  :root:root:root:root .dhero__side { grid-row: 2; margin-top: clamp(56px, 8svh, 88px); }
-}
-
-/* TRACE bigger on computers (Amma): it spans the screen nearly edge to edge instead of being held
-   back by the screen's height */
-@media (min-width: 1024px) {
-  :root:root:root:root:root .dhero__word { font-size: min(calc((100vw - 48px) / 2.81), 76svh); }
-  :root:root:root:root:root .dhero { padding-top: calc(88px + env(safe-area-inset-top, 0px)); }
-  :root:root:root:root:root .dhero__side { margin-top: calc(min((100vw - 48px) / 2.81, 76svh) * 0.17); }
-}

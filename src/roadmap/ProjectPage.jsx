@@ -1,10 +1,8 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { projects } from "../data/content.js";
 
-// One lab on its own page (/projects/<slug>), laid out like a case study (after amirmohseni.com,
-// Amma's reference): the name, one sentence, the quick facts, the screenshots, how it was built,
-// what it shows, then the next project.
+// One lab on its own page (/projects/<slug>): the summary, every screenshot at full size with its
+// caption, then what was done and why it matters. The portfolio shows only a short card for each.
 const url = (src) => `${import.meta.env.BASE_URL}${src}`;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -13,11 +11,6 @@ export default function ProjectPage({ p }) {
   const dialogRef = useRef(null);
   const mainRef = useRef(null);
   const list = p.gallery || [];
-  // step by step: each step is one thing done, beside its screenshots (labs that have steps)
-  const steps = p.steps?.map(([pt, shots]) => ({ text: p.points[pt], shots }));
-  const labs = projects.filter((x) => x.slug);
-  const next = labs[(labs.indexOf(p) + 1) % labs.length];
-  const facts = [["type", p.type], ["year", p.year], ["status", p.status], ["tools", p.tags.join(", ")]];
 
   useEffect(() => { document.title = `${p.name} · Amma Kwarteng`; }, [p.name]);
 
@@ -42,11 +35,9 @@ export default function ProjectPage({ p }) {
   useEffect(() => {
     if (still()) return;
     const ctx = gsap.context(() => {
-      // the name rises in word by word from behind its line, like the homepage, then the rest settles
-      gsap.from(".lab__title .lab__w > span", { yPercent: 110, duration: 1.0, ease: "power3.out", stagger: 0.05, delay: 0.15 });
-      gsap.from(".lab__intro > :not(.lab__title)", { opacity: 0, y: 16, duration: 0.8, ease: "power2.out", stagger: 0.07, delay: 0.5 });
+      gsap.from(".lab__intro > *", { opacity: 0, y: 16, duration: 0.8, ease: "power2.out", stagger: 0.07, delay: 0.15 });
     }, mainRef);
-    const figs = [...mainRef.current.querySelectorAll(".lab__shot, .lab__step")];
+    const figs = [...mainRef.current.querySelectorAll(".lab__shot")];
     gsap.set(figs, { opacity: 0, y: 24 });
     const io = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
       if (!isIntersecting) return;
@@ -62,36 +53,15 @@ export default function ProjectPage({ p }) {
   return (
     <main className="rm rm--lab" id="main" ref={mainRef}>
       <header className="rm-head lab__intro">
-        <h1 className="lab__title" aria-label={p.name}>
-          {p.name.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="lab__w" aria-hidden="true"><span>{w}</span></span></Fragment>)}
-        </h1>
-        <p className="lab__lead">{p.summary}</p>
-        <dl className="lab__facts">
-          {facts.map(([k, v]) => <div key={k}><dt className="mono">{k}</dt><dd>{v}</dd></div>)}
-        </dl>
+        <p className="rm-kicker mono">{p.type} · {p.status} · {p.year}</p>
+        <h1 className="lab__title">{p.name}</h1>
+        <p className="rm-goal">{p.summary}</p>
+        <ul className="lab__tags" aria-label="Skills used">
+          {p.tags.map((t) => <li key={t} className="mono">{t}</li>)}
+        </ul>
       </header>
 
-      {steps ? (
-        <ol className="lab__steps" aria-label="What I did, step by step">
-          {steps.map((st, k) => (
-            <li key={k} className={`lab__step ${st.shots.length ? "" : "is-text"}`}>
-              <p className="lab__step-text">{st.text}</p>
-              {st.shots.length > 0 && (
-                <div className={`lab__step-shots ${st.shots.length > 1 ? "is-many" : ""}`}>
-                  {st.shots.map((i) => (
-                    <figure key={i} className="lab__step-shot">
-                      <button type="button" onClick={() => setShot(i)} aria-label={`Open screenshot: ${list[i].caption}`}>
-                        <img src={url(list[i].src)} alt="" loading={k < 2 ? "eager" : "lazy"} />
-                      </button>
-                      <figcaption>{list[i].caption}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
-      ) : list.length > 0 && (
+      {list.length > 0 && (
         <section className="lab__shots" aria-label="Screenshots">
           {list.map((g, i) => (
             <figure key={g.src} className="lab__shot">
@@ -104,29 +74,21 @@ export default function ProjectPage({ p }) {
         </section>
       )}
 
-      {!steps && (
-        <section className="lab__done" aria-label="What I did">
-          <h2 className="lab__label mono">how I built it</h2>
-          <ul className="lab__points">
-            {p.points.map((pt) => <li key={pt}>{pt}</li>)}
-          </ul>
-        </section>
-      )}
+      <section className="lab__done" aria-label="What I did">
+        <h2 className="lab__label mono">what I did</h2>
+        <ul className="lab__points">
+          {p.points.map((pt) => <li key={pt}>{pt}</li>)}
+        </ul>
+      </section>
 
       {p.next && (
         <section className="lab__why" aria-label="Why it matters">
-          <h2 className="lab__label mono">what this shows</h2>
+          <h2 className="lab__label mono">why it matters</h2>
           <p className="lab__statement">{p.next}</p>
         </section>
       )}
 
-      {next && next !== p && (
-        <a className="lab__next" href={`/projects/${next.slug}`}>
-          <span className="lab__label mono">next project</span>
-          <span className="lab__next-name">{next.name} →</span>
-        </a>
-      )}
-      <a className="lab__back mono" href="/projects">← all projects</a>
+      <a className="lab__back mono" href="/#projects">← all projects</a>
 
       <dialog
         ref={dialogRef}

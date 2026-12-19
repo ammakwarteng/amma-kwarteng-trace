@@ -6,8 +6,8 @@ import LockWord from "../daylight/LockWord.jsx";
 import "./Trail.css";
 
 /*
-  The sections below the hero, set on one grid with equal outer margins. Every heading and
-  its content start on the same left edge (Amma's choice: nothing switches sides).
+  The sections below the hero, set on one grid with equal outer margins. Headings alternate sides
+  (About on the right, Projects on the left, and so on); opened content always reads from the left.
   A fine trace line runs from heading to heading as you scroll, locking each heading's crosshair
   as it arrives (LINE below). The earlier travelling crosshair is kept, switched off.
 */
@@ -17,10 +17,10 @@ import "./Trail.css";
 const LINE = false;
 const SVGNS = "http://www.w3.org/2000/svg";
 
-export default function Trail({ sections, start = 1, startOpen = ["about"] }) {
+export default function Trail({ sections, start = 1 }) {
   const wrapRef = useRef(null);
-  // About (and the project pictures) start open; every other section starts closed until the visitor opens it.
-  const [open, setOpen] = useState(() => new Set(startOpen.filter((id) => sections.some((s) => s.id === id))));
+  // Every section starts open, so all the work is in view (Amma's request); a title still closes it.
+  const [open, setOpen] = useState(() => new Set(sections.map((s) => s.id)));
   const toggle = (id) =>
     setOpen((prev) => {
       const next = new Set(prev);
@@ -28,8 +28,8 @@ export default function Trail({ sections, start = 1, startOpen = ["about"] }) {
       return next;
     });
 
-  // Jumping to a section (menu links, scroll arrow) opens it. Loading the page never opens
-  // anything else, even when the address ends in a #section.
+  // Jumping to a section (menu links, scroll arrow, a shared #link) opens it, except About,
+  // which stays closed until its own title is tapped.
   useEffect(() => {
     const autoOpens = (id) => id !== "about" && sections.some((s) => s.id === id);
     const openFromHash = () => {
@@ -42,6 +42,7 @@ export default function Trail({ sections, start = 1, startOpen = ["about"] }) {
       const id = a.getAttribute("href").slice(1);
       if (autoOpens(id)) { leaveTrace("access.read", id, "allow", "section"); setOpen((prev) => new Set(prev).add(id)); }
     };
+    openFromHash();
     window.addEventListener("hashchange", openFromHash);
     document.addEventListener("click", onClick);
     return () => {
@@ -391,15 +392,16 @@ export default function Trail({ sections, start = 1, startOpen = ["about"] }) {
       {sections.map((s, i) => {
         const isOpen = open.has(s.id);
         const panelId = `${s.id}-panel`;
-        return (
+        return [(
           <section
             key={s.id}
             id={s.id}
-            className={`trail__sec ${isOpen ? "is-open" : ""}`}
+            className={`trail__sec ${(i + start - 1) % 2 ? "" : "is-flip"} ${isOpen ? "is-open" : ""}`}
             aria-labelledby={`${s.id}-title`}
           >
             <div className="trail__head-row">
               <span className="trail__hop mono">{s.kicker || s.label}</span>
+              {s.note}
             </div>
             <h2 className="trail__h" id={`${s.id}-title`}>
               <button
@@ -420,7 +422,7 @@ export default function Trail({ sections, start = 1, startOpen = ["about"] }) {
               </div>
             </div>
           </section>
-        );
+        )].concat(s.after ? [<div key={`${s.id}-after`} className="trail__after">{s.after}</div>] : []);
       })}
     </div>
   );

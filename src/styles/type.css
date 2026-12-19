@@ -1,0 +1,24 @@
+/* Type (Amma's choice, December 2026): Moniqa for the big text (TRACE, section titles, project
+   names), Geist for everything else (labels, menu, reading text). Moniqa by Rajesh Rajput, free for
+   personal and commercial use; the font file is used exactly as supplied. Geist is SIL OFL. */
+@font-face { font-family: "Moniqa"; src: url("/fonts/Moniqa-Display.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root:root:root {
+  --font-display: "Moniqa", "Bodoni 72", Didot, serif;
+  --font-ui: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+/* Moniqa is already narrow: no tight tracking on it */
+:root:root:root .dhero__word, :root:root:root .trail__title, :root:root:root .project__name,
+:root:root:root .kw__words, :root:root:root .rm-title, :root:root:root .ar__title, :root:root:root .ctfx__statement {
+  font-family: var(--font-display); font-weight: 400; letter-spacing: 0;
+}
+:root:root:root .project__name { font-size: clamp(40px, 4vw, 56px); line-height: 0.92; }
+:root:root:root #projects .project__name { font-family: var(--font-display); letter-spacing: 0; font-size: clamp(40px, 3.4vw, 56px); line-height: 0.92; }
+
+/* TRACE set plainly in Moniqa, as in the approved preview: solid letters, no marks on the A */
+:root:root:root .dhero__word { font-size: clamp(150px, min(44vw, 52vh), 520px); line-height: 0.8; margin-left: 0; }
+:root:root:root .dhero__word .lock { color: inherit; -webkit-text-stroke: 0; padding: 0; }
+:root:root:root .dhero__word .lock::before, :root:root:root .dhero__word .lock::after,
+:root:root:root .dhero__word .lock > i, :root:root:root .dhero__draw { display: none; }

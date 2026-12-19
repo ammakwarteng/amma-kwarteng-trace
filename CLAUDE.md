@@ -35,8 +35,9 @@ Amma's standing preferences. Follow them for every change, including new pages a
   Access Requests and Approvals, Active Directory Home Lab).
 - Sentences: Sentence case.
 - Everything in the label style (`.mono` / `--font-mono`: labels, tags, buttons, hints, statuses, captions,
-  notes, footer, intro storyline): UPPERCASE. Labels are set in Inter Tight; Amma doesn't want the
-  typewriter font (JetBrains Mono) anywhere on the site.
+  notes, footer, intro storyline): UPPERCASE. Fonts (December 2026): Moniqa for the big text
+  (TRACE, section titles, project names; file used unmodified, free licence) and Geist for everything
+  else. Amma doesn't want the typewriter font (JetBrains Mono) anywhere on the site.
 - Your name is written "Amma Kwarteng" everywhere it appears (footer). The top of each page shows only
   the crosshair mark, no name (Amma's choice). Only email addresses stay lowercase.
 

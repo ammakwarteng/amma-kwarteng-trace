@@ -192,9 +192,6 @@ function Projects() {
 
   return (
     <section className="px-sec px-dark px-work" id="projects">
-      <div className="px-head">
-        <p className="px-label mono">Projects</p>
-      </div>
       <div className="px-rail" ref={railRef} aria-label="Projects">
         {projects.map((p) => (
           <a key={p.slug} className="px-card" href={`/projects/${p.slug}`} onClick={open}>
@@ -233,9 +230,6 @@ function About() {
 
   return (
     <section className="px-sec px-dark px-about" id="about" ref={ref}>
-      <div className="px-head">
-        <p className="px-label mono">About</p>
-      </div>
       <Words as="h2" className="px-statement" text={about[0]} />
       <p className="px-intro px-up">{about[1]}</p>
 

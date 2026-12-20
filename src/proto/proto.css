@@ -25,9 +25,6 @@ html.px-root { scroll-behavior: smooth; }
 .px-sec { position: relative; padding: var(--sy) var(--gx); }
 .px-sec + .px-sec { padding-top: calc(var(--sy) * 0.4); }
 .px-dark { background: var(--k); color: var(--w); --ln: rgba(255, 255, 255, 0.24); }
-.px-label { margin: 0; font-size: var(--t-label); line-height: 1.4; }
-.px-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
-  padding-bottom: 16px; margin-bottom: clamp(36px, 6vh, 64px); border-bottom: 1px solid var(--ln); }
 
 /* the word-by-word rise */
 .px-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
@@ -43,7 +40,6 @@ html.px-root { scroll-behavior: smooth; }
 
 /* ---------- projects: the carousel ---------- */
 .px-work { padding-left: 0; padding-right: 0; overflow: hidden; }
-.px-work .px-head { margin-inline: var(--gx); }
 .px-rail { display: flex; gap: clamp(20px, 3vw, 48px); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
   padding: 0 var(--gx) 8px; scroll-padding-inline: var(--gx); scrollbar-width: none; cursor: grab; overscroll-behavior-x: contain; }
 .px-rail::-webkit-scrollbar { display: none; }

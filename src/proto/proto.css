@@ -86,3 +86,73 @@ html.px-root { scroll-behavior: smooth; }
 }
 .px-kern { margin-left: -0.14em; }
 .px-nowrap { white-space: nowrap; }
+
+/* ---------- the morphing IAM interface: slides up over the hero, then moves through the request ---------- */
+.px-stage { position: relative; }
+.px-stage .px-hero { position: sticky; top: 0; z-index: 0; }
+.px-console { position: relative; z-index: 1; height: 400svh; background: var(--k); color: var(--w); border-top: 1px solid rgba(255, 255, 255, 0.24); }
+.px-console__pin { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; padding: clamp(24px, 6vh, 64px) var(--gx); }
+.px-iam { --ln: rgba(255, 255, 255, 0.24); width: min(100%, 1180px); margin-left: auto; border: 1px solid var(--ln); font-size: var(--t-s); }
+.px-iam .mono { font-size: 11px; }
+.px-iam p, .px-iam dl, .px-iam dd, .px-iam h3 { margin: 0; }
+.px-iam__bar { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--ln); }
+.px-iam__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--ln); }
+.px-iam__steps li + li { border-left: 1px solid var(--ln); }
+.px-iam__steps button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; padding: 14px 20px 12px; color: var(--w);
+  box-shadow: inset 0 -2px 0 transparent; transition: box-shadow 0.5s var(--ease-out); }
+.px-iam__steps button span { margin-right: 8px; }
+.px-iam__steps button.is-on { box-shadow: inset 0 -2px 0 var(--w); }
+.px-iam__steps button:focus-visible { outline: 2px solid var(--w); outline-offset: -4px; }
+
+.px-iam__grid { display: grid; grid-template-columns: 1fr 1.6fr; min-height: clamp(340px, 52svh, 520px); }
+.px-iam__who { display: flex; flex-direction: column; gap: 20px; padding: 28px; border-right: 1px solid var(--ln); }
+.px-iam__avatar { width: 96px; height: 96px; display: grid; place-items: center; border: 1px solid var(--ln); font-size: 28px; font-weight: 500; letter-spacing: 0.02em; }
+.px-iam__name { font-size: var(--t-l); font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+.px-iam__mail { margin-top: 4px !important; }
+.px-iam__facts, .px-iam__rows { display: grid; }
+.px-iam__facts > div, .px-iam__rows > div { display: grid; grid-template-columns: minmax(110px, 0.6fr) 1fr; gap: 16px; padding: 11px 0; border-top: 1px solid var(--ln); align-items: baseline; }
+.px-iam__main { padding: 28px; display: flex; flex-direction: column; gap: 24px; }
+.px-iam__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.px-iam__title { font-size: clamp(28px, 3vw, 48px); font-weight: 400; letter-spacing: -0.015em; line-height: 1.1; }
+.px-iam__status { overflow: hidden; padding: 4px 0; white-space: nowrap; }
+.px-iam__status span { display: inline-block; }
+.px-iam .is-ok { color: var(--secure); }
+.px-iam__detail { display: grid; gap: 20px; }
+.px-iam__table { width: 100%; border-collapse: collapse; }
+.px-iam__table th { text-align: left; font-weight: 500; padding: 0 12px 10px 0; }
+.px-iam__table td { padding: 11px 12px 11px 0; border-top: 1px solid var(--ln); }
+
+/* the layout changes with each step */
+.px-iam.is-approve .px-iam__grid { grid-template-columns: 0.75fr 2fr; }
+.px-iam.is-approve .px-iam__avatar { width: 56px; height: 56px; font-size: 18px; }
+.px-iam.is-provision .px-iam__grid { grid-template-columns: 1fr; }
+.px-iam.is-provision .px-iam__who { flex-direction: row; align-items: center; gap: 28px; border-right: 0; border-bottom: 1px solid var(--ln); padding: 20px 28px; }
+.px-iam.is-provision .px-iam__avatar { width: 56px; height: 56px; font-size: 18px; flex: none; }
+.px-iam.is-provision .px-iam__facts { grid-auto-flow: column; gap: 32px; margin-left: auto; }
+.px-iam.is-provision .px-iam__facts > div { border-top: 0; padding: 0; grid-template-columns: auto auto; }
+.px-iam.is-review .px-iam__grid { grid-template-columns: 1.6fr 1fr; }
+.px-iam.is-review .px-iam__who { order: 2; border-right: 0; border-left: 1px solid var(--ln); }
+.px-iam.is-review .px-iam__avatar { width: 72px; height: 72px; font-size: 22px; }
+
+@media (max-width: 760px) {
+  .px-console__pin { padding: 16px var(--gx); }
+  .px-iam { font-size: 14px; }
+  .px-iam__bar { padding: 12px 14px; }
+  .px-iam__steps button { padding: 12px 10px 10px; }
+  .px-iam__steps button span { display: block; margin: 0 0 2px; }
+  .px-iam__grid, .px-iam.is-approve .px-iam__grid, .px-iam.is-review .px-iam__grid { grid-template-columns: 1fr; min-height: 0; }
+  .px-iam__who, .px-iam.is-review .px-iam__who { order: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px; padding: 16px 14px; border: 0; border-bottom: 1px solid var(--ln); }
+  .px-iam__avatar, .px-iam.is-approve .px-iam__avatar, .px-iam.is-review .px-iam__avatar { width: 48px; height: 48px; font-size: 16px; }
+  .px-iam__facts { flex-basis: 100%; }
+  .px-iam.is-provision .px-iam__facts, .px-iam.is-approve .px-iam__facts { display: none; }
+  .px-iam.is-provision .px-iam__who { padding: 16px 14px; }
+  .px-iam__main { padding: 18px 14px; gap: 16px; }
+  .px-iam__title { font-size: 24px; }
+  .px-iam__facts > div, .px-iam__rows > div { grid-template-columns: 112px 1fr; padding: 9px 0; }
+  .px-iam__table th:nth-child(3), .px-iam__table td:nth-child(3) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .px-stage .px-hero { position: relative; }
+  .px-console { height: auto; }
+  .px-console__pin { position: relative; height: auto; padding-block: var(--sy); }
+}

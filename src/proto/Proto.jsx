@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { about, projects } from "../data/content.js";
+import Console from "./Console.jsx";
 import "./proto.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -248,7 +249,10 @@ export default function Proto() {
     <div className="px">
       <a className="skip-link" href="#projects">Skip to content</a>
       <main>
-        <Hero />
+        <div className="px-stage">
+          <Hero />
+          <Console />
+        </div>
         <Projects />
         <About />
       </main>

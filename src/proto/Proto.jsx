@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { about, projects } from "../data/content.js";
 // loaded separately so Three.js never delays the hero sentence
 const Lanyard = lazy(() => import("./lanyard/Lanyard.jsx"));
+const LiquidDrag = lazy(() => import("./liquid-drag/LiquidDrag.jsx"));
 import "./proto.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -72,8 +73,8 @@ function Hero() {
     <section className="px-sec px-dark px-hero" id="top" ref={ref}>
       {/* experiment: React Bits Lanyard (MIT + Commons Clause), blank white card */}
       <div className="px-lanyard">
-        <Suspense fallback={null}><Lanyard cardColor="#ffffff" orientation="portrait" finish="glossy" cornerRadius={0.3} size={phone ? 0.62 : 0.46}
-          anchor={phone ? "right" : "center"} strapLength={phone ? 0.45 : 0.3} strapColor="#111111" strapWidth={0.65} metal="silver"
+        <Suspense fallback={null}><Lanyard cardColor="#ffffff" orientation="portrait" finish="glossy" cornerRadius={0.3} size={phone ? 0.68 : 0.54}
+          anchor="right" strapLength={phone ? 0.2 : 0.55} strapColor="#111111" strapWidth={0.65} metal="silver"
           gravity={1} damping={0.6} elasticity={0.5} breeze={0.25} interactive intro /></Suspense>
       </div>
       <h1 className="px-hero__title">
@@ -91,138 +92,35 @@ function Hero() {
   );
 }
 
-/* ---------- projects: the carousel ---------- */
+/* ---------- projects: React Bits Liquid Drag (experiment) ---------- */
+// one slide per project: its first screenshot, its name, and a background colour of its own
+const SLIDES = projects.map((p, i) => ({
+  title: p.name,
+  image: url(p.gallery[0].src),
+  background: ["#c9d5e6", "#d8d1e5", "#d3dfd0"][i % 3],
+  color: "#111111",
+  imageScale: [1, 1, 0.78][i % 3], // the Active Directory screenshot is taller, so it is drawn a little smaller
+  alt: p.tags.join(", "),
+}));
+
 function Projects() {
-  const railRef = useRef(null);
-  const barRef = useRef(null);
-  useEffect(() => {
-    const rail = railRef.current;
-    const cards = [...rail.querySelectorAll(".px-card")];
-    let raf = 0, last = rail.scrollLeft, vel = 0;
-    // each card turns a little toward the centre and settles flat as it reaches it;
-    // moving the carousel adds a slight lean in the direction of travel
-    const paint = () => {
-      raf = 0;
-      const r = rail.getBoundingClientRect();
-      const mid = r.left + r.width / 2;
-      const dx = rail.scrollLeft - last; last = rail.scrollLeft;
-      vel += (dx - vel) * 0.2;
-      const lean = still() ? 0 : gsap.utils.clamp(-6, 6, vel * 0.25);
-      cards.forEach((c) => {
-        const b = c.getBoundingClientRect();
-        const d = gsap.utils.clamp(-1.4, 1.4, (b.left + b.width / 2 - mid) / r.width);
-        const rot = still() ? 0 : -d * 12 + lean;
-        const s = still() ? 1 : 1 - Math.min(Math.abs(d), 1) * 0.07;
-        c.style.transform = `perspective(1600px) rotateY(${rot.toFixed(2)}deg) scale(${s.toFixed(3)})`;
-      });
-      const max = rail.scrollWidth - rail.clientWidth;
-      if (barRef.current) barRef.current.style.transform = `scaleX(${max > 0 ? (0.25 + 0.75 * rail.scrollLeft / max).toFixed(3) : 1})`;
-      if (Math.abs(vel) > 0.05) raf = requestAnimationFrame(paint);
-    };
-    const on = () => { if (!raf) raf = requestAnimationFrame(paint); };
-    paint();
-    rail.addEventListener("scroll", on, { passive: true });
-    addEventListener("resize", on);
-
-    // with a mouse the carousel can be dragged; it settles on the nearest project
-    let start = null, moved = false;
-    const snapTo = () => {
-      const r = rail.getBoundingClientRect();
-      const pad = parseFloat(getComputedStyle(rail).paddingLeft);
-      const best = cards.reduce((a, c) => {
-        const off = c.getBoundingClientRect().left - r.left - pad;
-        return Math.abs(off) < Math.abs(a) ? off : a;
-      }, Infinity);
-      gsap.to(rail, { scrollLeft: rail.scrollLeft + best, duration: still() ? 0 : 0.9, ease: "power3.out",
-        onUpdate: on, onComplete: () => rail.classList.remove("is-dragging") });
-    };
-    const down = (e) => {
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      gsap.killTweensOf(rail);
-      start = { x: e.clientX, left: rail.scrollLeft, t: performance.now() }; moved = false;
-    };
-    const move = (e) => {
-      if (!start) return;
-      const dx = e.clientX - start.x;
-      if (!moved && Math.abs(dx) < 6) return;
-      if (!moved) { moved = true; rail.classList.add("is-dragging"); }
-      rail.scrollLeft = start.left - dx;
-    };
-    const up = (e) => {
-      if (!start) return;
-      if (moved) {
-        // a quick flick carries on a little before settling
-        const dx = e.clientX - start.x, dt = Math.max(16, performance.now() - start.t);
-        rail.scrollLeft -= gsap.utils.clamp(-400, 400, (dx / dt) * 120);
-        snapTo();
-      }
-      start = null;
-    };
-    const click = (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } };
-    rail.addEventListener("pointerdown", down);
-    addEventListener("pointermove", move);
-    addEventListener("pointerup", up);
-    rail.addEventListener("click", click, true);
-    rail.addEventListener("dragstart", (e) => e.preventDefault());
-
-    // the cards rise into place the first time the section comes into view
-    const ctx = gsap.context(() => {
-      if (still()) return;
-      gsap.from(cards.map((c) => c.querySelector(".px-card__img")), { clipPath: "inset(100% 0 0 0)", duration: 1.3, ease: "power4.inOut", stagger: 0.12,
-        scrollTrigger: { trigger: rail, start: "top 80%" } });
-      gsap.from(cards.map((c) => c.querySelector(".px-card__txt")), { y: 24, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.12, delay: 0.5,
-        scrollTrigger: { trigger: rail, start: "top 80%" } });
-    }, rail);
-
-    return () => {
-      cancelAnimationFrame(raf); ctx.revert();
-      rail.removeEventListener("scroll", on); removeEventListener("resize", on);
-      rail.removeEventListener("pointerdown", down); removeEventListener("pointermove", move);
-      removeEventListener("pointerup", up); rail.removeEventListener("click", click, true);
-    };
-  }, []);
-
-  // opening a lab: its picture grows from the card to fill the screen, then the lab's page opens
-  const open = (e) => {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || still()) return;
-    const img = e.currentTarget.querySelector(".px-card__img img");
-    const r = img?.getBoundingClientRect();
-    if (!r?.width) return;
-    e.preventDefault();
-    const href = e.currentTarget.href;
-    const cover = document.createElement("div");
-    cover.className = "px-cover";
-    cover.innerHTML = `<img src="${img.currentSrc || img.src}" alt="">`;
-    Object.assign(cover.style, { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` });
-    document.body.appendChild(cover);
-    gsap.timeline({ onComplete: () => { location.href = href; } })
-      .to(cover, { top: 0, left: 0, width: "100vw", height: "100vh", duration: 0.9, ease: "power4.inOut" })
-      .to(cover, { backgroundColor: "#0a0a0a", duration: 0.01 }, 0.5)
-      .to(cover.firstChild, { opacity: 0, duration: 0.35, ease: "power1.in" }, "-=0.15");
-  };
-  useEffect(() => {
-    const clear = () => document.querySelectorAll(".px-cover").forEach((c) => c.remove());
-    addEventListener("pageshow", clear);
-    return () => removeEventListener("pageshow", clear);
-  }, []);
-
+  const phone = usePhone();
+  const [at, setAt] = useState(0);
+  const p = projects[at];
   return (
     <section className="px-sec px-dark px-work" id="projects">
-      <div className="px-rail" ref={railRef} aria-label="Projects">
-        {projects.map((p) => (
-          <a key={p.slug} className="px-card" href={`/projects/${p.slug}`} onClick={open}>
-            <div className="px-card__img">
-              <img src={url(p.gallery[0].src)} alt="" width="1120" height="630" draggable="false" />
-            </div>
-            <div className="px-card__txt">
-              <h3 className="px-card__name">{keep(p.name)}</h3>
-              <p className="px-card__year mono">{p.year}</p>
-              <p className="px-card__tags">{p.tags.join(", ")}</p>
-            </div>
-          </a>
-        ))}
+      <div className="px-liquid">
+        <Suspense fallback={null}>
+          <LiquidDrag items={SLIDES} ariaLabel="Projects" onIndexChange={setAt}
+            fontFamily="Manrope, sans-serif" fontWeight={500}
+            titleSize={phone ? 1 : 0.85} imageSize={phone ? 1.45 : 1.3} />
+        </Suspense>
       </div>
-      <div className="px-progress" aria-hidden="true"><span ref={barRef} /></div>
+      <div className="px-liquid__info">
+        <p className="px-card__tags">{p.tags.join(", ")}</p>
+        <p className="px-card__year mono">{p.year}</p>
+        <a className="px-liquid__open mono" href={`/projects/${p.slug}`}>Open project</a>
+      </div>
     </section>
   );
 }
@@ -265,8 +163,8 @@ export default function Proto() {
       <a className="skip-link" href="#projects">Skip to content</a>
       <main>
         <Hero />
-        <Projects />
         <About />
+        <Projects />
       </main>
     </div>
   );

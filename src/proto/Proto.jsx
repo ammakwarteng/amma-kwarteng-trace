@@ -20,12 +20,17 @@ const url = (src) => `${import.meta.env.BASE_URL}${src}`;
 const LEAD = "Exploring cybersecurity through";
 const PHRASES = ["governance.", "identity.", "authentication.", "authorization."];
 
+// Manrope leaves a wide gap between ")" and "."; pull the full stop in
+const tidy = (w) => (/\)\.$/.test(w) ? <>{w.slice(0, -1)}<span className="px-kern">.</span></> : w);
+// hyphenated words stay on one line (no "Sign-" / "On" break)
+const keep = (t) => t.split(" ").map((w, i) => <span key={i}>{i > 0 && " "}{w.includes("-") ? <span className="px-nowrap">{w}</span> : w}</span>);
+
 // words that rise into place from below their own line when the block scrolls into view
 function Words({ text, as: Tag = "p", className = "" }) {
   return (
     <Tag className={`${className} px-words`} aria-label={text}>
-      {text.split(" ").map((w, i) => (
-        <span key={i}><span className="px-w" aria-hidden="true"><span>{w}</span></span>{" "}</span>
+      {text.replace(/ & /g, "\u00a0&\u00a0").split(" ").map((w, i) => (
+        <span key={i}><span className="px-w" aria-hidden="true"><span>{tidy(w)}</span></span>{" "}</span>
       ))}
     </Tag>
   );
@@ -197,7 +202,7 @@ function Projects() {
               <img src={url(p.gallery[0].src)} alt="" width="1120" height="630" draggable="false" />
             </div>
             <div className="px-card__txt">
-              <h3 className="px-card__name">{p.name}</h3>
+              <h3 className="px-card__name">{keep(p.name)}</h3>
               <p className="px-card__year mono">{p.year}</p>
               <p className="px-card__tags">{p.tags.join(", ")}</p>
             </div>

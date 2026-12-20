@@ -54,7 +54,7 @@ export default function ProjectPage({ p }) {
     <main className="rm rm--lab" id="main" ref={mainRef}>
       <header className="rm-head lab__intro">
         <p className="rm-kicker mono">{p.type} · {p.status} · {p.year}</p>
-        <h1 className="lab__title">{p.name}</h1>
+        <h1 className="lab__title">{p.name.split(" ").map((w, i) => <span key={i}>{i > 0 && " "}{w.includes("-") ? <span style={{ whiteSpace: "nowrap" }}>{w}</span> : w}</span>)}</h1>
         <p className="rm-goal">{p.summary}</p>
         <ul className="lab__tags" aria-label="Skills used">
           {p.tags.map((t) => <li key={t} className="mono">{t}</li>)}

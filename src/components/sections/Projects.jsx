@@ -1,202 +1,157 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { projects } from "../../data/content.js";
 import gsap from "gsap";
 import KineticWords from "./KineticWords.jsx";
 import "./sections.css";
+import "./ProjectIndex.css";
 
 const url = (src) => `${import.meta.env.BASE_URL}${src}`;
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const desk = () => matchMedia("(hover: hover) and (min-width: 761px)").matches;
 
-// Projects, newest first. Content lives in src/data/content.js.
-// A project's gallery shows thumbnails; tapping one opens it large.
+/*
+  Projects as an index (December 2026 prototype): one row per lab, the title large.
+  Laptop: hovering a title brings up a floating preview of that lab's lead screenshot that
+  follows the cursor; moving between rows slides the preview to the next lab's picture.
+  Phone: each lab is a large picture with its title, skills and summary underneath, and the
+  picture reveals as it scrolls in. Choosing a lab opens its page: the picture grows to fill
+  the screen first. Content lives in src/data/content.js.
+*/
 export default function Projects() {
-  const [shot, setShot] = useState(null); // { list, index }
-  const [openCards, setOpenCards] = useState(() => new Set()); // cards showing full details
-  const toggleCard = (name) =>
-    setOpenCards((prev) => {
-      const next = new Set(prev);
-      next.has(name) ? next.delete(name) : next.add(name);
-      return next;
-    });
-  const dialogRef = useRef(null);
+  const listRef = useRef(null);
+  const boxRef = useRef(null);   // the floating preview (laptop)
+  const stripRef = useRef(null); // the pictures stacked inside it
+  const [active, setActive] = useState(-1);
+  const leads = projects.filter((p) => p.gallery?.length);
 
+  // laptop: the preview follows the cursor with a little lag, and grows in and out
   useEffect(() => {
-    const d = dialogRef.current;
-    if (!d) return;
-    if (shot && !d.open) d.showModal();
-    if (!shot && d.open) d.close();
-  }, [shot]);
-
-  useEffect(() => {
-    if (!shot) return;
-    const onKey = (e) => {
-      if (e.key === "ArrowRight") setShot((s) => ({ ...s, index: (s.index + 1) % s.list.length }));
-      if (e.key === "ArrowLeft") setShot((s) => ({ ...s, index: (s.index - 1 + s.list.length) % s.list.length }));
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [shot]);
-
-  const current = shot && shot.list[shot.index];
-
-  // With a mouse, the projects row can be dragged sideways (trackpads and touch scroll it natively).
-  const rowRef = useRef(null);
-  // the cards line up side by side: each part (caption, title, summary, tags) takes the height of
-  // the tallest one in the row, so the parts below start at the same height in every card
-  useEffect(() => {
-    const row = rowRef.current;
-    const parts = [".project__lead figcaption", ".project__name", ".project__summary", ".project__tags"];
-    let q = 0;
-    const even = () => {
-      const cards = [...row.querySelectorAll(".project")];
-      parts.forEach((sel) => {
-        const els = cards.map((c) => c.querySelector(sel)).filter(Boolean);
-        els.forEach((el) => { el.style.minHeight = ""; });
-        // phone: one card at a time, nothing to line up
-        if (matchMedia("(max-width: 760px)").matches) return;
-        const h = Math.max(...els.map((el) => el.getBoundingClientRect().height));
-        els.forEach((el) => { el.style.minHeight = `${Math.ceil(h)}px`; });
-      });
-    };
-    const later = () => { cancelAnimationFrame(q); q = requestAnimationFrame(even); };
-    even();
-    addEventListener("resize", later);
-    document.fonts?.ready?.then(later);
-    return () => { removeEventListener("resize", later); cancelAnimationFrame(q); };
-  }, []);
-  useEffect(() => {
-    const row = rowRef.current;
-    if (!row) return;
-    let start = null, moved = false;
-    const down = (e) => {
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      if (row.scrollWidth <= row.clientWidth + 1) return; // laid out as a grid: nothing to drag
-      start = { x: e.clientX, left: row.scrollLeft }; moved = false;
-    };
+    const list = listRef.current, box = boxRef.current;
+    if (!list || !box) return;
+    gsap.set(box, { xPercent: -50, yPercent: -50, scale: 0, autoAlpha: 0 });
+    const lag = still() ? 0 : 0.55;
+    const toX = gsap.quickTo(box, "x", { duration: lag, ease: "power3" });
+    const toY = gsap.quickTo(box, "y", { duration: lag, ease: "power3" });
+    let shown = false;
     const move = (e) => {
-      if (!start) return;
-      const dx = e.clientX - start.x;
-      if (!moved && Math.abs(dx) < 6) return;
-      if (!moved) { moved = true; row.classList.add("is-dragging"); }
-      row.scrollLeft = start.left - dx;
+      if (!desk()) return;
+      if (!shown) { gsap.set(box, { x: e.clientX, y: e.clientY }); enter(); }
+      toX(e.clientX); toY(e.clientY);
     };
-    const up = () => {
-      if (!start) return;
-      start = null;
-      if (moved) {
-        // let the row settle on the nearest lab
-        const left = row.scrollLeft;
-        row.classList.remove("is-dragging");
-        row.scrollLeft = left;
-      }
+    const enter = () => {
+      if (!desk()) return;
+      shown = true;
+      gsap.to(box, { scale: 1, autoAlpha: 1, duration: still() ? 0 : 0.5, ease: "power3.out", overwrite: "auto" });
     };
-    // a drag shouldn't also count as a click on whatever it started on
-    const click = (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } };
-    row.addEventListener("pointerdown", down);
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    row.addEventListener("click", click, true);
-    row.addEventListener("dragstart", (e) => e.preventDefault());
+    const leave = () => {
+      shown = false;
+      setActive(-1);
+      gsap.to(box, { scale: 0, autoAlpha: 0, duration: still() ? 0 : 0.4, ease: "power3.in", overwrite: "auto" });
+    };
+    list.addEventListener("pointermove", move);
+    list.addEventListener("pointerenter", enter);
+    list.addEventListener("pointerleave", leave);
+    window.addEventListener("scroll", leave, { passive: true });
     return () => {
-      row.removeEventListener("pointerdown", down);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      row.removeEventListener("click", click, true);
+      list.removeEventListener("pointermove", move);
+      list.removeEventListener("pointerenter", enter);
+      list.removeEventListener("pointerleave", leave);
+      window.removeEventListener("scroll", leave);
     };
   }, []);
 
-  // The dividers between projects draw into place as each project is revealed.
-  // (An IntersectionObserver, so the trigger is right even after the section opens and changes height.)
+  // the stack of pictures slides to the lab under the cursor
   useEffect(() => {
-    const row = rowRef.current;
-    if (!row || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const arts = [...row.querySelectorAll(".project")];
-    const rules = (art) => [art.querySelector(".project__rule--h"), art.querySelector(".project__rule--v")];
-    arts.forEach((art) => { const [h, v] = rules(art); gsap.set(h, { scaleX: 0 }); gsap.set(v, { scaleY: 0 }); });
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(({ isIntersecting, target }) => {
+    if (active < 0 || !stripRef.current) return;
+    gsap.to(stripRef.current, { yPercent: -100 * active, duration: still() ? 0 : 0.7, ease: "power4.out", overwrite: true });
+  }, [active]);
+
+  // phone: each picture reveals from the bottom as it scrolls into view
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || still()) return;
+    const figs = [...list.querySelectorAll(".pidx__media")];
+    const mm = gsap.matchMedia();
+    mm.add("not ((hover: hover) and (min-width: 761px))", () => {
+      gsap.set(figs, { clipPath: "inset(100% 0 0 0)" });
+      gsap.set(figs.map((f) => f.firstChild), { scale: 1.18 });
+      const io = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
         if (!isIntersecting) return;
         io.unobserve(target);
-        const [h, v] = rules(target);
-        gsap.to(h, { scaleX: 1, duration: 1.1, ease: "power3.inOut", delay: 0.6 });
-        gsap.to(v, { scaleY: 1, duration: 1.2, ease: "power3.inOut", delay: 0.85 });
-      });
-    }, { rootMargin: "0px 0px -12% 0px" });
-    arts.forEach((a) => io.observe(a));
-    return () => { io.disconnect(); gsap.set(arts.flatMap(rules), { clearProps: "transform" }); };
+        gsap.to(target, { clipPath: "inset(0% 0 0 0)", duration: 1.1, ease: "power4.inOut" });
+        gsap.to(target.firstChild, { scale: 1, duration: 1.6, ease: "power3.out" });
+      }), { rootMargin: "0px 0px -10% 0px" });
+      figs.forEach((f) => io.observe(f));
+      return () => io.disconnect();
+    });
+    return () => mm.revert();
+  }, []);
+
+  // opening a lab: its picture grows from where it is to fill the screen, then the page changes
+  const open = (e, p) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || still()) return;
+    const from = desk() ? boxRef.current : e.currentTarget.querySelector(".pidx__media");
+    const r = from?.getBoundingClientRect();
+    if (!r || !r.width) return;
+    e.preventDefault();
+    const cover = document.createElement("div");
+    cover.className = "pidx__cover";
+    cover.innerHTML = `<img src="${url(p.gallery[0].src)}" alt="">`;
+    Object.assign(cover.style, { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` });
+    document.body.appendChild(cover);
+    if (desk()) gsap.set(boxRef.current, { autoAlpha: 0 });
+    const href = e.currentTarget.href;
+    gsap.timeline({ onComplete: () => { window.location.href = href; } })
+      .to(cover, { top: 0, left: 0, width: "100vw", height: "100vh", duration: 0.9, ease: "power4.inOut" })
+      .to(cover.firstChild, { opacity: 0, duration: 0.35, ease: "power1.in" }, "-=0.1");
+  };
+
+  // coming back with the browser's back button: clear the cover the page left behind
+  useEffect(() => {
+    const clear = () => document.querySelectorAll(".pidx__cover").forEach((c) => c.remove());
+    addEventListener("pageshow", clear);
+    return () => removeEventListener("pageshow", clear);
   }, []);
 
   return (
     <div className="projects-wrap">
-    <KineticWords />
-    <div className="projects" aria-label="Projects" ref={rowRef}>
-      {projects.map((p, n) => {
-        const isOpen = openCards.has(p.name);
-        const detailsId = `project-details-${p.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
-        return (
-        <article key={p.name} className={`project tf tf-hover ${isOpen ? "is-open" : ""}`}>
-          {/* fine dividers: a horizontal rule above each row, a vertical one between side-by-side projects (desktop) */}
-          <span className="project__rule project__rule--h" aria-hidden="true" />
-          <span className="project__rule project__rule--v" aria-hidden="true" />
-          {/* the exhibit number */}
-          <p className="project__meta mono">
-            <span className="project__status idl">
-              {p.type && <span>{p.type} ·</span>}
-              <i className={`project__dot is-${p.status.replace(/\s+/g, "-")}`} aria-hidden="true" />
-              <span className={`st ${p.status === "live" ? "is-secure" : ""}`}>{p.status}</span>
-            </span>
-            <span>{p.year}</span>
-          </p>
-          <h3 className="project__name">{p.name}</h3>
-          {/* the lead picture, set like a magazine figure with its caption */}
-          {p.gallery?.length > 0 && (
-            <figure className="project__lead">
-              <a href={`/projects/${p.slug}`} aria-label={`Open the ${p.name} page`}>
-                <img src={url(p.gallery[0].src)} alt="" width="1120" height="630" loading="lazy" />
-              </a>
-              <figcaption>{p.gallery[0].caption}</figcaption>
-            </figure>
-          )}
-          <p className="project__summary">{p.summary}</p>
-          <a className="project__more project__open mono" href={`/projects/${p.slug}`}>view lab →</a>
-          <ul className="project__tags" aria-label="Skills used">
-            {p.tags.map((t) => <li key={t} className="mono">{t}</li>)}
-          </ul>
-          {p.links?.length > 0 && (
-            <p className="project__links">
-              {p.links.map((l) => (
-                <a key={l.url} href={l.url} {...(/^https?:/.test(l.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l.label}</a>
-              ))}
-            </p>
-          )}
-        </article>
-        );
-      })}
-    </div>
+      <KineticWords />
+      <ol className="pidx" aria-label="Projects" ref={listRef}>
+        {projects.map((p) => (
+          <li key={p.name} className="pidx__item">
+            <a
+              className="pidx__link"
+              href={`/projects/${p.slug}`}
+              onPointerEnter={() => setActive(leads.indexOf(p))}
+              onFocus={() => setActive(leads.indexOf(p))}
+              onClick={(e) => open(e, p)}
+            >
+              {p.gallery?.length > 0 && (
+                <figure className="pidx__media">
+                  <img src={url(p.gallery[0].src)} alt="" width="1120" height="630" loading="lazy" />
+                </figure>
+              )}
+              <h3 className="pidx__name"><span>{p.name}</span></h3>
+              <p className="pidx__tags">{p.tags.join(", ")}</p>
+              <p className="pidx__year mono">{p.year}</p>
+              <p className="pidx__summary">{p.summary}</p>
+            </a>
+          </li>
+        ))}
+      </ol>
 
       {/* a quiet way to the coursework page: findable, not shouted */}
       <a className="road__more mono projects-school" href="/school">coursework</a>
 
-      <dialog
-        ref={dialogRef}
-        className="shot"
-        onClose={() => setShot(null)}
-        onClick={(e) => { if (e.target === dialogRef.current) setShot(null); }}
-      >
-        {current && (
-          <figure className="shot__figure">
-            <img src={url(current.src)} alt={current.caption} />
-            <figcaption>
-              <span className="mono">{String(shot.index + 1).padStart(2, "0")} / {String(shot.list.length).padStart(2, "0")}</span>
-              {current.caption}
-            </figcaption>
-            <div className="shot__nav">
-              <button type="button" onClick={() => setShot((s) => ({ ...s, index: (s.index - 1 + s.list.length) % s.list.length }))}>previous</button>
-              <button type="button" onClick={() => setShot((s) => ({ ...s, index: (s.index + 1) % s.list.length }))}>next</button>
-              <button type="button" onClick={() => setShot(null)}>close</button>
-            </div>
-          </figure>
-        )}
-      </dialog>
+      {createPortal(
+        <div className="pidx__preview" ref={boxRef} aria-hidden="true">
+          <div className="pidx__strip" ref={stripRef}>
+            {leads.map((p) => <img key={p.name} src={url(p.gallery[0].src)} alt="" />)}
+          </div>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

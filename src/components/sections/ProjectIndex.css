@@ -1,0 +1,53 @@
+/* Projects index (prototype, December 2026): large titles in rows, a floating preview on laptop,
+   big pictures with the text underneath on phone. All text full white; only the row lines are subtle. */
+:root:root #projects .pidx { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.pidx__item { border-bottom: 1px solid var(--line); }
+.pidx__link { display: grid; color: var(--white); text-decoration: none; }
+.pidx__link:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
+.pidx__name { margin: 0; font-family: var(--font-display); font-weight: 400; color: var(--white);
+  letter-spacing: -0.045em; line-height: 0.98; text-transform: none; }
+.pidx__tags, .pidx__summary { margin: 0; color: var(--white); }
+.pidx__year { margin: 0; color: var(--white); text-transform: uppercase; letter-spacing: 0.06em; }
+.pidx__media { margin: 0; overflow: hidden; background: #000; }
+.pidx__media img, .pidx__strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* laptop: the index */
+@media (hover: hover) and (min-width: 761px) {
+  .pidx__link { grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr) auto; align-items: center; gap: clamp(24px, 4vw, 72px);
+    padding: clamp(40px, 6.5vh, 72px) 0; }
+  .pidx__name { font-size: clamp(40px, 5vw, 88px); }
+  .pidx__name span { display: inline-block; transition: transform 0.6s var(--ease); }
+  .pidx__link:hover .pidx__name span, .pidx__link:focus-visible .pidx__name span { transform: translateX(clamp(12px, 1.6vw, 28px)); }
+  .pidx__tags { font-size: 15px; line-height: 1.4; letter-spacing: -0.01em; }
+  .pidx__year { font-size: 12px; }
+  .pidx__media, .pidx__summary { display: none; }
+  .pidx { cursor: default; }
+}
+
+/* the floating preview (lives on <body> so nothing clips it) */
+.pidx__preview { position: fixed; top: 0; left: 0; z-index: 60; width: clamp(320px, 27vw, 460px); aspect-ratio: 16 / 10;
+  overflow: hidden; pointer-events: none; background: #000; visibility: hidden; }
+.pidx__strip { height: 100%; }
+.pidx__strip img { height: 100%; }
+@media not ((hover: hover) and (min-width: 761px)) { .pidx__preview { display: none; } }
+
+/* phone: big picture, text underneath */
+@media not ((hover: hover) and (min-width: 761px)) {
+  :root:root #projects .pidx { border-top: 0; }
+  .pidx__item { border-bottom: 0; }
+  .pidx__item + .pidx__item { margin-top: 56px; }
+  .pidx__link { gap: 10px; }
+  .pidx__media { aspect-ratio: 4 / 3; margin-bottom: 8px; }
+  .pidx__name { font-size: clamp(30px, 8.6vw, 44px); }
+  .pidx__tags { font-size: 14px; line-height: 1.4; }
+  .pidx__year { order: -1; font-size: 11px; display: none; }
+  .pidx__summary { font-size: 16px; line-height: 1.45; letter-spacing: -0.01em; }
+}
+
+/* opening a lab: the picture that grows to fill the screen */
+.pidx__cover { position: fixed; z-index: 200; overflow: hidden; background: #000; pointer-events: none; }
+.pidx__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pidx__name span { transition: none !important; }
+}

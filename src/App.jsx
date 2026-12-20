@@ -12,6 +12,7 @@ import Community from "./components/sections/Community.jsx";
 import Volunteer from "./components/sections/Volunteer.jsx";
 import { navItems, links } from "./data/site.js";
 import { Statement, Note } from "./components/story/Story.jsx";
+import { PROJECTS_ONLY } from "./flags.js";
 
 // Each section that is ready (see navItems in site.js). About is part of the hero stage
 // (Hero.jsx), so the numbered sections below it start at 02.
@@ -62,7 +63,7 @@ export default function App() {
       <main>
         <div style={{ position: "relative" }}>
           <Header />
-          <HeroDaylight />
+          {!PROJECTS_ONLY && <HeroDaylight />}
         </div>
         <Trail sections={sections} />
       </main>

@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { about, projects } from "../data/content.js";
-import { owner } from "../data/site.js";
 import "./proto.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -29,24 +28,6 @@ function Words({ text, as: Tag = "p", className = "" }) {
         <span key={i}><span className="px-w" aria-hidden="true"><span>{w}</span></span>{" "}</span>
       ))}
     </Tag>
-  );
-}
-
-function Mark() {
-  return (
-    <svg className="px-mark" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="9" />
-      <path d="M16 3v7M16 22v7M3 16h7M22 16h7" />
-      <path d="M4 9V4h5M23 4h5v5M28 23v5h-5M9 28H4v-5" />
-    </svg>
-  );
-}
-
-function Nav() {
-  return (
-    <header className="px-nav">
-      <a href="#top" className="px-nav__mark" aria-label={`${owner.name}, home`}><Mark /></a>
-    </header>
   );
 }
 
@@ -267,7 +248,6 @@ export default function Proto() {
   return (
     <div className="px">
       <a className="skip-link" href="#projects">Skip to content</a>
-      <Nav />
       <main>
         <Hero />
         <Projects />

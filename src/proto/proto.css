@@ -32,12 +32,6 @@ html.px-root { scroll-behavior: smooth; }
 .px-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .px-w > span { display: inline-block; }
 
-/* ---------- nav: inverts over whatever is under it, so it reads on dark and light ---------- */
-.px-nav { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
-  padding: 22px var(--gx); color: #fff; mix-blend-mode: difference; pointer-events: none; }
-.px-nav > * { pointer-events: auto; }
-.px-mark { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.4; }
-
 /* ---------- hero ---------- */
 .px-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(56px, 11vh, 120px); }
 .px-hero__title { margin: 0; font-weight: 400; font-size: var(--t-hero); line-height: 1.02; letter-spacing: -0.045em; }
@@ -77,7 +71,6 @@ html.px-root { scroll-behavior: smooth; }
 /* ---------- phone ---------- */
 @media (max-width: 760px) {
   .px { --sy: 88px; --gx: 20px; }
-  .px-nav { padding: 18px var(--gx); }
   .px-hero__title { font-size: clamp(34px, 9.6vw, 52px); }
   .px-hero__in { white-space: normal; }
   .px-roll { display: grid; margin-top: 0; }

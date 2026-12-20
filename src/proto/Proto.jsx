@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { about, roadmap, certifications, skills, projects } from "../data/content.js";
+import { about, projects } from "../data/content.js";
 import { owner } from "../data/site.js";
-import { slugOf } from "../roadmap/data.js";
 import "./proto.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
   Only the hero, Projects and About for now (Amma). Black and white, dark and light in turn:
     hero (dark)      "Exploring cybersecurity through" stays still; the last word rises and changes
     projects (light) a horizontal carousel with a gentle perspective; each card opens its lab page
-    about (dark)     the introduction, the journey (roadmap), certifications and skills
+    about (dark)     the introduction
   Screenshots keep their own colours. Content comes from src/data, unchanged.
 */
 
@@ -242,15 +241,9 @@ function About() {
       gsap.utils.toArray(".px-up").forEach((el) => {
         gsap.from(el, { y: 28, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
       });
-      gsap.utils.toArray(".px-rule").forEach((el) => {
-        gsap.from(el, { scaleX: 0, transformOrigin: "left center", duration: 1.2, ease: "power3.inOut", scrollTrigger: { trigger: el, start: "top 92%" } });
-      });
     }, ref);
     return () => ctx.revert();
   }, []);
-
-  const earned = certifications.filter((c) => c.status === "earned");
-  const next = certifications.filter((c) => c.status !== "earned");
 
   return (
     <section className="px-sec px-dark px-about" id="about" ref={ref}>
@@ -259,62 +252,6 @@ function About() {
       </div>
       <Words as="h2" className="px-statement" text={about[0]} />
       <p className="px-intro px-up">{about[1]}</p>
-
-      <div className="px-block">
-        <p className="px-label mono px-block__label">Journey</p>
-        <ol className="px-journey">
-          {roadmap.map((r) => {
-            const page = r.page !== false;
-            const Row = page ? "a" : "div";
-            return (
-              <li key={r.phase} className={`px-step px-up ${r.now ? "is-now" : ""} ${r.past ? "is-past" : ""}`}>
-                <span className="px-rule" aria-hidden="true" />
-                <Row className="px-step__row" {...(page ? { href: `/roadmap/${slugOf(r.phase)}` } : {})}>
-                  <span className="px-step__when mono">{r.now && <i className="px-dot" aria-hidden="true" />}{r.when}</span>
-                  <span className="px-step__name">{r.phase}</span>
-                  <span className="px-step__goal">{r.goal}</span>
-                </Row>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-
-      <div className="px-block">
-        <p className="px-label mono px-block__label">Certifications</p>
-        <ul className="px-certs">
-          {earned.map((c) => (
-            <li key={c.name} className="px-cert px-up">
-              <span className="px-rule" aria-hidden="true" />
-              <span className="px-cert__name">{c.name}</span>
-              <span className="px-cert__meta mono">{c.issuer}</span>
-              <span className="px-cert__act mono">
-                {c.verify ? <a href={c.verify} target="_blank" rel="noopener noreferrer">Verify</a> : "Earned"}
-              </span>
-            </li>
-          ))}
-          {next.map((c) => (
-            <li key={c.name} className="px-cert px-up is-next">
-              <span className="px-rule" aria-hidden="true" />
-              <span className="px-cert__name">{c.name}</span>
-              <span className="px-cert__meta mono">{c.issuer}</span>
-              <span className="px-cert__act mono">Next</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="px-block">
-        <p className="px-label mono px-block__label">Skills</p>
-        <div className="px-skills">
-          {skills.map((g) => (
-            <div key={g.group} className="px-skill px-up">
-              <h3 className="px-skill__group">{g.group}</h3>
-              <ul>{g.items.map((s) => <li key={s}>{s}</li>)}</ul>
-            </div>
-          ))}
-        </div>
-      </div>
 
     </section>
   );

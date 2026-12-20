@@ -87,95 +87,10 @@ html.px-root { scroll-behavior: smooth; }
 .px-kern { margin-left: -0.14em; }
 .px-nowrap { white-space: nowrap; }
 
-/* ---------- the morphing IAM interface: slides up over the hero, then moves through the request ---------- */
-.px-stage { position: relative; }
-.px-stage .px-hero { position: sticky; top: 0; z-index: 0; }
-.px-console { position: relative; z-index: 1; height: 400svh; background: var(--k); color: var(--w); border-top: 1px solid rgba(255, 255, 255, 0.24); }
-.px-console__pin { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; padding: clamp(24px, 6vh, 64px) var(--gx); }
-
-/* real console density: 13-14px text, fine rules, small radii */
-.px-iam { --ln: rgba(255, 255, 255, 0.14); --ln2: rgba(255, 255, 255, 0.28); --panel: #111;
-  width: min(100%, 1240px); margin-left: auto; background: var(--panel); border: 1px solid var(--ln2); border-radius: 8px; overflow: hidden;
-  font-size: 13.5px; line-height: 1.45; letter-spacing: 0; font-feature-settings: "tnum"; }
-.px-iam p, .px-iam dl, .px-iam dd { margin: 0; }
-
-.px-iam__top { display: flex; align-items: center; gap: 20px; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--ln); background: #0d0d0d; }
-.px-iam__tenant { font-weight: 500; white-space: nowrap; }
-.px-iam__crumb { display: flex; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; }
-.px-iam__crumb i { font-style: normal; margin-right: 8px; opacity: 0.5; }
-.px-iam__me { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--ln2); display: grid; place-items: center; font-size: 10.5px; font-weight: 500; }
-
-.px-iam__frame { display: grid; grid-template-columns: 188px 1fr 280px; min-height: clamp(380px, 56svh, 540px); }
-
-.px-iam__nav { position: relative; display: flex; flex-direction: column; padding: 12px 8px; border-right: 1px solid var(--ln); }
-.px-iam__nav span { position: relative; z-index: 1; padding: 7px 10px; border-radius: 4px; white-space: nowrap; }
-.px-iam__nav span.is-on { font-weight: 500; }
-.px-iam__nav::before { content: ""; position: absolute; left: 8px; right: 8px; top: 12px; height: 34px; border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08); box-shadow: inset 2px 0 0 var(--w);
-  transform: translateY(calc(var(--nav) * 34px)); transition: transform 0.6s var(--ease-out); }
-
-.px-iam__main { display: flex; flex-direction: column; min-width: 0; }
-.px-iam__steps { list-style: none; margin: 0; padding: 0 20px; display: flex; gap: 24px; border-bottom: 1px solid var(--ln); }
-.px-iam__steps button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
-  padding: 13px 0 11px; color: var(--w); border-bottom: 2px solid transparent; transition: border-color 0.5s var(--ease-out); }
-.px-iam__steps button.is-on { border-bottom-color: var(--w); font-weight: 500; }
-.px-iam__steps button:focus-visible { outline: 2px solid var(--w); outline-offset: 2px; }
-.px-iam__dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--w); transition: background 0.4s; }
-.px-iam__steps button.is-done .px-iam__dot, .px-iam__steps button.is-on .px-iam__dot { background: var(--w); }
-
-.px-iam__record { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 20px; border-bottom: 1px solid var(--ln); }
-.px-iam__avatar { width: 40px; height: 40px; border-radius: 50%; background: #262626; display: grid; place-items: center; font-weight: 500; font-size: 13px; }
-.px-iam__title { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
-.px-iam__sub { margin-top: 2px !important; }
-.px-iam__pill { overflow: hidden; border: 1px solid var(--ln2); border-radius: 999px; padding: 3px 10px; font-size: 12px; white-space: nowrap; }
-.px-iam__pill span { display: inline-block; }
-.px-iam__pill.is-ok { border-color: color-mix(in srgb, var(--secure) 55%, transparent); }
-.px-iam .is-ok { color: var(--secure); }
-
-.px-iam__body { padding: 8px 20px 20px; display: grid; gap: 16px; align-content: start; }
-.px-iam__rows > div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--ln); }
-.px-iam__rows dt { font-weight: 500; }
-.px-iam__table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-.px-iam__table th { text-align: left; font-weight: 500; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--ln2); }
-.px-iam__table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--ln); }
-.px-iam__actions { display: flex; gap: 8px; margin-top: 4px; }
-.px-iam__btn { padding: 7px 16px; border-radius: 4px; border: 1px solid var(--ln2); font-weight: 500; transition: opacity 0.4s, background 0.4s, color 0.4s; }
-.px-iam__btn.is-primary { background: var(--w); color: var(--k); border-color: var(--w); }
-.px-iam__btn.is-picked { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px var(--w); }
-.px-iam__btn.is-off { border-style: dashed; }
-
-.px-iam__side { border-left: 1px solid var(--ln); padding: 16px 18px; }
-.px-iam__side-h { font-weight: 500; padding-bottom: 10px; border-bottom: 1px solid var(--ln); }
-.px-iam__log { list-style: none; margin: 0; padding: 0; }
-.px-iam__log li { position: relative; display: grid; padding: 12px 0 12px 18px; border-bottom: 1px solid var(--ln); overflow: hidden; }
-.px-iam__log li::before { content: ""; position: absolute; left: 0; top: 18px; width: 7px; height: 7px; border-radius: 50%; background: var(--w); }
-.px-iam__time { font-size: 12px; }
-.px-iam__event { font-weight: 500; }
-.px-iam__by { font-size: 12.5px; }
-
-@media (max-width: 1100px) {
-  .px-iam__frame { grid-template-columns: 1fr 260px; }
-  .px-iam__nav { display: none; }
-}
+/* experiment: the lanyard hangs from the top of the page, to the right of the hero sentence.
+   The canvas is transparent and much wider than the card so a swing is never cut off at the sides. */
+.px-lanyard { position: absolute; top: 0; right: 0; width: 48vw; height: 100%; z-index: 1; pointer-events: none; }
+.px-lanyard .lanyard-canvas { pointer-events: auto; }
 @media (max-width: 760px) {
-  .px-console__pin { padding: 16px var(--gx); }
-  .px-iam { font-size: 13px; }
-  .px-iam__top { height: 40px; padding: 0 12px; }
-  .px-iam__crumb { display: none; }
-  .px-iam__frame { grid-template-columns: 1fr; min-height: 0; }
-  .px-iam__steps { padding: 0 14px; gap: 16px; overflow-x: auto; scrollbar-width: none; }
-  .px-iam__record { padding: 14px; gap: 12px; grid-template-columns: auto 1fr; }
-  .px-iam__pill { grid-column: 1 / -1; justify-self: start; }
-  .px-iam__title { font-size: 16px; }
-  .px-iam__sub { font-size: 12px; overflow-wrap: anywhere; }
-  .px-iam__body { padding: 4px 14px 14px; }
-  .px-iam__rows > div { grid-template-columns: 112px 1fr; }
-  .px-iam__table th:nth-child(2), .px-iam__table td:nth-child(2) { display: none; }
-  .px-iam__side { border-left: 0; border-top: 1px solid var(--ln); padding: 12px 14px; }
-  .px-iam__log li:not(.is-new) { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .px-stage .px-hero { position: relative; }
-  .px-console { height: auto; }
-  .px-console__pin { position: relative; height: auto; padding-block: var(--sy); }
+  .px-lanyard { left: 0; width: auto; height: 56%; }
 }

@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { about, projects } from "../data/content.js";
-import Console from "./Console.jsx";
+// loaded separately so Three.js never delays the hero sentence
+const Lanyard = lazy(() => import("./lanyard/Lanyard.jsx"));
 import "./proto.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -37,9 +38,17 @@ function Words({ text, as: Tag = "p", className = "" }) {
   );
 }
 
+const usePhone = () => {
+  const q = "(max-width: 760px)";
+  const [m, set] = useState(() => matchMedia(q).matches);
+  useEffect(() => { const l = matchMedia(q); const on = () => set(l.matches); l.addEventListener("change", on); return () => l.removeEventListener("change", on); }, []);
+  return m;
+};
+
 /* ---------- hero ---------- */
 function Hero() {
   const ref = useRef(null);
+  const phone = usePhone();
   useEffect(() => {
     const el = ref.current;
     const items = [...el.querySelectorAll(".px-roll__item")];
@@ -61,6 +70,12 @@ function Hero() {
   }, []);
   return (
     <section className="px-sec px-dark px-hero" id="top" ref={ref}>
+      {/* experiment: React Bits Lanyard (MIT + Commons Clause), blank white card */}
+      <div className="px-lanyard">
+        <Suspense fallback={null}><Lanyard cardColor="#ffffff" orientation="portrait" finish="glossy" cornerRadius={0.3} size={phone ? 0.62 : 0.46}
+          anchor={phone ? "right" : "center"} strapLength={phone ? 0.45 : 0.3} strapColor="#111111" strapWidth={0.65} metal="silver"
+          gravity={1} damping={0.6} elasticity={0.5} breeze={0.25} interactive intro /></Suspense>
+      </div>
       <h1 className="px-hero__title">
         <span className="visually-hidden">{LEAD} {PHRASES.join(" ")}</span>
         <span className="px-hero__line" aria-hidden="true"><span className="px-hero__in">Exploring cybersecurity</span></span>
@@ -249,10 +264,7 @@ export default function Proto() {
     <div className="px">
       <a className="skip-link" href="#projects">Skip to content</a>
       <main>
-        <div className="px-stage">
-          <Hero />
-          <Console />
-        </div>
+        <Hero />
         <Projects />
         <About />
       </main>

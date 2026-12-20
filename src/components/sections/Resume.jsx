@@ -15,7 +15,7 @@ import "./sections.css";
 const FILE = `${import.meta.env.BASE_URL}resume.enc.json`;
 const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
-export async function unlock(code) {
+async function unlock(code) {
   const res = await fetch(FILE, { cache: "no-store" });
   if (!res.ok) throw new Error("unavailable");
   const box = await res.json();

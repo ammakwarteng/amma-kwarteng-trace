@@ -1,11 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { about, roadmap, certifications, skills, projects } from "../data/content.js";
-import { owner, email, links, communities } from "../data/site.js";
-import { unlock } from "../components/sections/Resume.jsx";
-import { track } from "../track.js";
-import { leaveTrace } from "../trace.js";
+import { owner } from "../data/site.js";
 import { slugOf } from "../roadmap/data.js";
 import "./proto.css";
 
@@ -13,11 +10,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 /*
   Redesign prototype (December 2026, branch redesign-prototype): the whole portfolio as one page.
-  Black and white only, the sections alternating dark and light:
+  Only the hero, Projects and About for now (Amma). Black and white, dark and light in turn:
     hero (dark)      "Exploring cybersecurity through" stays still; the last word rises and changes
     projects (light) a horizontal carousel with a gentle perspective; each card opens its lab page
-    about (dark)     the introduction, the journey (roadmap), certifications, skills and communities
-    contact (light)  email, links and the resume behind its access code
+    about (dark)     the introduction, the journey (roadmap), certifications and skills
   Screenshots keep their own colours. Content comes from src/data, unchanged.
 */
 
@@ -51,11 +47,6 @@ function Nav() {
   return (
     <header className="px-nav">
       <a href="#top" className="px-nav__mark" aria-label={`${owner.name}, home`}><Mark /></a>
-      <nav aria-label="Main">
-        <a href="#projects">Projects</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </nav>
     </header>
   );
 }
@@ -218,7 +209,6 @@ function Projects() {
     <section className="px-sec px-light px-work" id="projects">
       <div className="px-head">
         <p className="px-label mono">Projects</p>
-        <p className="px-label mono">{String(projects.length).padStart(2, "0")}</p>
       </div>
       <div className="px-rail" ref={railRef} aria-label="Projects">
         {projects.map((p) => (
@@ -326,122 +316,6 @@ function About() {
         </div>
       </div>
 
-      <div className="px-block">
-        <p className="px-label mono px-block__label">Community</p>
-        <ul className="px-community">
-          {communities.map((c) => (
-            <li key={c.name} className="px-up">
-              <a href={c.url} target="_blank" rel="noopener noreferrer">{c.name}</a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- contact and resume ---------- */
-function Contact() {
-  const [address, setAddress] = useState("");  // assembled in the browser, never written out in the page
-  const [copied, setCopied] = useState(false);
-  const [code, setCode] = useState("");
-  const [state, setState] = useState("locked"); // locked | checking | denied | unavailable | granted
-  const [pdf, setPdf] = useState("");
-  const ref = useRef(null);
-  useEffect(() => { setAddress(`${email.user}@${email.domain}`); }, []);
-  useEffect(() => () => pdf && URL.revokeObjectURL(pdf), [pdf]);
-  useEffect(() => {
-    if (still()) return;
-    const ctx = gsap.context(() => {
-      gsap.from(".px-close__big > span > span", { yPercent: 110, duration: 1.2, ease: "power4.out", stagger: 0.08,
-        scrollTrigger: { trigger: ".px-close__big", start: "top 85%" } });
-      gsap.utils.toArray(".px-up").forEach((el) => {
-        gsap.from(el, { y: 24, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 92%" } });
-      });
-    }, ref);
-    return () => ctx.revert();
-  }, []);
-
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(address); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ }
-  };
-  const submit = async (e) => {
-    e.preventDefault();
-    if (!code.trim() || state === "checking") return;
-    setState("checking");
-    try {
-      setPdf(await unlock(code.trim()));
-      setState("granted");
-      leaveTrace("authz.resume_unlock", "encrypted resume decrypted with an employer code", "granted");
-      track("resume-unlocked", "Resume unlocked with the access code");
-      setCode("");
-    } catch (err) {
-      setState(err.message === "unavailable" ? "unavailable" : "denied");
-      if (err.message !== "unavailable") {
-        leaveTrace("authn.code_attempt", "resume access code rejected", "denied");
-        track("resume-wrong-code", "Resume: wrong code entered");
-      }
-    }
-  };
-  const msg = { denied: "That code isn't valid.", unavailable: "The resume couldn't be loaded. Please try again later." }[state];
-
-  return (
-    <section className="px-sec px-light px-close" id="contact" ref={ref}>
-      <div className="px-head">
-        <p className="px-label mono">Contact</p>
-      </div>
-      <p className="px-close__big">
-        <span><span>{owner.headline}</span></span>{" "}
-        <span><span>{owner.subline}</span></span>
-      </p>
-
-      <div className="px-close__grid">
-        <div className="px-close__col px-up">
-          <p className="px-label mono">Email</p>
-          {address && (
-            <p className="px-close__mail">
-              <a href={`mailto:${address}`}>{address}</a>
-              <button type="button" className="px-btn mono" onClick={copy} aria-live="polite">{copied ? "Copied" : "Copy"}</button>
-            </p>
-          )}
-          <p className="px-label mono">Elsewhere</p>
-          <ul className="px-close__links">
-            {links.map((l) => <li key={l.label}><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}
-          </ul>
-        </div>
-
-        <div className="px-close__col px-up">
-          <p className="px-label mono">Resume</p>
-          {state === "granted" ? (
-            <p className="px-close__row">
-              <a className="px-btn mono" href={pdf} target="_blank" rel="noopener">View resume</a>
-              <a className="px-btn mono" href={pdf} download="Amma-Kwarteng-Resume.pdf">Download PDF</a>
-            </p>
-          ) : (
-            <>
-              <form className="px-code" onSubmit={submit}>
-                <label className="visually-hidden" htmlFor="px-code">Access code</label>
-                <input id="px-code" type="password" autoComplete="off" autoCapitalize="none" spellCheck="false"
-                  placeholder="Access code" value={code} aria-describedby="px-code-msg" aria-invalid={state === "denied"}
-                  onChange={(e) => { setCode(e.target.value); if (state === "denied") setState("locked"); }} />
-                <button className="px-btn mono" type="submit" disabled={!code.trim() || state === "checking"}>Unlock</button>
-              </form>
-              <p id="px-code-msg" className="px-code__msg" role="status" aria-live="polite">{msg || ""}</p>
-              {address && <a className="px-btn mono" href={`mailto:${address}?subject=${encodeURIComponent("Resume access request")}`}>Request access</a>}
-            </>
-          )}
-        </div>
-      </div>
-
-      <footer className="px-foot mono">
-        <span>© {new Date().getFullYear()} {owner.name}</span>
-        <nav aria-label="More">
-          <a href="/roadmap/iam-analyst">Roadmap</a>
-          <a href="/ctf">CTF Log</a>
-          <a href="/school">Coursework</a>
-          <a href="#top">Back to top</a>
-        </nav>
-      </footer>
     </section>
   );
 }
@@ -461,7 +335,6 @@ export default function Proto() {
         <Hero />
         <Projects />
         <About />
-        <Contact />
       </main>
     </div>
   );

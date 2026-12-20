@@ -24,7 +24,6 @@ html.px-root { scroll-behavior: smooth; }
 
 .px-sec { position: relative; padding: var(--sy) var(--gx); }
 .px-dark { background: var(--k); color: var(--w); --ln: rgba(255, 255, 255, 0.24); }
-.px-light { background: var(--w); color: var(--k); --ln: rgba(10, 10, 10, 0.2); }
 .px-label { margin: 0; font-size: var(--t-label); line-height: 1.4; }
 .px-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
   padding-bottom: 18px; margin-bottom: clamp(48px, 8vh, 96px); border-bottom: 1px solid var(--ln); }
@@ -56,7 +55,7 @@ html.px-root { scroll-behavior: smooth; }
 .px-rail.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .px-rail::after { content: ""; flex: 0 0 calc(100vw - var(--gx) * 2 - min(58vw, 980px)); }
 .px-card { flex: 0 0 min(58vw, 980px); scroll-snap-align: start; display: grid; gap: 22px; transform-origin: center center; will-change: transform; }
-.px-card__img { overflow: hidden; aspect-ratio: 16 / 10; background: #eee; }
+.px-card__img { overflow: hidden; aspect-ratio: 16 / 10; background: #111; }
 .px-card__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); -webkit-user-drag: none; }
 @media (hover: hover) { .px-card:hover .px-card__img img { transform: scale(1.035); } }
 .px-card:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }

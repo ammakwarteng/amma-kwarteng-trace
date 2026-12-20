@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 /*
   Redesign prototype (December 2026, branch redesign-prototype): the whole portfolio as one page.
-  Only the hero, Projects and About for now (Amma). Black and white, dark and light in turn:
+  Only the hero, Projects and About for now (Amma). All black, white type:
     hero (dark)      "Exploring cybersecurity through" stays still; the last word rises and changes
     projects (light) a horizontal carousel with a gentle perspective; each card opens its lab page
     about (dark)     the introduction
@@ -205,7 +205,7 @@ function Projects() {
   }, []);
 
   return (
-    <section className="px-sec px-light px-work" id="projects">
+    <section className="px-sec px-dark px-work" id="projects">
       <div className="px-head">
         <p className="px-label mono">Projects</p>
       </div>

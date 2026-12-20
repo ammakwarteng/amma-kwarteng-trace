@@ -14,7 +14,8 @@ import "./styles/identity.css";
 import "./styles/magazine.css";
 import "./styles/daylight-theme.css";
 import Soon from "./soon/Soon.jsx";
-import { REDESIGN_NOTICE } from "./flags.js";
+import { REDESIGN_NOTICE, PROTOTYPE } from "./flags.js";
+import Proto from "./proto/Proto.jsx";
 
 // The portfolio lives at "/". Every other address (the career roadmap pages under /roadmap/,
 // the owner's sign-in at /owner, and unknown links) loads the roadmap app, only when needed.
@@ -23,6 +24,6 @@ const path = location.pathname.replace(/\/index\.html$/, "/");
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    {REDESIGN_NOTICE && !/^\/owner\/?$/.test(path) ? <Soon /> : path === "/" ? <App /> : <Suspense fallback={null}><RoadmapApp path={path} /></Suspense>}
+    {REDESIGN_NOTICE && !/^\/owner\/?$/.test(path) ? <Soon /> : path === "/" ? (PROTOTYPE ? <Proto /> : <App />) : <Suspense fallback={null}><RoadmapApp path={path} /></Suspense>}
   </StrictMode>
 );

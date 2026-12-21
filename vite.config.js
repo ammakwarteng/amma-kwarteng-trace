@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const PROJECT_PAGES = ["okta-mfa-lab", "keycloak-sso-lab", "active-directory-lab"];   // the lab pages (slugs in content.js)
 const ROADMAP_PAGES = ["cybersecurity-auditor", "help-desk", "iam-analyst", "iam-engineer", "iam-architect"];   // help-desk: old links still open
@@ -23,6 +23,10 @@ export default defineConfig({
         mkdirSync(`dist/${page}`, { recursive: true });
         copyFileSync("dist/index.html", `dist/${page}/index.html`);
       }
+      // the homepage shows the inward redesign (Amma's choice, December 2026); the other pages keep
+      // the app above. Delete these lines to bring the coming soon notice back on the homepage.
+      const home = "dist/preview/inward/index.html";
+      if (existsSync(home)) writeFileSync("dist/index.html", readFileSync(home, "utf8").replace(/\s*<meta name="robots"[^>]*>/, ""));
     },
   }],
   base: "/",

@@ -24,6 +24,9 @@ Amma's standing preferences. Follow them for every change, including new pages a
 
 - Coming soon page: `REDESIGN_NOTICE` in `src/flags.js` (true = every page shows the notice; /owner still
   opens). Set it to false to bring the portfolio back.
+- Homepage (December 2026, Amma's choice): ammakwarteng.com/ shows the inward redesign prototype
+  (source: `prototypes/inward` on the `inward-prototype` branch, built into `public/preview/inward/`; `vite.config.js` copies it over the homepage).
+  The other pages still follow `REDESIGN_NOTICE`.
 
 ## Career roadmap
 - Pages: `/roadmap/<stage>` and the owner sign-in at `/owner` (`src/roadmap/`).

@@ -4458,6 +4458,13 @@ void main() {`).replace("#include <opaque_fragment>",`{
     vec3 color = vec3(0.83, 0.83, 0.85) * (1.0 - 0.62 * METAL * (1.0 - clamp(scene, 0.0, 1.0))) + highlight * 0.3;
     color = min(color, 0.7) + 0.3 * (1.0 - exp(-max(color - 0.7, 0.0) / 0.3));
     color = pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.2));
+    // the camera, clear and in its own colour (Amma, December 2026): the sharp image over the plate, with only
+    // a faint sheen of the studio light left on it so it still reads as the card's glass
+    if (uLive > 0.5) {
+      vec3 clear = sampleVideo(uv + ripple * 0.0015);
+      clear = clear + softbox(q, sigma) * 0.06;
+      color = mix(color, clamp(clear, 0.0, 1.0), (1.0 - chamfer) * 0.94);
+    }
     // the sweep's light: silver-white, diffuse around a brighter core
     color = mix(color, vec3(0.97, 0.97, 0.975), clamp(sweepCore * 0.6 + sweepHalo * 0.16, 0.0, 1.0));
     color += passed * 0.035;

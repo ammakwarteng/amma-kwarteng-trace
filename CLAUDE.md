@@ -7,6 +7,9 @@ Amma's standing preferences. Follow them for every change, including new pages a
   captions, notes, buttons, dates, everything. `--white-dim` and `--white-faint` resolve to white
   (see the end of `src/components/daylight/daylight.css`). Use `var(--white)` for text. Only fine
   lines and borders may stay subtle (`var(--line)`).
+- Exception (December 2026, Amma's choice): on the homepage interior, the second, lighter line of each section
+  heading ("in practice.", "Always learning.", "access?", "together.", "becoming.") is dusty rose #D3A4B0, with a
+  soft dusty rose ambient light behind the headings.
 - Black-and-white editorial style: fine lines, mono labels, crosshair/targeting marks, restrained
   transitions. Green (`--secure`) is only for granted/verified and the roadmap's "you are here"
   marker (a slow green flash once the scroll line reaches it); red (`--threat`) is only for denied.

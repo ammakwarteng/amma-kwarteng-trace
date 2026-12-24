@@ -4,7 +4,6 @@ import react from "@vitejs/plugin-react";
 import { copyFileSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const PROJECT_PAGES = ["okta-mfa-lab", "keycloak-sso-lab", "active-directory-lab"];   // the lab pages (slugs in content.js)
-const ROADMAP_PAGES = ["cybersecurity-auditor", "help-desk", "iam-analyst", "iam-engineer", "iam-architect"];   // help-desk: old links still open
 
 // base "/": the site is served from the root of ammakwarteng.com, and pages like
 // /roadmap/iam-analyst need absolute asset paths. GitHub Pages serves 404.html for any address
@@ -14,12 +13,12 @@ const UPDATED = new Date().toLocaleDateString("en-CA", { month: "long", year: "n
 
 export default defineConfig({
   plugins: [react(), {
-    // each roadmap page and /owner also gets its own real file, so they load with a normal
+    // each page also gets its own real file, so they load with a normal
     // "200 OK" (search engines and link previews treat 404.html pages as missing)
     name: "spa-pages",
     closeBundle() {
       copyFileSync("dist/index.html", "dist/404.html");
-      for (const page of [...ROADMAP_PAGES.map((s) => `roadmap/${s}`), "owner", "school", "ctf", ...PROJECT_PAGES.map((s) => `projects/${s}`)]) {
+      for (const page of ["school", "ctf", ...PROJECT_PAGES.map((s) => `projects/${s}`)]) {
         mkdirSync(`dist/${page}`, { recursive: true });
         copyFileSync("dist/index.html", `dist/${page}/index.html`);
       }

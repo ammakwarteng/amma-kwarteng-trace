@@ -32,7 +32,9 @@ Amma's standing preferences. Follow them for every change, including new pages a
   The other pages still follow `REDESIGN_NOTICE`.
 
 ## Career roadmap
-- Pages: `/roadmap/<stage>` and the owner sign-in at `/owner` (`src/roadmap/`).
+- Removed from the site (December 2026, Amma's choice): no homepage section or menu link, and `/roadmap/<stage>`
+  and `/owner` show "not found". The code stays in `src/roadmap/` and the data in Supabase, to bring back if asked.
+- Pages were: `/roadmap/<stage>` and the owner sign-in at `/owner` (`src/roadmap/`).
 - Data lives in Supabase (`supabase/schema.sql`): public read; owner-only, MFA-required writes,
   and only while a stage is unlocked, all enforced by row level security. Only the publishable
   key belongs in the code; never the secret/service_role key or any password.

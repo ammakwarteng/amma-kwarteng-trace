@@ -105,7 +105,7 @@ export const roadmap = [
             done: ["Passed the Identity Security Leader exam on December 16, 2026"] },
         ] },
       // next after the SailPoint path; add the Credly badge to certifications only once Amma has it
-      { name: "PingAM Product Knowledge", provider: "Ping Identity", status: "not started", done: [] },
+      { name: "PingAM Product Knowledge", provider: "Ping Identity", status: "in progress", done: [] },
     ],
     items: [
       "authentication and MFA",

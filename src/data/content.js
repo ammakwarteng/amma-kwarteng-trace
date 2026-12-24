@@ -253,7 +253,7 @@ export const projects = [
     next: "Shows the everyday MFA work of an IAM analyst in one of the most widely used identity providers: choosing authenticators, writing the policies that enforce them and checking the user experience.",
     gallery: [
       { src: "projects/okta-lab/okta-01.webp", caption: "Number challenge: the browser shows 19 and waits for the phone" },
-      { src: "projects/okta-lab/okta-02.webp", caption: "Okta Verify asks which number is on the screen, and shows the app, device and time of the sign-in" },
+      { src: "projects/okta-lab/okta-02.webp", caption: "Okta Verify asks which number is on the screen, and shows the app and device of the sign-in" },
       { src: "projects/okta-lab/okta-03.webp", caption: "Signed in to the Okta Dashboard as John Doe after password plus push" },
       { src: "projects/okta-lab/okta-04.webp", caption: "The Okta Admin Console before setup: no users, groups or apps" },
       { src: "projects/okta-lab/okta-05.webp", caption: "Onboarding John Doe with an admin-set password" },

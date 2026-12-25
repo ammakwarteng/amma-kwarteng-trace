@@ -3,7 +3,8 @@
 .soon__main { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; }
 .soon__say { margin: 0; font-family: var(--font-mono); font-weight: 400; text-transform: uppercase; color: var(--white);
   font-size: clamp(15px, 1.35vw, 20px); line-height: 1.35; letter-spacing: 0.02em; }
-.soon__line { display: block; }
+.soon__line { display: block; max-width: 46em; margin: 0 auto; }
+.soon__line + .soon__line { margin-top: 0.9em; }
 .soon__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 24px; }
 .soon__links { list-style: none; display: flex; gap: 28px; margin: 0; padding: 0; }
 .soon__links a { font-size: clamp(16px, 1.3vw, 20px); color: var(--white); text-decoration: none;

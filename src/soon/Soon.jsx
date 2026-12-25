@@ -6,7 +6,12 @@ import "./soon.css";
 
 // The holding page shown while the site is being redesigned (flags.js: REDESIGN_NOTICE).
 // The message types itself in, the same way as the homepage ending.
-const LINES = ["Hello there.", "This site is being redesigned.", "Coming soon."];
+const LINES = [
+  "Hello there.",
+  "Studying cybersecurity.",
+  "Interested in web development, UX/UI design, creative technology, robotics, creative direction, creative strategy and marketing.",
+  "Coming soon.",
+];
 
 export default function Soon() {
   const root = useRef(null);
@@ -21,7 +26,7 @@ export default function Soon() {
     gsap.set([chars, after], { opacity: 0 });
     const tl = gsap.timeline({ delay: 0.4 })
       .call(lock)
-      .to(chars, { opacity: 1, duration: 0.12, ease: "none", stagger: 0.035 }, 0.5)
+      .to(chars, { opacity: 1, duration: 0.12, ease: "none", stagger: 0.022 }, 0.5)
       .to(after, { opacity: 1, duration: 0.6, ease: "power2.out" }, "+=0.3");
     return () => tl.kill();
   }, []);

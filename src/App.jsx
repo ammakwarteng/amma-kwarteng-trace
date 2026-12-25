@@ -20,7 +20,7 @@ const AFTER = {
   about: <Statement>I like knowing who has access to what, and why.</Statement>,
   projects: <><Statement>I break my own labs so I learn how to fix them.</Statement><WorkGrid /></>,
 };
-const NOTE = { certifications: <Note className="story__note--certs">still learning</Note> };
+const NOTE = {};   // the "still learning" note is off (Amma, December 2026)
 
 const sections = navItems.map((item) => ({
   ...item,

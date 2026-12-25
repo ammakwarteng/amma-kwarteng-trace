@@ -7,19 +7,14 @@ import "./EmailLink.css";
   never sits in the page source for scraper bots to collect.
   variant "link": a plain "email" link that opens the visitor's mail app.
   variant "full": the address as text plus a copy button.
-  variant "request": its children as a link to an email asking for resume access.
 */
-export default function EmailLink({ variant = "link", className = "", children }) {
+export default function EmailLink({ variant = "link" }) {
   const [address, setAddress] = useState("");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => { setAddress(`${email.user}@${email.domain}`); }, []);
   if (!address) return null;
 
-  // variant "request": a text link that opens an email asking for resume access
-  if (variant === "request") {
-    return <a className={className} href={`mailto:${address}?subject=${encodeURIComponent("Resume access request")}`}>{children}</a>;
-  }
   if (variant === "link") {
     return <a href={`mailto:${address}`}>email</a>;
   }

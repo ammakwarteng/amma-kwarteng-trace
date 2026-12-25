@@ -182,7 +182,7 @@
 
 @keyframes live-blink { 50% { opacity: 0.2; } }
 
-/* Employer-only resume: restricted access panel */
+/* Employer-only résumé: restricted access panel */
 .resume { display: grid; gap: 16px; max-width: 34rem; }
 .trail__sec.is-right .resume { margin-left: auto; justify-items: end; }
 .resume__label { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.06em; color: var(--white); }

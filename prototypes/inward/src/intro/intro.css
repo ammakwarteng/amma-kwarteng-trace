@@ -1,0 +1,43 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap");
+/* Her palette and type only: ink #0d0e12 and white; Plus Jakarta Sans at the ends of its range, for the moving
+   word and the introduction alike. */
+:root { --ink: #0d0e12;
+  --display: "Plus Jakarta Sans", system-ui, sans-serif; --pad: clamp(20px, 3.6vw, 60px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ink); color: #fff; height: 100%; }
+body { font-family: var(--display); -webkit-font-smoothing: antialiased; overflow: hidden; }
+.pv { position: relative; height: 100vh; height: 100svh; overflow: hidden; visibility: hidden; }
+
+/* ---- the transition: the heading's word, outlined in rows, and solid ---- */
+.tr { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; pointer-events: none; }
+.tr-row, .tr-solid { margin: 0; font-family: var(--display); font-weight: 800; line-height: 0.86; letter-spacing: -0.06em; white-space: nowrap; }
+.tr-row { display: flex; gap: 0.2em; color: transparent; -webkit-text-stroke: 1px #fff; will-change: transform, opacity; }
+.tr-solid { position: absolute; top: 0; left: 0; overflow: hidden; padding: 0.04em 0.02em 0.26em; will-change: transform; }
+.tr-solid > span { display: block; will-change: transform; }
+
+/* ---- the first interior screen ---- */
+.ix1 { position: absolute; inset: 0; display: grid; padding: clamp(28px, 7vh, 72px) var(--pad) clamp(28px, 6vh, 64px);
+  grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 1fr auto; column-gap: clamp(12px, 1.6vw, 24px); }
+.ix1__mask { display: block; overflow: hidden; padding-bottom: 0.26em; margin-bottom: -0.26em; }
+.ix1__mask > * { display: block; will-change: transform; }
+/* the statement: three lines, three sizes, off-centre */
+.ix1__statement { grid-column: 1 / -1; grid-row: 1; align-self: center; margin: 0; font-weight: 800; line-height: 0.86; }
+/* the spacing set on each line, so the em is that line's own size */
+.ix1__l1, .ix1__l2 { letter-spacing: -0.06em; }
+.ix1__l1 { font-size: clamp(3.6rem, min(14vw, 21vh), 15rem); }
+.ix1__l2 { font-size: clamp(4.6rem, min(19vw, 28.5vh), 21rem); margin-left: 20%; }
+/* "Nothing more." hangs from "access.": the same left edge, close under it, a step down in size and weight */
+.ix1__l3 { font-size: clamp(2rem, min(4.9vw, 7.4vh), 5.2rem); font-weight: 300; letter-spacing: -0.04em; line-height: 1.05; margin: 0.12em 0 0 20%; padding-left: 0.05em; }
+/* the biography: a narrow column at the lower right */
+.ix1__bio { grid-column: 8 / span 5; grid-row: 2; display: grid; gap: 1rem; max-width: 36ch; }
+.ix1__bio p { margin: 0; font-size: clamp(1.06rem, 1.3vw, 1.4rem); line-height: 1.55; font-weight: 400; }
+
+@media (max-width: 899px) {
+  .ix1 { grid-template-columns: 1fr; align-content: space-between; }
+  .ix1__statement { align-self: start; margin-top: 8vh; }
+  .ix1__l1 { font-size: 17vw; }
+  .ix1__l2 { font-size: 22vw; margin-left: 6%; }
+  .ix1__l3 { font-size: 9.6vw; margin-left: 6%; }
+  .ix1__bio { grid-column: 1; max-width: 34ch; justify-self: end; }
+  .ix1__bio p { font-size: 1.06rem; }
+}

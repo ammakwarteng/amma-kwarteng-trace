@@ -1,0 +1,20 @@
+.soon { min-height: 100svh; background: #0a0a0a; color: var(--white); display: flex; flex-direction: column;
+  padding: calc(28px + env(safe-area-inset-top, 0px)) var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px)); }
+.soon__main { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; }
+.soon__say { margin: 0; font-family: var(--font-mono); font-weight: 400; text-transform: uppercase; color: var(--white);
+  font-size: clamp(15px, 1.35vw, 20px); line-height: 1.35; letter-spacing: 0.02em; }
+.soon__line { display: block; max-width: 46em; margin: 0 auto; }
+.soon__line + .soon__line { margin-top: 0.9em; }
+.soon__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 24px; }
+.soon__links { list-style: none; display: flex; gap: 28px; margin: 0; padding: 0; }
+.soon__links a { font-size: clamp(16px, 1.3vw, 20px); color: var(--white); text-decoration: none;
+  background: linear-gradient(var(--white), var(--white)) 0 100% / 0 1px no-repeat; transition: background-size 0.45s var(--ease); padding-bottom: 2px; }
+.soon__links a:hover, .soon__links a:focus-visible { background-size: 100% 1px; outline: none; }
+.soon__copy { margin: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); }
+/* the TRACE mark at the top, in the wordmark's own lettering */
+.h2-word { color: inherit; font-family: var(--font-trace); font-size: 48px; line-height: 1; }
+.h2-word .lockword { display: block; font-weight: 400; line-height: 0.82; letter-spacing: -0.055em; text-transform: uppercase; margin-left: -0.025em; }
+.h2-word .lock { -webkit-text-stroke-width: max(1px, 0.012em); }
+.h2-word .lock::before { width: max(1px, 0.012em); }
+.h2-word .lock::after { height: max(1px, 0.012em); }
+@media (max-width: 720px) { .h2-word { font-size: 36px; } }

@@ -1,0 +1,30 @@
+<svg width="340" height="215" viewBox="0 0 340 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Amma's NFC inlay (December 2026): four copper-red antenna windings, the jumper loop and bridge traces, and the
+       gold NTAG215 chip pad. Drawn for a landscape card; the lanyard turns it upright for the vertical credential. -->
+  <path d="M 118 142 L 118 197 Q 118 203 124 203 L 318 203 Q 328 203 328 193 L 328 22 Q 328 12 318 12 L 22 12 Q 12 12 12 22 L 12 193 Q 12 203 22 203 L 106 203 L 106 142" stroke="#E04F5F" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="17" y="17" width="306" height="181" rx="8" stroke="#E04F5F" stroke-width="1.35"/>
+  <rect x="22" y="22" width="296" height="171" rx="6" stroke="#E04F5F" stroke-width="1.35"/>
+  <rect x="27" y="27" width="286" height="161" rx="4" stroke="#E04F5F" stroke-width="1.35"/>
+  <path d="M 106 115 L 106 65 Q 106 58 113 58 L 160 58 L 160 95 Q 160 102 167 102 Q 174 102 174 95 L 174 88 L 182 88" stroke="#E04F5F" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 118 115 L 118 72 Q 118 66 124 66 L 145 66" stroke="#E04F5F" stroke-width="1.35" stroke-linecap="round"/>
+  <!-- the chip (Amma, December 2026): satin gold, soft and even, with a fine bevel and engraved contact lines; no
+       raised shadow, so it sits in the card. Its sheen comes from the card's lighting (Lanyard.jsx treats this area
+       as satin metal). The drawing is turned a quarter clockwise onto the upright card: the card's top is this
+       drawing's left, its left is the drawing's bottom. -->
+  <defs>
+    <linearGradient id="chipGold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#C89D42"/>
+      <stop offset="0.4" stop-color="#D6B159"/>
+      <stop offset="0.55" stop-color="#D9B661"/>
+      <stop offset="0.75" stop-color="#CBA34B"/>
+      <stop offset="1" stop-color="#B58D3B"/>
+    </linearGradient>
+  </defs>
+  <rect x="96" y="114" width="32" height="28" rx="4" fill="url(#chipGold)" stroke="#9E7625" stroke-width="0.6"/>
+  <!-- the bevel: a little lighter along the card's top and left edges, a little darker along its bottom and right -->
+  <path d="M 96.9 136.8 L 96.9 119 Q 96.9 114.9 101 114.9 M 96.9 137 Q 96.9 141.1 101 141.1 L 123 141.1" stroke="#E0C070" stroke-opacity="0.45" stroke-width="0.5" fill="none"/>
+  <path d="M 101 114.9 L 123 114.9 Q 127.1 114.9 127.1 119 L 127.1 137 Q 127.1 141.1 123 141.1" stroke="#8A6620" stroke-opacity="0.45" stroke-width="0.5" fill="none"/>
+  <!-- engraved contact lines: the groove, and the faint light on its lower lip -->
+  <path d="M 96 123 L 106 123 L 112 114 M 128 123 L 118 123 L 112 132 L 106 123 M 112 132 L 112 142" transform="translate(0.45 0)" stroke="#E0C070" stroke-opacity="0.35" stroke-width="0.4"/>
+  <path d="M 96 123 L 106 123 L 112 114 M 128 123 L 118 123 L 112 132 L 106 123 M 112 132 L 112 142" stroke="#7A5815" stroke-opacity="0.6" stroke-width="0.45"/>
+</svg>

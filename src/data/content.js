@@ -1,8 +1,9 @@
 // Written content for the sections below the hero. Edit freely.
 
 export const about = [
-  "I’m Amma, a cybersecurity auditor expanding into Identity & Access Management (IAM).",
-  "My work is grounded in understanding security controls, risk, and accountability. I’m building on that foundation through hands-on exploration of identity lifecycles, access governance, and secure authentication.",
+  "Hi, I’m Amma.",
+  "I work in cybersecurity, and I’m most interested in identity and access: making sure the right people can get into the right things.",
+  "This is where I share the labs I’ve built while learning it.",
 ];
 
 // Career roadmap. On the About roadmap every phase shows 8 items, the last 2 being

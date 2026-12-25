@@ -6,15 +6,6 @@ import gsap from "gsap";
 const url = (src) => `${import.meta.env.BASE_URL}${src}`;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// which screenshots belong to which step (screenshot numbers, counted from 1, per step in order), so each
-// step shows its own screenshots beside it instead of one long run of images (Amma, December 2026)
-const STEP_SHOTS = {
-  "entra-id-mfa-lab": [[], [1, 2, 3, 4, 5], [6, 7, 8], [9], [10, 11], [12, 13, 14, 15], [16, 17, 18, 19, 20, 21, 22, 23, 24], [25, 26], [27, 28], []],
-  "okta-mfa-lab": [[4], [5, 6], [7], [8], [9, 10], [11], [], [12], [13, 1, 2, 3], []],
-  "keycloak-sso-lab": [[], [4], [5], [6], [7, 8], [9], [3], [10, 11], [], [12], [], [], [2, 1]],
-  "active-directory-lab": [[1], [2], [3], [4], [5, 6, 7], [8], [9, 10, 11], [12, 13], [14, 15]],
-};
-
 export default function ProjectPage({ p }) {
   const [shot, setShot] = useState(null); // index of the screenshot open large
   const dialogRef = useRef(null);
@@ -46,7 +37,7 @@ export default function ProjectPage({ p }) {
     const ctx = gsap.context(() => {
       gsap.from(".lab__intro > *", { opacity: 0, y: 16, duration: 0.8, ease: "power2.out", stagger: 0.07, delay: 0.15 });
     }, mainRef);
-    const figs = [...mainRef.current.querySelectorAll(".lab__step")];
+    const figs = [...mainRef.current.querySelectorAll(".lab__shot")];
     gsap.set(figs, { opacity: 0, y: 24 });
     const io = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
       if (!isIntersecting) return;
@@ -70,29 +61,24 @@ export default function ProjectPage({ p }) {
         </ul>
       </header>
 
-      {/* each step with its own screenshots beside it; one text size for all the writing */}
+      {list.length > 0 && (
+        <section className="lab__shots" aria-label="Screenshots">
+          {list.map((g, i) => (
+            <figure key={g.src} className="lab__shot">
+              <button type="button" onClick={() => setShot(i)} aria-label={`Open screenshot: ${g.caption}`}>
+                <img src={url(g.src)} alt="" loading={i < 2 ? "eager" : "lazy"} />
+              </button>
+              <figcaption>{g.caption}</figcaption>
+            </figure>
+          ))}
+        </section>
+      )}
+
       <section className="lab__done" aria-label="What I did">
         <h2 className="lab__label mono">what I did</h2>
-        <ol className="lab__steps">
-          {p.points.map((pt, i) => {
-            const mine = (STEP_SHOTS[p.slug]?.[i] || []).filter((n) => list[n - 1]);
-            return (
-              <li key={pt} className={`lab__step${mine.length ? "" : " lab__step--text"}`}>
-                <span className="lab__n mono">{String(i + 1).padStart(2, "0")}</span>
-                <p className="lab__text">{pt}</p>
-                {mine.length > 0 && (
-                  <div className={`lab__thumbs lab__thumbs--${Math.min(mine.length, 3)}`}>
-                    {mine.map((n) => (
-                      <button key={n} type="button" className="lab__thumb" onClick={() => setShot(n - 1)} aria-label={`Open screenshot: ${list[n - 1].caption}`}>
-                        <img src={url(list[n - 1].src)} alt="" loading="lazy" />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <ul className="lab__points">
+          {p.points.map((pt) => <li key={pt}>{pt}</li>)}
+        </ul>
       </section>
 
       {p.next && (

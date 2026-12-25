@@ -23,3 +23,11 @@
 .story__note--certs { left: min(64vw, 900px); top: -34px; }
 @media (max-width: 760px) { .story__note--certs { left: auto; right: max(var(--gutter), 16px); top: -30px; font-size: 22px; } }
 
+/* No big section titles (Amma's choice): the page flows from sentence to work to grid. The titles
+   stay in the page for screen readers and the menu links; delete this block to bring them back. */
+:root:root:root .trail__h { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:root:root:root .trail__mark { display: none; }
+:root:root:root .trail__sec { min-height: 0; padding-top: clamp(48px, 9vh, 104px); }
+:root:root:root .trail__sec:first-child { padding-top: clamp(24px, 5vh, 56px); }
+/* the note now sits over the start of the certifications */
+:root:root:root .story__note--certs { left: auto; right: max(var(--gutter), 16px); top: -18px; }

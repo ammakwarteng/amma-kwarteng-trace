@@ -19,8 +19,8 @@ const SVGNS = "http://www.w3.org/2000/svg";
 
 export default function Trail({ sections, start = 1 }) {
   const wrapRef = useRef(null);
-  // Every section starts closed; the visitor opens what they want to read (Amma, December 2026).
-  const [open, setOpen] = useState(() => new Set());
+  // Every section starts open, so all the work is in view (Amma's request); a title still closes it.
+  const [open, setOpen] = useState(() => new Set(sections.map((s) => s.id)));
   const toggle = (id) =>
     setOpen((prev) => {
       const next = new Set(prev);

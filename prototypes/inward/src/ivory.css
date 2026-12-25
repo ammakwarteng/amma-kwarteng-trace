@@ -1,7 +1,0 @@
-/* Front page on warm ivory (December 2026, Amma's choice). Everything else on the front page is unchanged: the same
-   lanyard, words, layout and fonts; only the background is warm ivory and its text is dark so it stays readable.
-   About and the rest keep their original dark ground. Remove this file's import in main.jsx to go back. */
-html, body, #root { background: #e9e4dc; }
-.words, .words .line, .words .line *, .cue, .cue *, .signature, .signature * { color: #242120; }
-.layer--about, .layer--interior { background: var(--ink); }
-.stage .signature.font-editorial, .stage p.signature { color: #242120; }

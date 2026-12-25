@@ -1,3 +1,6 @@
+import { stageBySlug } from "./data.js";
+import StagePage from "./StagePage.jsx";
+import OwnerPage from "./OwnerPage.jsx";
 import SchoolPage from "./SchoolPage.jsx";
 import CtfPage from "./CtfPage.jsx";
 import ProjectPage from "./ProjectPage.jsx";
@@ -6,8 +9,10 @@ import "./roadmap.css";
 
 // The career roadmap pages: /roadmap/<stage> for everyone, /owner for the owner's sign-in.
 export default function RoadmapApp({ path }) {
-  // the roadmap was taken off the site (Amma's choice, December 2026): /roadmap/... and /owner now show
-  // "not found". The pages stay in this folder and the data in Supabase, to bring back if she wants.
+  const m = path.match(/^\/roadmap\/([a-z0-9-]+)\/?$/);
+  // old links to the earlier first stages (help desk, cybersecurity auditor) open the first roadmap page
+  const asked = m && (["help-desk", "cybersecurity-auditor"].includes(m[1]) ? "iam-analyst" : m[1]);
+  const slug = asked && stageBySlug(asked) ? asked : null;
   const page = path.replace(/\/$/, "");
   const lab = projects.find((p) => p.slug && page === `/projects/${p.slug}`);
   const toPortfolio = page === "/school" || page === "/ctf" || !!lab;
@@ -21,7 +26,7 @@ export default function RoadmapApp({ path }) {
         </a>
         <a className="rm-bar__back mono" href={lab ? "/#projects" : toPortfolio ? "/" : "/#about"}>{toPortfolio ? "← portfolio" : "← about · roadmap"}</a>
       </header>
-      {page === "/school" ? <SchoolPage /> : page === "/ctf" ? <CtfPage /> : lab ? <ProjectPage p={lab} /> : (
+      {page === "/owner" ? <OwnerPage /> : page === "/school" ? <SchoolPage /> : page === "/ctf" ? <CtfPage /> : lab ? <ProjectPage p={lab} /> : slug ? <StagePage slug={slug} /> : (
         <main className="rm" id="main">
           <header className="rm-head">
             <p className="rm-kicker mono">404 · not found</p>

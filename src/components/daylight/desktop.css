@@ -87,7 +87,7 @@
 :root:root #projects .project__lead button:focus-visible img { filter: none; }
 :root:root #projects .project__meta { position: relative; z-index: 1; padding-top: 4px; border-top: 0; }
 :root:root #projects .project > :not(.project__no, .project__rule) { position: relative; z-index: 1; }
-:root:root #projects .project__name { font-size: clamp(28px, 2.6vw, 44px); font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+:root:root #projects .project__name { font-size: clamp(28px, 2.6vw, 44px); letter-spacing: -0.055em; }
 :root:root #projects .project__gallery button { border-radius: 0; }
 :root:root #projects .project__gallery img { filter: grayscale(1); transition: filter 0.4s; }
 @media (hover: hover) { :root:root #projects .project__gallery button:hover img { filter: none; } }

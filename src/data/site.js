@@ -60,13 +60,13 @@ export const volunteering = [];
 // Sections in the menu and on the page. Set ready: true once a section has
 // real content; sections that are not ready stay hidden everywhere.
 export const navItems = [
-  { id: "about", label: "About", kicker: "the profile", ready: false },
+  { id: "about", label: "About", kicker: "the profile", ready: true },
   { id: "portfolio", label: "Portfolio", kicker: "the portfolio", ready: false },
   { id: "projects", label: "Projects", kicker: "the work", ready: true },
-  { id: "skills", label: "Skills", kicker: "the craft", ready: false },
-  { id: "certifications", label: "Certifications", kicker: "the credentials", ready: false },
-  { id: "community", label: "Community", kicker: "the network", ready: false },
+  { id: "skills", label: "Skills", kicker: "the craft", ready: true },
+  { id: "certifications", label: "Certifications", kicker: "the credentials", ready: true },
+  { id: "community", label: "Community", kicker: "the network", ready: true },
   { id: "volunteer", label: "Volunteer", kicker: "giving back", ready: false },
-  { id: "resume", label: "Resume", kicker: "the record", ready: false },
-  { id: "contact", label: "Contact", kicker: "get in touch", ready: false },
+  { id: "resume", label: "Resume", kicker: "the record", ready: true },
+  { id: "contact", label: "Contact", kicker: "get in touch", ready: true },
 ].filter((item) => item.ready);

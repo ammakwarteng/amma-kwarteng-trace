@@ -58,16 +58,15 @@
 /* ---------- Build. Break. Learn. ---------- */
 .kw { --ink: var(--white); --paper: transparent; position: relative; isolation: isolate; overflow: hidden; margin: 0 0 30px;
   padding: clamp(44px, 10vw, 150px) clamp(18px, 4vw, 72px); background: var(--paper); color: var(--ink); text-align: left; }
-.kw__words { margin: 0; display: grid; row-gap: 0.1em; font-family: var(--font-display); font-weight: 600; font-size: 23vw; line-height: 0.78;
-  letter-spacing: -0.05em; text-transform: uppercase; }
+.kw__words { margin: 0; display: grid; row-gap: 0.14em; font-family: var(--font-display); font-weight: 400; font-size: 23vw; line-height: 0.8;
+  letter-spacing: -0.065em; text-transform: uppercase; }
 /* each word in its own row and its own mask */
 .kw__line { display: block; width: max-content; overflow: hidden; padding: 0.04em 0.05em; }
 .kw__w { display: block; white-space: nowrap; }
 .kw__line:nth-child(1) { justify-self: start; }
-/* a diagonal: heavy Build on the left, a smaller, widely spaced outlined Break in the centre, a light Learn on the right */
-.kw__line:nth-child(2) { justify-self: center; font-size: 0.64em; }
-.kw__line:nth-child(2) .kw__w { color: transparent; -webkit-text-stroke: max(1.2px, 0.006em) var(--ink); letter-spacing: 0.05em; font-weight: 500; }
-.kw__line:nth-child(3) { justify-self: end; font-weight: 300; }
+.kw__line:nth-child(2) { justify-self: end; }
+.kw__line:nth-child(2) .kw__w { color: transparent; -webkit-text-stroke: max(1.5px, 0.0055em) var(--ink); }
+.kw__line:nth-child(3) { justify-self: start; margin-left: 15%; }
 /* the travelling fill: every word outlined, a solid fill wiped in and out through the letters */
 .kw.is-cycling .kw__w { color: transparent; -webkit-text-stroke: max(1.5px, 0.0055em) var(--ink);
   background-image: linear-gradient(var(--ink), var(--ink)); background-repeat: no-repeat;

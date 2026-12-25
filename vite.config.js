@@ -22,10 +22,8 @@ export default defineConfig({
         mkdirSync(`dist/${page}`, { recursive: true });
         copyFileSync("dist/index.html", `dist/${page}/index.html`);
       }
-      // the homepage shows the inward redesign (Amma's choice, December 2026); the other pages keep
-      // the app above. Delete these lines to bring the coming soon notice back on the homepage.
-      const home = "dist/preview/inward/index.html";
-      if (existsSync(home)) writeFileSync("dist/index.html", readFileSync(home, "utf8").replace(/\s*<meta name="robots"[^>]*>/, ""));
+      // the homepage shows the coming soon notice (Amma, December 2026). To show the inward preview on the
+      // homepage again, copy dist/preview/inward/index.html over dist/index.html here.
     },
   }],
   base: "/",

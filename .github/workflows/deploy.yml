@@ -25,11 +25,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: prototypes/inward/package-lock.json
+      # the live site (December 2026): the lanyard experience in prototypes/inward. It reads its content from
+      # src/data. The previous site stays in src/ and can be published again by restoring the old build steps.
       - run: npm ci
+        working-directory: prototypes/inward
       - run: npm run build
+        working-directory: prototypes/inward
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: prototypes/inward/dist
 
   deploy:
     needs: build

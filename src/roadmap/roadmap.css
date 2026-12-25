@@ -432,30 +432,27 @@ button.ar__row:focus-visible { outline: 1px solid var(--white); outline-offset: 
 /* the lab's name: a plain heading in the page, no big crosshair title */
 .lab__title { margin: 0; font-weight: 400; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.05; letter-spacing: -0.045em; color: var(--white); max-width: 22ch; }
 
-/* ---------- lab page, organized (Amma, December 2026) ----------
-   Each part is a labelled section: the label on the left, the content on the right, one fine line
-   between parts. All the writing (summary, steps, why it matters) shares one text size. */
-.rm--lab .rm-goal, .lab__points li, .lab__statement { font-size: clamp(16px, 1.35vw, 18px); line-height: 1.55; letter-spacing: -0.01em; }
-.lab__sec { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 16px clamp(24px, 4vw, 64px);
-  margin-top: clamp(48px, 8vh, 88px); padding-top: 20px; border-top: 1px solid var(--line); }
-.lab__sec .lab__label { align-self: start; }
-.lab__count { letter-spacing: 0.14em; }
-.lab__points { margin: 0; padding: 0; list-style: none; display: grid; }
-.lab__points li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 0 12px; padding: 16px 0; border-bottom: 1px solid var(--line); max-width: 72ch; }
-.lab__points li:first-child { padding-top: 0; }
-.lab__points li:last-child { border-bottom: 0; }
-.lab__n { font-size: 11px; letter-spacing: 0.12em; padding-top: 0.35em; }
+/* ---------- lab page: each step with its screenshots (Amma, December 2026) ----------
+   All the writing (summary, steps, why it matters) shares one text size. A step's screenshots sit
+   beside it as small thumbnails; selecting one opens it large with its caption. */
+.rm--lab .rm-goal, .lab__text, .lab__statement { font-size: clamp(16px, 1.35vw, 18px); line-height: 1.55; letter-spacing: -0.01em; }
 .lab__statement { margin: 0; max-width: 72ch; }
-.lab__shots { display: grid; columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 36px) clamp(14px, 1.6vw, 20px); align-items: start; }
-.lab__shot { margin: 0; break-inside: auto; display: grid; gap: 10px; }
-.lab__shot:first-child { grid-column: auto; column-span: none; }
-.lab__shot button { aspect-ratio: 16 / 10; overflow: hidden; background: #111; }
-.lab__shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.lab__shot figcaption { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 8px; font-size: 13px; line-height: 1.45; }
-.lab__shot figcaption .lab__n { padding-top: 0.2em; }
-@media (max-width: 900px) { .lab__shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lab__steps { margin: 0; padding: 0; list-style: none; display: grid; }
+.lab__step { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr); gap: 12px clamp(20px, 3vw, 40px); padding: 22px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.lab__step:first-child { padding-top: 4px; }
+.lab__step:last-child { border-bottom: 0; }
+.lab__step--text .lab__text { grid-column: 2 / -1; max-width: 72ch; }
+.lab__n { font-size: 11px; letter-spacing: 0.12em; padding-top: 0.4em; }
+.lab__text { margin: 0; }
+.lab__thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lab__thumbs--1 { grid-template-columns: minmax(0, 1fr); }
+.lab__thumbs--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lab__thumb { display: block; padding: 0; border: 0; background: #111; cursor: zoom-in; aspect-ratio: 16 / 10; overflow: hidden; }
+.lab__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: opacity 0.25s; }
+.lab__thumb:hover img { opacity: 0.85; }
+.lab__thumb:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
 @media (max-width: 760px) {
-  .lab__sec { grid-template-columns: 1fr; }
-  .lab__sec .lab__label { position: static; }
-  .lab__shots { grid-template-columns: 1fr; }
+  .lab__step { grid-template-columns: 30px minmax(0, 1fr); }
+  .lab__thumbs { grid-column: 2; }
+  .lab__step--text .lab__text { grid-column: 2; }
 }

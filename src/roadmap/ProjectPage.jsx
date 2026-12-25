@@ -61,30 +61,35 @@ export default function ProjectPage({ p }) {
         </ul>
       </header>
 
-      {list.length > 0 && (
-        <section className="lab__shots" aria-label="Screenshots">
-          {list.map((g, i) => (
-            <figure key={g.src} className="lab__shot">
-              <button type="button" onClick={() => setShot(i)} aria-label={`Open screenshot: ${g.caption}`}>
-                <img src={url(g.src)} alt="" loading={i < 2 ? "eager" : "lazy"} />
-              </button>
-              <figcaption>{g.caption}</figcaption>
-            </figure>
-          ))}
-        </section>
-      )}
-
-      <section className="lab__done" aria-label="What I did">
-        <h2 className="lab__label mono">what I did</h2>
-        <ul className="lab__points">
-          {p.points.map((pt) => <li key={pt}>{pt}</li>)}
-        </ul>
+      {/* organized in labelled sections (Amma, December 2026): what I did, why it matters, then the
+          screenshots; one text size for all the writing */}
+      <section className="lab__sec" aria-labelledby="lab-done">
+        <h2 className="lab__label mono" id="lab-done">What I did</h2>
+        <ol className="lab__points">
+          {p.points.map((pt, i) => <li key={pt}><span className="lab__n mono">{String(i + 1).padStart(2, "0")}</span><span>{pt}</span></li>)}
+        </ol>
       </section>
 
       {p.next && (
-        <section className="lab__why" aria-label="Why it matters">
-          <h2 className="lab__label mono">why it matters</h2>
+        <section className="lab__sec" aria-labelledby="lab-why">
+          <h2 className="lab__label mono" id="lab-why">Why it matters</h2>
           <p className="lab__statement">{p.next}</p>
+        </section>
+      )}
+
+      {list.length > 0 && (
+        <section className="lab__sec" aria-labelledby="lab-shots">
+          <h2 className="lab__label mono" id="lab-shots">Screenshots <span className="lab__count">({list.length})</span></h2>
+          <div className="lab__shots">
+            {list.map((g, i) => (
+              <figure key={g.src} className="lab__shot">
+                <button type="button" onClick={() => setShot(i)} aria-label={`Open screenshot: ${g.caption}`}>
+                  <img src={url(g.src)} alt="" loading="lazy" />
+                </button>
+                <figcaption><span className="lab__n mono">{String(i + 1).padStart(2, "0")}</span>{g.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
         </section>
       )}
 

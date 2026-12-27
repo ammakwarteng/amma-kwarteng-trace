@@ -130,6 +130,25 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 @keyframes copy-reveal{0%,64%{opacity:0} 86%,100%{opacity:1}}
 @keyframes signature-reveal{0%,88%{opacity:0;clip-path:inset(-0.6em 100% -0.6em -0.4em)} 100%{opacity:1;clip-path:inset(-0.6em -0.4em -0.6em -0.4em)}}
 @media(max-width:600px){:root{--lt:28px}}
+
+/* ---- the closed envelope (Amma's PNG, December 2026) ----
+   Her closed-envelope PNG, lined up with the open one: same pocket size, same hinge. The flap is two-sided: the
+   front is the embossed flap of the closed PNG, the reverse is the lace flap of the open PNG. It turns upward on the
+   hinge; past halfway its lace side shows and it drops behind the letter. The rest of the closed PNG (its side and
+   bottom panels) stays until then, when the open PNG's pocket takes over. */
+.png-c{position:absolute;display:block;max-width:none;width:138.918%;height:auto;left:-19.416%;top:-103.28%;pointer-events:none;user-select:none}
+.flap-layer{z-index:6;perspective:1100px;animation:envelope-move 5.2s cubic-bezier(.25,.75,.18,1) both,flap-depth 5.2s linear both}
+.flap3d{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 0;animation:flap-turn 5.2s both}
+.flap-front{clip-path:polygon(13.98% 50.3%,85.9% 50.3%,49.94% 91.9%);backface-visibility:hidden}
+.flap-back{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 0;transform:rotateX(180deg);backface-visibility:hidden}
+.flap-lace{clip-path:polygon(14.1% 50.7%,50.16% 0%,85.85% 50.7%);backface-visibility:hidden}
+.closed-panels{z-index:5;border-radius:0;animation:envelope-move 5.2s cubic-bezier(.25,.75,.18,1) both,exterior-out 5.2s linear both}
+.closed-panels .png-c{clip-path:polygon(13.98% 50.3%,49.94% 91.9%,85.9% 50.3%,85.9% 100%,13.98% 100%)}
+.png-pocket{animation:none;clip-path:polygon(13.9% 50.45%,86.1% 50.45%,86.1% 100%,13.9% 100%)}
+.closing .flap3d{animation-direction:reverse}
+@keyframes flap-turn{0%,12%{transform:rotateX(0);animation-timing-function:cubic-bezier(.45,0,.55,1)} 40%,100%{transform:rotateX(180deg)}}
+@keyframes flap-depth{0%,26%{z-index:6} 26.01%,100%{z-index:2}}
+@keyframes exterior-out{0%,26%{visibility:visible} 26.01%,100%{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important}
  }
@@ -139,14 +158,10 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 <main>
 <p class="masthead">Coming soon</p>
 <section class="stage" aria-label="An envelope revealing a personal note">
-  <div class="envelope-layer back paper-texture" aria-hidden="true"></div>
-  <div class="envelope-layer lid-layer" aria-hidden="true"><div class="lid">
-    <div class="lid-face paper-texture">
-      <div class="wordmark"><span class="name">The Identity</span><span class="archive">Archive</span></div>
-    </div>
-    <div class="lid-face lid-inner paper-texture"></div>
+  <div class="envelope-layer flap-layer" aria-hidden="true"><div class="flap3d">
+    <img class="png-c flap-front" src="envelope-closed.png" alt="">
+    <div class="flap-back"><img class="png flap-lace" src="envelope-open.png" alt=""></div>
   </div></div>
-  <div class="envelope-layer flap-layer" aria-hidden="true"><img class="png png-flap" src="envelope-open.png" alt=""></div>
   <div class="envelope-layer slot">
   <article class="letter" aria-label="A note from Amma Kwarteng">
     <div class="letter-content">
@@ -161,6 +176,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
   </article>
   </div>
   <div class="envelope-layer pocket-layer" aria-hidden="true"><img class="png png-pocket" src="envelope-open.png" alt=""></div>
+  <div class="envelope-layer closed-panels" aria-hidden="true"><img class="png-c" src="envelope-closed.png" alt=""></div>
 </section>
 <div class="controls">
   <button id="replay" type="button" aria-pressed="false">Close envelope</button>

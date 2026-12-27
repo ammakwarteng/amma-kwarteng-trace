@@ -11,19 +11,19 @@
 @font-face{font-family:Cormorant;src:url("cormorant.ttf") format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:Cormorant;src:url("cormorant-italic.ttf") format("truetype");font-style:italic;font-weight:400;font-display:swap}
 @font-face{font-family:Calligraphy;src:url("great-vibes.woff2") format("woff2");font-display:swap}
-:root{color-scheme:dark;--black:#100f10;--rose:#ba8991;--ink:#312327;--paper:#eadadd;--paper-image:url("paper.png");--env-w:min(632px,calc(100vw - 34px));--env-h:clamp(165px,44vw,284px);--start:218px;--end:520px}
+:root{color-scheme:dark;--black:#100f10;--rose:#ba8991;--ink:#312327;--paper:#eadadd;--paper-image:url("paper.png");--env-w:min(632px,calc(100vw - 34px));--env-h:calc(var(--env-w) * 472 / 1158);--lt:24px;--start:218px;--end:520px}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--black)}
 body{font-family:DM,sans-serif;color:#f3e8e9;min-height:100svh}
 main{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:30px 12px 18px;overflow:hidden}
 .masthead{font-size:10px;letter-spacing:.29em;text-transform:uppercase;color:#cc9da6;text-align:center;white-space:nowrap;margin:0 0 12px}
 .stage{width:min(780px,100%);height:810px;position:relative;isolation:isolate;perspective:1400px}
-.envelope-layer{position:absolute;left:50%;width:var(--env-w);height:var(--env-h);top:var(--start);transform:translateX(-50%);border-radius:5px;animation:envelope-move 4.3s cubic-bezier(.25,.75,.18,1) both}
+.envelope-layer{position:absolute;left:50%;width:var(--env-w);height:var(--env-h);top:var(--start);transform:translateX(-50%);border-radius:5px;animation:envelope-move 5.2s cubic-bezier(.25,.75,.18,1) both}
 .paper-texture{background-color:#c6969b;background-image:var(--paper-image);background-repeat:no-repeat;background-size:5200px auto;background-position:-1000px -750px}
 .back{z-index:1;box-shadow:0 14px 50px #0008,0 0 0 1px #d6aaa7;filter:brightness(.93);overflow:hidden}
 .back:after{content:"";position:absolute;inset:6px;border:1px solid #f5c2b94d;border-radius:3px}
-.lid-layer{z-index:5;animation:envelope-move 4.3s cubic-bezier(.25,.75,.18,1) both,lid-depth 4.3s linear both;perspective:1000px}
-.lid{width:100%;height:86%;position:absolute;left:0;top:0;transform-origin:top center;transform-style:preserve-3d;animation:lid-open 4.3s cubic-bezier(.33,.04,.13,1) both}
+.lid-layer{z-index:5;animation:envelope-move 5.2s cubic-bezier(.25,.75,.18,1) both,lid-depth 5.2s linear both;perspective:1000px}
+.lid{width:100%;height:86%;position:absolute;left:0;top:0;transform-origin:top center;transform-style:preserve-3d;animation:lid-open 5.2s cubic-bezier(.33,.04,.13,1) both}
 .lid-face{position:absolute;inset:0;border-radius:3px;backface-visibility:hidden;filter:brightness(1.04);box-shadow:0 4px 6px #45242655}
 .lid-face:not(.lid-inner){background-size:142.75% 191.76%;background-position:50% 42.24%;filter:none}
 .lid-inner{transform:rotateX(180deg);filter:brightness(.83)}
@@ -37,15 +37,15 @@ main{min-height:100svh;display:flex;flex-direction:column;align-items:center;pad
 .fold-right{clip-path:polygon(100% 0,46% 54%,100% 100%);filter:brightness(.99)}
 .fold-bottom{clip-path:polygon(0 100%,0 96%,46% 47%,50% 44%,54% 47%,100% 96%,100% 100%);filter:brightness(1.01);border-bottom:1px solid #f5c7c14f}
 .pocket:after{content:"";position:absolute;inset:0;border-radius:5px;border-bottom:1px solid #efbfbf66;pointer-events:none}
-.letter{position:absolute;z-index:3;width:min(540px,calc(100vw - 65px));min-height:428px;left:50%;top:48px;transform:translateX(-50%);padding:41px 48px 34px;background:#ecdde1;color:var(--ink);box-shadow:0 8px 28px #0003,0 1px 0 #f8e9eb inset;border:1px solid #f4e7e9;border-radius:1px;transform-origin:center bottom;animation:letter-rise 4.3s cubic-bezier(.24,.72,.18,1) both}
+.letter{position:absolute;z-index:3;width:min(540px,calc(100vw - 65px));min-height:428px;left:50%;top:48px;transform:translateX(-50%);padding:41px 48px 34px;background:#ecdde1;color:var(--ink);box-shadow:0 8px 28px #0003,0 1px 0 #f8e9eb inset;border:1px solid #f4e7e9;border-radius:1px;transform-origin:center bottom;animation:letter-rise 5.2s cubic-bezier(.24,.72,.18,1) both}
 .letter:before{position:absolute;content:"";inset:11px;border:1px solid #bd90964a;pointer-events:none}
-.letter-content{position:relative;z-index:1;animation:copy-reveal 4.3s ease both}
+.letter-content{position:relative;z-index:1;animation:copy-reveal 5.2s ease both}
 .letter .eyebrow{font-size:10px;letter-spacing:.21em;color:#79555e;text-transform:uppercase;margin:0 0 20px}
 h1{font-family:Cormorant,Georgia,serif;font-weight:400;letter-spacing:-.04em;font-size:clamp(32px,5.7vw,52px);line-height:.95;margin:0 0 20px}
 h1 em{font-weight:400;display:block;color:#855261}
 .bio{font-size:15px;line-height:1.62;max-width:440px}
 .bio p{margin:0 0 13px}
-.signature{font-family:Calligraphy,Cormorant,cursive;font-size:56px;line-height:1.25;margin:14px 0 0;padding:0 4px;text-align:right;transform:rotate(-5deg);color:#82505c;animation:signature-reveal 4.3s ease both}
+.signature{font-family:Calligraphy,Cormorant,cursive;font-size:56px;line-height:1.25;margin:14px 0 0;padding:0 4px;text-align:right;transform:rotate(-5deg);color:#82505c;animation:signature-reveal 5.2s ease both}
 .signature span{display:inline-block}
 .controls{margin-top:0;text-align:center;color:#ba9da4}
 button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.8;padding:10px}
@@ -63,7 +63,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 .closing .envelope-layer,.closing .lid,.closing .letter,.closing .letter-content,.closing .signature{animation-direction:reverse}
 .closing #replay{animation:none}
 .reset *, .reset *::before, .reset *::after{animation:none!important}
-#replay{animation:controls-reveal 4.3s linear both}
+#replay{animation:controls-reveal 5.2s linear both}
 @keyframes envelope-move{0%,37%{top:var(--start)} 85%,100%{top:var(--end)}}
 @keyframes lid-open{0%,16%{transform:rotateX(0)} 45%,100%{transform:rotateX(-179deg)}}
 @keyframes lid-depth{0%,28%{z-index:5} 29%,100%{z-index:2}}
@@ -99,6 +99,37 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
  .bio{font-size:13.4px}
  h1{font-size:32px}
 }
+
+/* ---- the open envelope (Amma's PNG, December 2026) ----
+   The closed envelope is her embossed exterior. Its flap lifts, then her open-envelope image takes over: the lace
+   flap finishes opening upward, the lace shows for a moment, and the letter slides out from behind the pocket.
+   The open envelope is her PNG as is: two copies of it, one clipped to the flap (behind the letter) and one to the
+   pocket (in front of it). Nothing of the envelope or lace is drawn in CSS. */
+.lid-face:not(.lid-inner){background-size:142.75% 211.4%;background-position:50% 42.96%}
+.lid{animation-name:lid-open-up}
+.lid-layer{animation:envelope-move 5.2s cubic-bezier(.25,.75,.18,1) both,exterior-out 5.2s linear both}
+.back{animation:envelope-move 5.2s cubic-bezier(.25,.75,.18,1) both,exterior-out 5.2s linear both}
+.flap-layer{z-index:2;perspective:900px;border-radius:0}
+.slot{z-index:3;border-radius:0;clip-path:inset(-2000px -2000px 0 -2000px)}
+.pocket-layer{z-index:4;border-radius:0}
+.png{position:absolute;display:block;max-width:none;width:139.637%;height:auto;left:-19.775%;top:-103.814%;pointer-events:none;user-select:none}
+.png-flap{clip-path:polygon(14.1% 50.7%,50.16% 0%,85.85% 50.7%);transform-origin:50% 50.41%;animation:flap-open 5.2s cubic-bezier(.3,.1,.2,1) both}
+.png-pocket{clip-path:polygon(13.9% 50.2%,86.1% 50.2%,86.1% 100%,13.9% 100%);animation:open-in 5.2s linear both}
+.slot .letter{top:0;animation-name:letter-slide;animation-timing-function:cubic-bezier(.3,.6,.2,1)}
+.closing .png-flap,.closing .png-pocket{animation-direction:reverse}
+@keyframes envelope-move{0%,54%{top:var(--start)} 92%,100%{top:var(--end)}}
+@keyframes lid-open-up{0%,12%{transform:rotateX(0)} 27%,100%{transform:rotateX(-90deg)}}
+@keyframes exterior-out{0%,27%{visibility:visible} 27.01%,100%{visibility:hidden}}
+@keyframes open-in{0%,27%{visibility:hidden} 27.01%,100%{visibility:visible}}
+@keyframes flap-open{0%,27%{visibility:hidden;transform:rotateX(-90deg)} 27.01%{visibility:visible;transform:rotateX(-90deg)} 41%,100%{visibility:visible;transform:rotateX(0)}}
+@keyframes letter-slide{
+ 0%,54%{visibility:hidden;transform:translateX(-50%) translateY(40px)}
+ 54.01%{visibility:visible;transform:translateX(-50%) translateY(40px)}
+ 91%,100%{visibility:visible;transform:translateX(-50%) translateY(calc(var(--lt) - var(--end)))}
+}
+@keyframes copy-reveal{0%,64%{opacity:0} 86%,100%{opacity:1}}
+@keyframes signature-reveal{0%,88%{opacity:0;clip-path:inset(-0.6em 100% -0.6em -0.4em)} 100%{opacity:1;clip-path:inset(-0.6em -0.4em -0.6em -0.4em)}}
+@media(max-width:600px){:root{--lt:28px}}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important}
  }
@@ -115,6 +146,8 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
     </div>
     <div class="lid-face lid-inner paper-texture"></div>
   </div></div>
+  <div class="envelope-layer flap-layer" aria-hidden="true"><img class="png png-flap" src="envelope-open.png" alt=""></div>
+  <div class="envelope-layer slot">
   <article class="letter" aria-label="A note from Amma Kwarteng">
     <div class="letter-content">
       <p class="eyebrow">The Identity Archive</p>
@@ -126,7 +159,8 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
       <p class="signature"><span>Amma Kwarteng</span></p>
     </div>
   </article>
-  <div class="envelope-layer pocket" aria-hidden="true"><div class="fold fold-left paper-texture"></div><div class="fold fold-right paper-texture"></div><div class="fold fold-bottom paper-texture"></div></div>
+  </div>
+  <div class="envelope-layer pocket-layer" aria-hidden="true"><img class="png png-pocket" src="envelope-open.png" alt=""></div>
 </section>
 <div class="controls">
   <button id="replay" type="button" aria-pressed="false">Close envelope</button>

@@ -170,6 +170,9 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 .seal:focus-visible{outline:1px solid #f3e5e7;outline-offset:4px}
 .closing .seal{animation-direction:reverse}
 .sealed *,.sealed *::before,.sealed *::after{animation-play-state:paused!important}
+
+/* the envelope starts low enough that its lace flap, fully open, stays clear of "Coming soon" */
+:root,:root[style]{--start:calc(var(--env-h) * 1.02 + 22px)}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important}
  }

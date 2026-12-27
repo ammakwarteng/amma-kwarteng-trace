@@ -174,9 +174,10 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 /* the envelope starts low enough that its lace flap, fully open, stays clear of "Coming soon" */
 :root,:root[style]{--start:calc(var(--env-h) * 1.02 + 22px)}
 
-/* the hidden "Close envelope" button takes no room until it appears, so the row below the envelope stays centred */
-#replay{white-space:nowrap;overflow:hidden;animation-name:replay-reveal}
-@keyframes replay-reveal{0%,95%{visibility:hidden;opacity:0;max-width:0;padding-left:0;padding-right:0;margin-right:-14px} 100%{visibility:visible;opacity:.8;max-width:240px;padding-left:10px;padding-right:10px;margin-right:0}}
+
+/* the seal sits on the pocket at the flap's point and stays there: the flap lifts out from under it */
+.seal-layer{z-index:7;border-radius:0;pointer-events:none}
+.seal-layer .seal{pointer-events:auto;animation:none}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important}
  }
@@ -188,7 +189,6 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 <section class="stage" aria-label="An envelope revealing a personal note">
   <div class="envelope-layer flap-layer"><div class="flap3d">
     <img class="png-c flap-front" src="envelope-closed-v2.png" alt="">
-    <button class="seal" id="seal" type="button" aria-label="Open the envelope"><img src="wax-seal.png" alt=""></button>
     <div class="flap-back" aria-hidden="true"><img class="png flap-lace" src="envelope-open.png" alt=""></div>
   </div></div>
   <div class="envelope-layer slot">
@@ -205,9 +205,9 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
   </div>
   <div class="envelope-layer pocket-layer" aria-hidden="true"><img class="png png-pocket" src="envelope-open.png" alt=""></div>
   <div class="envelope-layer closed-panels" aria-hidden="true"><img class="png-c" src="envelope-closed-v2.png" alt=""></div>
+  <div class="envelope-layer seal-layer"><button class="seal" id="seal" type="button" aria-label="Open the envelope"><img src="wax-seal.png" alt=""></button></div>
 </section>
 <div class="controls">
-  <button id="replay" type="button" aria-pressed="false">Close envelope</button>
   <div class="music">
     <button id="music" type="button" aria-pressed="false">Play music</button>
   </div>
@@ -216,22 +216,20 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
     <li><a href="https://github.com/ammakwarteng" target="_blank" rel="noopener noreferrer">GitHub</a></li>
     <li><a id="email" href="#">Email</a></li>
   </ul>
-  <p class="music-now" id="music-now" aria-live="polite"></p>
 </div>
 </main>
 <script>
 const stage=document.querySelector('.stage');
-const replay=document.getElementById('replay');
+const seal=document.getElementById('seal');
 // open and close the envelope: closing plays the opening backwards (Amma, December 2026)
-replay.addEventListener('click',()=>{
+const toggle=()=>{
   const closing=!document.body.classList.contains('closing');
   document.body.classList.add('reset');
   void document.body.offsetHeight;
   document.body.classList.remove('reset');
   document.body.classList.toggle('closing',closing);
-  replay.textContent=closing?'Open envelope':'Close envelope';
-  replay.setAttribute('aria-pressed',String(closing));
-});
+  seal.setAttribute('aria-label',closing?'Open the envelope':'Close the envelope');
+};
 // fit: the envelope stops just under the letter; on short screens the whole stage scales down to fit
 (()=>{
   const root=document.documentElement,letter=document.querySelector('.letter'),main=document.querySelector('main');
@@ -244,23 +242,22 @@ replay.addEventListener('click',()=>{
   };
   fit(); addEventListener('resize',fit); document.fonts&&document.fonts.ready.then(fit);
 })();
-// the seal: tapping it opens the envelope; after closing, it opens it again
-document.getElementById('seal').addEventListener('click',()=>{
-  if(document.body.classList.contains('sealed'))document.body.classList.remove('sealed');
-  else if(document.body.classList.contains('closing'))replay.click();
+// the seal: tapping it opens the envelope, and tapping it again closes it (Amma, December 2026)
+seal.addEventListener('click',()=>{
+  if(document.body.classList.contains('sealed')){document.body.classList.remove('sealed');seal.setAttribute('aria-label','Close the envelope');}
+  else toggle();
 });
 // email: put together in the browser, so the full address is never written in the page
 (()=>{const u=['ammaafram','kwarteng'].join('.'),d=['gmail','com'].join('.');document.getElementById('email').href='mai'+'lto:'+u+'@'+d;})();
 // music: only plays when the visitor presses Play; Erik Satie's Gymnopédies (public domain recordings from Musopen)
 (()=>{
   const tracks=[['gymnopedie-1.m4a','Gymnopédie No. 1']];
-  const btn=document.getElementById('music'),now=document.getElementById('music-now');
+  const btn=document.getElementById('music');
   const audio=new Audio(); audio.preload='none'; audio.volume=.6; let i=0;
-  const show=()=>{now.textContent=audio.paused?'':'Erik Satie · '+tracks[i][1];};
   const load=()=>{audio.src=tracks[i][0];};
   audio.addEventListener('ended',()=>{i=(i+1)%tracks.length;load();audio.play().catch(()=>{});});
-  audio.addEventListener('play',()=>{btn.textContent='Pause music';btn.setAttribute('aria-pressed','true');show();});
-  audio.addEventListener('pause',()=>{btn.textContent='Play music';btn.setAttribute('aria-pressed','false');show();});
+  audio.addEventListener('play',()=>{btn.textContent='Pause music';btn.setAttribute('aria-pressed','true');});
+  audio.addEventListener('pause',()=>{btn.textContent='Play music';btn.setAttribute('aria-pressed','false');});
   btn.addEventListener('click',()=>{if(!audio.src)load(); audio.paused?audio.play().catch(()=>{}):audio.pause();});
 })();
 </script>

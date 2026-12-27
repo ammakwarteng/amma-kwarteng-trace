@@ -123,8 +123,8 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 @keyframes open-in{0%,27%{visibility:hidden} 27.01%,100%{visibility:visible}}
 @keyframes flap-open{0%,27%{visibility:hidden;transform:rotateX(-90deg)} 27.01%{visibility:visible;transform:rotateX(-90deg)} 41%,100%{visibility:visible;transform:rotateX(0)}}
 @keyframes letter-slide{
- 0%,54%{visibility:hidden;transform:translateX(-50%) translateY(40px)}
- 54.01%{visibility:visible;transform:translateX(-50%) translateY(40px)}
+ 0%,54%{visibility:hidden;transform:translateX(-50%) translateY(calc(var(--env-h) * .9))}
+ 54.01%{visibility:visible;transform:translateX(-50%) translateY(calc(var(--env-h) * .9))}
  91%,100%{visibility:visible;transform:translateX(-50%) translateY(calc(var(--lt) - var(--end)))}
 }
 @keyframes copy-reveal{0%,64%{opacity:0} 86%,100%{opacity:1}}
@@ -185,6 +185,13 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 /* phones: the letter is narrower than the envelope, as it is on a laptop, so the envelope and lace show on both
    sides of it and it reads as coming out of the envelope rather than sitting on top of it */
 @media(max-width:600px){.letter,.letter[class]{width:calc(var(--env-w) * .85);padding-left:20px;padding-right:20px;padding-bottom:42px}}
+
+/* the pocket as a real envelope: the card goes down inside it. Behind the card, the back of the envelope; in front,
+   only the side and bottom flaps (below the V folds of Amma's PNG), so the card shows down into the V */
+.back-layer{z-index:2;border-radius:0}
+.png-back{clip-path:polygon(13.9% 50.45%,86.1% 50.45%,86.1% 100%,13.9% 100%);animation:open-in 5.2s linear both}
+.png-pocket,.png-pocket[class]{clip-path:polygon(13.9% 50.45%,15.1% 50.45%,49.97% 85.3%,84.85% 50.45%,86.1% 50.45%,86.1% 100%,13.9% 100%)}
+.closing .png-back{animation-direction:reverse}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important}
  }
@@ -199,6 +206,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
     <button class="seal" id="seal" type="button" aria-label="Open the envelope"><img src="wax-seal.png" alt=""></button>
     <div class="flap-back" aria-hidden="true"><img class="png flap-lace" src="envelope-open.png" alt=""></div>
   </div></div>
+  <div class="envelope-layer back-layer" aria-hidden="true"><img class="png png-back" src="envelope-open.png" alt=""></div>
   <div class="envelope-layer slot">
   <article class="letter" aria-label="A note from Amma Kwarteng. Select it to close the envelope." tabindex="0">
     <div class="letter-content">
@@ -240,9 +248,12 @@ const toggle=()=>{
 (()=>{
   const root=document.documentElement,letter=document.querySelector('.letter'),main=document.querySelector('main');
   const fit=()=>{
-    root.style.removeProperty('--end'); stage.style.transform=''; stage.style.marginBottom='';
+    root.style.removeProperty('--end'); stage.style.transform=''; stage.style.marginBottom=''; letter.style.paddingBottom='';
     {const lt=parseFloat(getComputedStyle(root).getPropertyValue('--lt'))||28;
-      root.style.setProperty('--end',Math.round(lt+letter.offsetHeight-24)+'px');}
+      // the card is longer than what shows: its lower part goes down into the envelope, seen through the V of the pocket
+      const h=letter.offsetHeight,extra=Math.round(document.querySelector('.pocket-layer').offsetHeight*.8);
+      letter.style.paddingBottom=(parseFloat(getComputedStyle(letter).paddingBottom)+extra)+'px';
+      root.style.setProperty('--end',Math.round(lt+h-24)+'px');}
     main.style.minHeight='0'; const H=stage.offsetHeight,other=main.offsetHeight-H; main.style.minHeight=''; const s=Math.max(.72,Math.min(1,(innerHeight-other)/H));
     if(s<1){stage.style.transform='scale('+s.toFixed(3)+')';stage.style.marginBottom=Math.round(-H*(1-s))+'px';}
   };

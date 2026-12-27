@@ -123,8 +123,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 @keyframes open-in{0%,27%{visibility:hidden} 27.01%,100%{visibility:visible}}
 @keyframes flap-open{0%,27%{visibility:hidden;transform:rotateX(-90deg)} 27.01%{visibility:visible;transform:rotateX(-90deg)} 41%,100%{visibility:visible;transform:rotateX(0)}}
 @keyframes letter-slide{
- 0%,54%{visibility:hidden;transform:translateX(-50%) translateY(calc(var(--env-h) * .9))}
- 54.01%{visibility:visible;transform:translateX(-50%) translateY(calc(var(--env-h) * .9))}
+ 0%,54%{visibility:visible;transform:translateX(-50%) translateY(8px)}
  91%,100%{visibility:visible;transform:translateX(-50%) translateY(calc(var(--lt) - var(--end)))}
 }
 @keyframes copy-reveal{0%,64%{opacity:0} 86%,100%{opacity:1}}
@@ -189,7 +188,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 /* the pocket as a real envelope: the card goes down inside it. Behind the card, the back of the envelope; in front,
    only the side and bottom flaps (below the V folds of Amma's PNG), so the card shows down into the V */
 .back-layer{z-index:2;border-radius:0}
-.png-back{clip-path:polygon(13.9% 50.45%,86.1% 50.45%,86.1% 100%,13.9% 100%);animation:open-in 5.2s linear both}
+.png-back{clip-path:polygon(13.9% 50.45%,86.1% 50.45%,86.1% 100%,13.9% 100%)}
 .png-pocket,.png-pocket[class]{clip-path:polygon(13.9% 50.45%,15.1% 50.45%,49.97% 85.3%,84.85% 50.45%,86.1% 50.45%,86.1% 100%,13.9% 100%)}
 .closing .png-back{animation-direction:reverse}
 @media (prefers-reduced-motion:reduce){

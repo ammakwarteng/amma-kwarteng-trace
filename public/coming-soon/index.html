@@ -191,6 +191,35 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 .png-back{clip-path:polygon(13.9% 50.45%,86.1% 50.45%,86.1% 100%,13.9% 100%)}
 .png-pocket,.png-pocket[class]{clip-path:polygon(13.9% 50.45%,15.1% 50.45%,49.97% 85.3%,84.85% 50.45%,86.1% 50.45%,86.1% 100%,13.9% 100%)}
 .closing .png-back{animation-direction:reverse}
+
+/* ---- temporary project gallery (December 2026): the envelope view fades out and one project at a time slides in,
+   in the same page, so the music keeps playing. Projects, screenshots and words are Amma's own. ---- */
+.stage{transition:opacity .4s ease}
+.fading .stage{opacity:0}
+.viewing .stage{height:0!important;margin:0!important;visibility:hidden;opacity:0;pointer-events:none}
+.view-projects{flex-basis:100%;margin-bottom:2px}
+.viewing .view-projects{display:none}
+.gallery{position:relative;width:100%;display:none;flex-direction:column;align-items:center;margin-bottom:18px}
+.gallery[hidden]{display:none}
+.viewing .gallery{display:flex;animation:gallery-in .5s ease both}
+@keyframes gallery-in{from{opacity:0}to{opacity:1}}
+.return{align-self:center;margin:0 0 8px}
+.viewport{width:min(760px,100%);overflow:hidden;touch-action:pan-y}
+.track{display:flex;transition:transform .6s cubic-bezier(.3,.6,.2,1)}
+.slide{flex:0 0 100%;padding:0 4px;color:#f3e8e9}
+.slide figure{margin:0}
+.slide img{display:block;width:100%;height:auto;max-height:38svh;object-fit:contain;object-position:left top;user-select:none}
+.slide figcaption,.meta{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#ba9da4;margin:10px 0 0;line-height:1.6}
+.slide h2{font-family:Cormorant,Georgia,serif;font-weight:400;letter-spacing:-.03em;font-size:clamp(28px,4.4vw,40px);line-height:1;margin:22px 0 0}
+.meta{margin-top:10px}
+.summary{font-size:16px;line-height:1.55;max-width:62ch;margin:14px 0 0}
+.arrow{position:absolute;top:calc(19svh + 30px);font-family:Cormorant,Georgia,serif;font-size:40px;line-height:1;padding:8px 14px;opacity:.7}
+.arrow:hover,.arrow:focus-visible{opacity:1}
+.arrow[disabled]{opacity:.2;cursor:default}
+.prev{left:max(4px,calc(50% - 440px))}.next{right:max(4px,calc(50% - 440px))}
+@media(max-width:820px){.arrow{display:none}}
+button:focus-visible{outline:1px solid #f3e5e7;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.stage,.track{transition:none}.viewing .gallery{animation:none}}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important}
  }
@@ -221,7 +250,41 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
   <div class="envelope-layer pocket-layer" aria-hidden="true"><img class="png png-pocket" src="envelope-open.png" alt=""></div>
   <div class="envelope-layer closed-panels" aria-hidden="true"><img class="png-c" src="envelope-closed-v2.png" alt=""></div>
 </section>
+<section class="gallery" id="gallery" aria-label="Selected projects" aria-roledescription="carousel" hidden>
+  <button class="return" id="return" type="button">Return to letter</button>
+  <div class="viewport" id="viewport">
+  <div class="track" id="track">
+    <article class="slide" aria-roledescription="slide" aria-label="1 of 4: Entra ID MFA &amp; Sign-In Troubleshooting">
+      <figure><img src="../projects/entra-lab/01.webp" width="1912" height="876" alt="Create new user form" loading="lazy" draggable="false"><figcaption>Create new user form</figcaption></figure>
+      <h2>Entra ID MFA &amp; Sign-In Troubleshooting</h2>
+      <p class="meta">2026 · Microsoft Entra ID, MFA, Microsoft Authenticator, SC-300</p>
+      <p class="summary">I created a dedicated test environment in Microsoft Entra ID, provisioned an internal employee account, resolved a first-time sign-in issue, enrolled the employee in Microsoft Authenticator, and verified the registered authentication method from the administrator portal (SC-300 Lab 08, adapted for the Free tier). This lab strengthened my understanding of the difference between MFA enrollment and MFA enforcement.</p>
+    </article>
+    <article class="slide" aria-roledescription="slide" aria-label="2 of 4: Okta MFA &amp; Sign-On Policy Lab">
+      <figure><img src="../projects/okta-lab/okta-01.webp" width="1918" height="874" alt="Number challenge: the browser shows 19 and waits for the phone" loading="lazy" draggable="false"><figcaption>Number challenge: the browser shows 19 and waits for the phone</figcaption></figure>
+      <h2>Okta MFA &amp; Sign-On Policy Lab</h2>
+      <p class="meta">2026 · Okta, Okta Verify, MFA, sign-on policies</p>
+      <p class="summary">Multi-factor authentication in Okta, end to end: Okta Verify with push, TOTP and number challenge, an enrollment policy that makes every user set it up, and a sign-on policy that requires two factors, tested as a real user.</p>
+    </article>
+    <article class="slide" aria-roledescription="slide" aria-label="3 of 4: Keycloak SSO &amp; MFA Lab">
+      <figure><img src="../projects/keycloak-lab/sso-01.webp" width="1600" height="783" alt="Single sign-on: Grafana&#x27;s profile for jdoe, synced from Keycloak over OpenID Connect" loading="lazy" draggable="false"><figcaption>Single sign-on: Grafana&#x27;s profile for jdoe, synced from Keycloak over OpenID Connect</figcaption></figure>
+      <h2>Keycloak SSO &amp; MFA Lab</h2>
+      <p class="meta">2026 · Keycloak, SSO, OIDC, MFA, Docker</p>
+      <p class="summary">An identity provider running on Linux: Keycloak in Docker on an Ubuntu VM, with its own company realm, enforced multi-factor authentication, and single sign-on into a web app (Grafana) over OpenID Connect.</p>
+    </article>
+    <article class="slide" aria-roledescription="slide" aria-label="4 of 4: Active Directory Home Lab">
+      <figure><img src="../projects/ad-lab/01.webp" width="1024" height="768" alt="DC01 promoted to a domain controller for lab.ammakwarteng.com (an isolated evaluation VM, so updates are off on purpose)" loading="lazy" draggable="false"><figcaption>DC01 promoted to a domain controller for lab.ammakwarteng.com (an isolated evaluation VM, so updates are off on purpose)</figcaption></figure>
+      <h2>Active Directory Home Lab</h2>
+      <p class="meta">2026 · Active Directory, Windows Server 2022, Group Policy, PowerShell</p>
+      <p class="summary">A small company network on my laptop: a Windows Server 2022 domain controller running my own domain, lab.ammakwarteng.com, with departments, employees and group-based access.</p>
+    </article>
+  </div>
+  </div>
+  <button class="arrow prev" id="prev" type="button" aria-label="Previous project">&#8249;</button>
+  <button class="arrow next" id="next" type="button" aria-label="Next project">&#8250;</button>
+</section>
 <div class="controls">
+  <button class="view-projects" id="view-projects" type="button">View selected projects</button>
   <div class="music">
     <button id="music" type="button" aria-pressed="false">Play music</button>
   </div>
@@ -272,6 +335,32 @@ const closeFromLetter=()=>{
 };
 letterEl.addEventListener('click',closeFromLetter);
 letterEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();closeFromLetter();}});
+// temporary project gallery: one project at a time; swipe, arrows or the keyboard; the music is never touched
+(()=>{
+  const g=document.getElementById('gallery'),track=document.getElementById('track'),vp=document.getElementById('viewport');
+  const slides=[...track.children],prev=document.getElementById('prev'),next=document.getElementById('next');
+  const open=document.getElementById('view-projects'),back=document.getElementById('return');
+  let i=0;
+  const go=n=>{i=Math.max(0,Math.min(slides.length-1,n));track.style.transform='translateX('+(-100*i)+'%)';
+    slides.forEach((sl,k)=>sl.setAttribute('aria-hidden',String(k!==i)));prev.disabled=i===0;next.disabled=i===slides.length-1;};
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,wait=reduce?0:400;
+  const show=()=>{document.body.classList.add('fading');
+    setTimeout(()=>{g.hidden=false;document.body.classList.add('viewing');document.body.classList.remove('fading');go(i);back.focus({preventScroll:true});scrollTo(0,0);},wait);};
+  const hide=()=>{document.body.classList.add('fading');document.body.classList.remove('viewing');g.hidden=true;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('fading')));open.focus({preventScroll:true});};
+  open.addEventListener('click',show); back.addEventListener('click',hide);
+  prev.addEventListener('click',()=>go(i-1)); next.addEventListener('click',()=>go(i+1));
+  document.addEventListener('keydown',e=>{if(!document.body.classList.contains('viewing'))return;
+    if(e.key==='ArrowRight')go(i+1); else if(e.key==='ArrowLeft')go(i-1); else if(e.key==='Escape')hide();});
+  let x0=null,y0=0,dx=0;
+  vp.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;x0=e.clientX;y0=e.clientY;dx=0;track.style.transition='none';});
+  vp.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(e.clientY-y0)>Math.abs(dx)&&Math.abs(dx)<10)return;
+    track.style.transform='translateX(calc('+(-100*i)+'% + '+dx+'px))';});
+  const end=()=>{if(x0===null)return;track.style.transition='';const w=vp.offsetWidth;x0=null;
+    if(dx<-w*.15)go(i+1);else if(dx>w*.15)go(i-1);else go(i);};
+  vp.addEventListener('pointerup',end);vp.addEventListener('pointercancel',end);
+  go(0);
+})();
 // email: put together in the browser, so the full address is never written in the page
 (()=>{const u=['ammaafram','kwarteng'].join('.'),d=['gmail','com'].join('.');document.getElementById('email').href='mai'+'lto:'+u+'@'+d;})();
 // music: only plays when the visitor presses Play; Erik Satie's Gymnopédies (public domain recordings from Musopen)

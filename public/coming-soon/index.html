@@ -149,23 +149,44 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 @keyframes flap-turn{0%,12%{transform:rotateX(0);animation-timing-function:cubic-bezier(.45,0,.55,1)} 40%,100%{transform:rotateX(180deg)}}
 @keyframes flap-depth{0%,26%{z-index:6} 26.01%,100%{z-index:2}}
 @keyframes exterior-out{0%,26%{visibility:visible} 26.01%,100%{visibility:hidden}}
+
+/* ---- fit fixes (December 2026) ----
+   Faces of the flap switch at the halfway point by visibility as well, so browsers that ignore backface-visibility
+   (some Safari versions) never show the lace through the embossed side. On phones the letter is as tall as its own
+   text and the envelope stops just under it (set in the script); on short screens the stage scales down to fit. */
+.flap-front,.flap-back,.flap-lace{-webkit-backface-visibility:hidden}
+.flap-front{animation:face-front 5.2s linear both}
+.flap-back{animation:face-back 5.2s linear both}
+@keyframes face-front{0%,26%{visibility:visible} 26.01%,100%{visibility:hidden}}
+@keyframes face-back{0%,26%{visibility:hidden} 26.01%,100%{visibility:visible}}
+.closing .flap-front,.closing .flap-back{animation-direction:reverse}
+.stage{transform-origin:50% 0}
+@media(max-width:600px){.letter{min-height:0}}
+.stage,.stage[class]{height:calc(var(--end) + var(--env-h) + 10px)}
+
+/* ---- wax seal (Amma's AK seal, December 2026): the envelope waits, sealed, until the visitor taps the seal ---- */
+.seal{position:absolute;left:50%;top:80%;width:clamp(58px,17%,108px);aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;background:none;border-radius:50%;cursor:pointer;-webkit-backface-visibility:hidden;backface-visibility:hidden;animation:face-front 5.2s linear both;-webkit-tap-highlight-color:transparent}
+.seal img{display:block;width:100%;height:100%;pointer-events:none}
+.seal:focus-visible{outline:1px solid #f3e5e7;outline-offset:4px}
+.closing .seal{animation-direction:reverse}
+.sealed *,.sealed *::before,.sealed *::after{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important}
  }
 </style>
 </head>
-<body>
+<body class="sealed">
 <main>
 <p class="masthead">Coming soon</p>
 <section class="stage" aria-label="An envelope revealing a personal note">
-  <div class="envelope-layer flap-layer" aria-hidden="true"><div class="flap3d">
+  <div class="envelope-layer flap-layer"><div class="flap3d">
     <img class="png-c flap-front" src="envelope-closed.png" alt="">
-    <div class="flap-back"><img class="png flap-lace" src="envelope-open.png" alt=""></div>
+    <button class="seal" id="seal" type="button" aria-label="Open the envelope"><img src="wax-seal.png" alt=""></button>
+    <div class="flap-back" aria-hidden="true"><img class="png flap-lace" src="envelope-open.png" alt=""></div>
   </div></div>
   <div class="envelope-layer slot">
   <article class="letter" aria-label="A note from Amma Kwarteng">
     <div class="letter-content">
-      <p class="eyebrow">The Identity Archive</p>
       <h1>The right access.<em>Nothing more.</em></h1>
       <div class="bio">
         <p>I'm designing a portfolio life with cybersecurity at its core. My other interests include web development, UX/UI design, creative technology, robotics, creative direction, creative strategy and marketing.</p>
@@ -203,6 +224,23 @@ replay.addEventListener('click',()=>{
   document.body.classList.toggle('closing',closing);
   replay.textContent=closing?'Open envelope':'Close envelope';
   replay.setAttribute('aria-pressed',String(closing));
+});
+// fit: the envelope stops just under the letter; on short screens the whole stage scales down to fit
+(()=>{
+  const root=document.documentElement,letter=document.querySelector('.letter'),main=document.querySelector('main');
+  const fit=()=>{
+    root.style.removeProperty('--end'); stage.style.transform=''; stage.style.marginBottom='';
+    {const lt=parseFloat(getComputedStyle(root).getPropertyValue('--lt'))||28;
+      root.style.setProperty('--end',Math.round(lt+letter.offsetHeight-24)+'px');}
+    main.style.minHeight='0'; const H=stage.offsetHeight,other=main.offsetHeight-H; main.style.minHeight=''; const s=Math.max(.72,Math.min(1,(innerHeight-other)/H));
+    if(s<1){stage.style.transform='scale('+s.toFixed(3)+')';stage.style.marginBottom=Math.round(-H*(1-s))+'px';}
+  };
+  fit(); addEventListener('resize',fit); document.fonts&&document.fonts.ready.then(fit);
+})();
+// the seal: tapping it opens the envelope; after closing, it opens it again
+document.getElementById('seal').addEventListener('click',()=>{
+  if(document.body.classList.contains('sealed'))document.body.classList.remove('sealed');
+  else if(document.body.classList.contains('closing'))replay.click();
 });
 // email: put together in the browser, so the full address is never written in the page
 (()=>{const u=['ammaafram','kwarteng'].join('.'),d=['gmail','com'].join('.');document.getElementById('email').href='mai'+'lto:'+u+'@'+d;})();

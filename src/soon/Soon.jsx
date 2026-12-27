@@ -9,7 +9,6 @@ const LINES = [
   "Hello there.",
   "Studying cybersecurity.",
   "Interested in web development, UX/UI design, creative technology, robotics, creative direction, creative strategy and marketing.",
-  "Coming soon.",
 ];
 
 export default function Soon() {
@@ -17,6 +16,7 @@ export default function Soon() {
 
   useLayoutEffect(() => {
     document.title = "The Identity Archive: Coming soon";
+    document.body.classList.add("is-soon");
     const el = root.current;
     const lock = () => {};
     const chars = el.querySelectorAll(".soon__ch");
@@ -32,10 +32,10 @@ export default function Soon() {
 
   return (
     <div className="soon" ref={root}>
-      <header className="soon__top">
-        <span className="soon__name">The Identity Archive</span>
-      </header>
       <main className="soon__main">
+        {/* Amma's own hero image (December 2026), shown exactly as supplied */}
+        <img className="soon__hero" src={`${import.meta.env.BASE_URL}soon-identity-archive.webp`} width="1536" height="1024"
+          alt="The Identity Archive, coming soon" />
         <h1 className="soon__say">
           <span className="visually-hidden">{LINES.join(" ")}</span>
           <span aria-hidden="true">

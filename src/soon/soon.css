@@ -21,3 +21,33 @@
 /* the name at the top: The Identity Archive (Amma, December 2026) */
 .soon__name { display: block; font-family: var(--font-trace); font-size: 40px; font-weight: 400; line-height: 0.9; letter-spacing: -0.045em; color: var(--white); }
 @media (max-width: 720px) { .soon__name { font-size: 30px; } }
+
+/* hero image + bio in Jost Light, the wide-spaced lettering of the image's "Coming soon" (Amma, December 2026) */
+@font-face { font-family: "Jost"; src: url("/fonts/jost-300.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+.soon { background: #0b0909; }
+.soon__main { flex-direction: column; gap: clamp(8px, 2vw, 24px); }
+.soon__hero { display: block; width: min(100%, 1100px); height: auto;
+  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%); }
+.soon__say { font-family: "Jost", system-ui, sans-serif; font-weight: 300; letter-spacing: 0.32em;
+  font-size: clamp(11px, 0.95vw, 14px); line-height: 1.9; }
+.soon__line + .soon__line { margin-top: 0.7em; }
+.soon__line { max-width: 62em; }
+@media (max-width: 720px) { .soon__say { letter-spacing: 0.22em; } .soon__hero { width: 118%; max-width: none; } }
+/* fit: the image and the bio share the first screen; edges of the image's black melt into the page */
+.soon { overflow-x: hidden; }
+.soon__hero { width: min(100%, 980px, calc((100svh - 300px) * 1.5)); margin: -2vh 0 -4vh;
+  -webkit-mask-image: radial-gradient(ellipse 60% 58% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 58% at 50% 50%, #000 70%, transparent 100%); }
+.soon__links a, .soon__copy { font-family: "Jost", system-ui, sans-serif; font-weight: 300; letter-spacing: 0.24em; text-transform: uppercase; font-size: 12px; }
+@media (max-width: 720px) { .soon__hero { width: 165%; max-width: none; margin: 0 0 -8vh; } }
+/* footer: centred under the bio, in the same light wide lettering (Amma, December 2026) */
+.soon__foot { flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.soon__links { justify-content: center; gap: 36px; }
+.soon__links a, .soon__copy { font-size: 11px; letter-spacing: 0.32em; }
+.soon__hero { -webkit-mask-image: radial-gradient(ellipse 56% 54% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 56% 54% at 50% 50%, #000 72%, transparent 100%); }
+@media (max-width: 720px) {
+  .soon__hero { width: 128%; margin: 0 0 -2vh; }
+  .soon__foot { gap: 12px; }
+}

@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
-import LockWord from "../components/daylight/LockWord.jsx";
-import { links, owner } from "../data/site.js";
+import { links } from "../data/site.js";
 import "./soon.css";
 
 // The holding page shown while the site is being redesigned (flags.js: REDESIGN_NOTICE).
@@ -17,9 +16,9 @@ export default function Soon() {
   const root = useRef(null);
 
   useLayoutEffect(() => {
-    document.title = "TRACE: Coming soon";
+    document.title = "The Identity Archive: Coming soon";
     const el = root.current;
-    const lock = () => el.querySelector(".lockword")?.classList.add("is-in");
+    const lock = () => {};
     const chars = el.querySelectorAll(".soon__ch");
     const after = el.querySelectorAll(".soon__after");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { lock(); return; }
@@ -34,7 +33,7 @@ export default function Soon() {
   return (
     <div className="soon" ref={root}>
       <header className="soon__top">
-        <span className="h2-word" aria-label={`TRACE, ${owner.name}`}><LockWord text="trace" at={2} manual /></span>
+        <span className="soon__name">The Identity Archive</span>
       </header>
       <main className="soon__main">
         <h1 className="soon__say">

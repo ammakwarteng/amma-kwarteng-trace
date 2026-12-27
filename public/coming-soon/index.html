@@ -136,14 +136,14 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
    front is the embossed flap of the closed PNG, the reverse is the lace flap of the open PNG. It turns upward on the
    hinge; past halfway its lace side shows and it drops behind the letter. The rest of the closed PNG (its side and
    bottom panels) stays until then, when the open PNG's pocket takes over. */
-.png-c{position:absolute;display:block;max-width:none;width:138.918%;height:auto;left:-19.416%;top:-103.28%;pointer-events:none;user-select:none}
+.png-c{position:absolute;display:block;max-width:none;width:138.527%;height:auto;left:-19.178%;top:-102.5%;pointer-events:none;user-select:none}
 .flap-layer{z-index:6;perspective:1100px;animation:envelope-move 5.2s cubic-bezier(.25,.75,.18,1) both,flap-depth 5.2s linear both}
 .flap3d{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 0;animation:flap-turn 5.2s both}
-.flap-front{clip-path:polygon(13.98% 50.3%,85.9% 50.3%,49.94% 91.9%);backface-visibility:hidden}
+.flap-front{clip-path:polygon(13.84% 50.2%,86.03% 50.2%,49.94% 91.9%);backface-visibility:hidden}
 .flap-back{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 0;transform:rotateX(180deg);backface-visibility:hidden}
 .flap-lace{clip-path:polygon(14.1% 50.7%,50.16% 0%,85.85% 50.7%);backface-visibility:hidden}
 .closed-panels{z-index:5;border-radius:0;animation:envelope-move 5.2s cubic-bezier(.25,.75,.18,1) both,exterior-out 5.2s linear both}
-.closed-panels .png-c{clip-path:polygon(13.98% 50.3%,49.94% 91.9%,85.9% 50.3%,85.9% 100%,13.98% 100%)}
+.closed-panels .png-c{clip-path:polygon(13.84% 50.2%,49.94% 91.9%,86.03% 50.2%,86.03% 100%,13.84% 100%)}
 .png-pocket{animation:none;clip-path:polygon(13.9% 50.45%,86.1% 50.45%,86.1% 100%,13.9% 100%)}
 .closing .flap3d{animation-direction:reverse}
 @keyframes flap-turn{0%,12%{transform:rotateX(0);animation-timing-function:cubic-bezier(.45,0,.55,1)} 40%,100%{transform:rotateX(180deg)}}
@@ -183,7 +183,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 <p class="masthead">Coming soon</p>
 <section class="stage" aria-label="An envelope revealing a personal note">
   <div class="envelope-layer flap-layer"><div class="flap3d">
-    <img class="png-c flap-front" src="envelope-closed.png" alt="">
+    <img class="png-c flap-front" src="envelope-closed-v2.png" alt="">
     <button class="seal" id="seal" type="button" aria-label="Open the envelope"><img src="wax-seal.png" alt=""></button>
     <div class="flap-back" aria-hidden="true"><img class="png flap-lace" src="envelope-open.png" alt=""></div>
   </div></div>
@@ -200,7 +200,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
   </article>
   </div>
   <div class="envelope-layer pocket-layer" aria-hidden="true"><img class="png png-pocket" src="envelope-open.png" alt=""></div>
-  <div class="envelope-layer closed-panels" aria-hidden="true"><img class="png-c" src="envelope-closed.png" alt=""></div>
+  <div class="envelope-layer closed-panels" aria-hidden="true"><img class="png-c" src="envelope-closed-v2.png" alt=""></div>
 </section>
 <div class="controls">
   <button id="replay" type="button" aria-pressed="false">Close envelope</button>

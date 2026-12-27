@@ -185,6 +185,12 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 /* phones: the letter is narrower than the envelope, as it is on a laptop, so the envelope and lace show on both
    sides of it and it reads as coming out of the envelope rather than sitting on top of it */
 @media(max-width:600px){.letter,.letter[class]{width:calc(var(--env-w) * .85);padding-left:20px;padding-right:20px;padding-bottom:42px}}
+
+/* the card sits down in the envelope with only its top showing; tapped, it slides the rest of the way out */
+.letter{translate:0 var(--deep,0px);transition:translate .9s cubic-bezier(.3,.6,.2,1)}
+.card-out .letter{translate:0 0}
+.pocket-layer{cursor:pointer}
+@media (prefers-reduced-motion:reduce){.letter{transition:none}}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important}
  }
@@ -200,7 +206,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
     <div class="flap-back" aria-hidden="true"><img class="png flap-lace" src="envelope-open.png" alt=""></div>
   </div></div>
   <div class="envelope-layer slot">
-  <article class="letter" aria-label="A note from Amma Kwarteng. Select it to close the envelope." tabindex="0">
+  <article class="letter" aria-label="A note from Amma Kwarteng. Select it to pull it out of the envelope." tabindex="0">
     <div class="letter-content">
       <h1>The right access.<em>Nothing more.</em></h1>
       <div class="bio">
@@ -242,7 +248,9 @@ const toggle=()=>{
   const fit=()=>{
     root.style.removeProperty('--end'); stage.style.transform=''; stage.style.marginBottom='';
     {const lt=parseFloat(getComputedStyle(root).getPropertyValue('--lt'))||28;
-      root.style.setProperty('--end',Math.round(lt+letter.offsetHeight-24)+'px');}
+      root.style.setProperty('--end',Math.round(lt+letter.offsetHeight-24)+'px');
+      const envH=document.querySelector('.pocket-layer').offsetHeight;
+      root.style.setProperty('--deep',Math.max(0,Math.round(letter.offsetHeight-24-envH*.95))+'px');}
     main.style.minHeight='0'; const H=stage.offsetHeight,other=main.offsetHeight-H; main.style.minHeight=''; const s=Math.max(.72,Math.min(1,(innerHeight-other)/H));
     if(s<1){stage.style.transform='scale('+s.toFixed(3)+')';stage.style.marginBottom=Math.round(-H*(1-s))+'px';}
   };
@@ -254,14 +262,18 @@ seal.addEventListener('click',()=>{
   if(document.body.classList.contains('sealed')){document.body.classList.remove('sealed');moved=Date.now();}
   else if(document.body.classList.contains('closing')){toggle();moved=Date.now();}
 });
-const letterEl=document.querySelector('.letter');
-const closeFromLetter=()=>{
-  if(document.body.classList.contains('sealed')||document.body.classList.contains('closing'))return;
-  if(Date.now()-moved<5000)return; // let it finish opening first
-  toggle();moved=Date.now();
-};
-letterEl.addEventListener('click',closeFromLetter);
-letterEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();closeFromLetter();}});
+const letterEl=document.querySelector('.letter'),pocketEl=document.querySelector('.pocket-layer');
+const ready=()=>!document.body.classList.contains('sealed')&&!document.body.classList.contains('closing')&&Date.now()-moved>4800;
+// the card: tap it to pull it out of the envelope, tap again to slide it back in
+const toggleCard=()=>{if(!ready())return; const out=document.body.classList.toggle('card-out');
+  letterEl.setAttribute('aria-label','A note from Amma Kwarteng. '+(out?'Select it to slide it back into the envelope.':'Select it to pull it out of the envelope.'));};
+letterEl.addEventListener('click',toggleCard);
+letterEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleCard();} else if(e.key==='Escape'){closeEnvelope();}});
+// the envelope: tap it (below the card) to close it; the card slides back in first if it is out
+const closeEnvelope=()=>{if(!ready())return;
+  if(document.body.classList.contains('card-out')){document.body.classList.remove('card-out');moved=Date.now()-4800+900;setTimeout(()=>{moved=0;closeEnvelope();},900);return;}
+  toggle();moved=Date.now();};
+pocketEl.addEventListener('click',closeEnvelope);
 // email: put together in the browser, so the full address is never written in the page
 (()=>{const u=['ammaafram','kwarteng'].join('.'),d=['gmail','com'].join('.');document.getElementById('email').href='mai'+'lto:'+u+'@'+d;})();
 // music: only plays when the visitor presses Play; Erik Satie's Gymnopédies (public domain recordings from Musopen)

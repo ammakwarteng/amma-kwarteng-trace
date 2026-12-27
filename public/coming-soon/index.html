@@ -60,6 +60,8 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 @media(min-width:601px){.stage{height:786px}:root{--end:496px}.letter{top:24px}}
 .music-now{opacity:.8;flex-basis:100%;text-align:center;margin:0;min-height:1.4em}
 .music-now a{color:inherit}
+.closing .envelope-layer,.closing .lid,.closing .letter,.closing .letter-content,.closing .signature{animation-direction:reverse}
+.closing #replay{animation:none}
 .reset *, .reset *::before, .reset *::after{animation:none!important}
 #replay{animation:controls-reveal 4.3s linear both}
 @keyframes envelope-move{0%,37%{top:var(--start)} 85%,100%{top:var(--end)}}
@@ -99,8 +101,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 }
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important}
- #replay{display:none}
-}
+ }
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
   <div class="envelope-layer pocket" aria-hidden="true"><div class="fold fold-left paper-texture"></div><div class="fold fold-right paper-texture"></div><div class="fold fold-bottom paper-texture"></div></div>
 </section>
 <div class="controls">
-  <button id="replay" type="button">Replay</button>
+  <button id="replay" type="button" aria-pressed="false">Close envelope</button>
   <div class="music">
     <button id="music" type="button" aria-pressed="false">Play music</button>
   </div>
@@ -143,10 +144,15 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 <script>
 const stage=document.querySelector('.stage');
 const replay=document.getElementById('replay');
+// open and close the envelope: closing plays the opening backwards (Amma, December 2026)
 replay.addEventListener('click',()=>{
+  const closing=!document.body.classList.contains('closing');
   document.body.classList.add('reset');
   void document.body.offsetHeight;
   document.body.classList.remove('reset');
+  document.body.classList.toggle('closing',closing);
+  replay.textContent=closing?'Open envelope':'Close envelope';
+  replay.setAttribute('aria-pressed',String(closing));
 });
 // email: put together in the browser, so the full address is never written in the page
 (()=>{const u=['ammaafram','kwarteng'].join('.'),d=['gmail','com'].join('.');document.getElementById('email').href='mai'+'lto:'+u+'@'+d;})();

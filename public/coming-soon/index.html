@@ -51,6 +51,15 @@ h1 em{font-weight:400;display:block;color:#855261}
 button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.8;padding:10px}
 button:hover{color:#f3e5e7;opacity:1}
 button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 14px;max-width:640px}
+.links{display:flex;gap:14px;justify-content:center;margin:0;padding:0;list-style:none}
+.links a{display:inline-block;padding:10px}
+.links a,.music-now{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#ba9da4;text-decoration:none}
+.links a:hover,.links a:focus-visible{color:#f3e5e7;outline:none;text-decoration:underline;text-underline-offset:4px}
+.music{display:contents}
+@media(min-width:601px){.stage{height:786px}:root{--end:496px}.letter{top:24px}}
+.music-now{opacity:.8;flex-basis:100%;text-align:center;margin:0;min-height:1.4em}
+.music-now a{color:inherit}
 .reset *, .reset *::before, .reset *::after{animation:none!important}
 #replay{animation:controls-reveal 4.3s linear both}
 @keyframes envelope-move{0%,37%{top:var(--start)} 85%,100%{top:var(--end)}}
@@ -60,7 +69,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
  0%,25%{top:var(--start);transform:translateX(-50%) scale(.68) translateY(150px);visibility:hidden}
  26%{visibility:visible;top:var(--start);transform:translateX(-50%) scale(.68) translateY(150px)}
  49%{top:calc(var(--start) - 22px);transform:translateX(-50%) scale(.76) translateY(30px)}
- 86%,100%{visibility:visible;top:48px;transform:translateX(-50%) scale(1)}
+ 86%,100%{visibility:visible;top:24px;transform:translateX(-50%) scale(1)}
 }
 @keyframes copy-reveal{0%,49%{opacity:0} 75%,100%{opacity:1}}
 @keyframes signature-reveal{0%,80%{opacity:0;clip-path:inset(-0.6em 100% -0.6em -0.4em)} 100%{opacity:1;clip-path:inset(-0.6em -0.4em -0.6em -0.4em)}}
@@ -118,7 +127,18 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
   </article>
   <div class="envelope-layer pocket" aria-hidden="true"><div class="fold fold-left paper-texture"></div><div class="fold fold-right paper-texture"></div><div class="fold fold-bottom paper-texture"></div></div>
 </section>
-<div class="controls"><button id="replay" type="button">Replay</button></div>
+<div class="controls">
+  <button id="replay" type="button">Replay</button>
+  <div class="music">
+    <button id="music" type="button" aria-pressed="false">Play music</button>
+  </div>
+  <ul class="links">
+    <li><a href="https://www.linkedin.com/in/amma-kwarteng-8b1b98a3" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+    <li><a href="https://github.com/ammakwarteng" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+    <li><a id="email" href="#">Email</a></li>
+  </ul>
+  <p class="music-now" id="music-now" aria-live="polite"></p>
+</div>
 </main>
 <script>
 const stage=document.querySelector('.stage');
@@ -128,6 +148,20 @@ replay.addEventListener('click',()=>{
   void document.body.offsetHeight;
   document.body.classList.remove('reset');
 });
+// email: put together in the browser, so the full address is never written in the page
+(()=>{const u=['ammaafram','kwarteng'].join('.'),d=['gmail','com'].join('.');document.getElementById('email').href='mai'+'lto:'+u+'@'+d;})();
+// music: only plays when the visitor presses Play; Erik Satie's Gymnopédies (public domain recordings from Musopen)
+(()=>{
+  const tracks=[['gymnopedie-1.m4a','Gymnopédie No. 1']];
+  const btn=document.getElementById('music'),now=document.getElementById('music-now');
+  const audio=new Audio(); audio.preload='none'; audio.volume=.6; let i=0;
+  const show=()=>{now.textContent=audio.paused?'':'Erik Satie · '+tracks[i][1];};
+  const load=()=>{audio.src=tracks[i][0];};
+  audio.addEventListener('ended',()=>{i=(i+1)%tracks.length;load();audio.play().catch(()=>{});});
+  audio.addEventListener('play',()=>{btn.textContent='Pause music';btn.setAttribute('aria-pressed','true');show();});
+  audio.addEventListener('pause',()=>{btn.textContent='Play music';btn.setAttribute('aria-pressed','false');show();});
+  btn.addEventListener('click',()=>{if(!audio.src)load(); audio.paused?audio.play().catch(()=>{}):audio.pause();});
+})();
 </script>
 <!-- Embedded font licenses and source:
 DM Sans:

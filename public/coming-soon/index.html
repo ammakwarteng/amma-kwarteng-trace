@@ -173,6 +173,10 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 
 /* the envelope starts low enough that its lace flap, fully open, stays clear of "Coming soon" */
 :root,:root[style]{--start:calc(var(--env-h) * 1.02 + 22px)}
+
+/* the hidden "Close envelope" button takes no room until it appears, so the row below the envelope stays centred */
+#replay{white-space:nowrap;overflow:hidden;animation-name:replay-reveal}
+@keyframes replay-reveal{0%,95%{visibility:hidden;opacity:0;max-width:0;padding-left:0;padding-right:0;margin-right:-14px} 100%{visibility:visible;opacity:.8;max-width:240px;padding-left:10px;padding-right:10px;margin-right:0}}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important}
  }

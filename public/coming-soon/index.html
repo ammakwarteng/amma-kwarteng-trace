@@ -203,6 +203,7 @@ button:focus-visible{outline:1px solid #cc9da6;outline-offset:4px}
 .gallery[hidden]{display:none}
 .viewing .gallery{display:flex;animation:gallery-in .5s ease both}
 @keyframes gallery-in{from{opacity:0}to{opacity:1}}
+.sealed .gallery,.sealed .gallery *{animation-play-state:running!important}
 .return{align-self:center;margin:0 0 8px}
 .viewport{width:min(760px,100%);overflow:hidden;touch-action:pan-y}
 .track{display:flex;transition:transform .6s cubic-bezier(.3,.6,.2,1)}
